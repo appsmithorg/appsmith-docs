@@ -30,12 +30,12 @@ The Discord community serves as a valuable resource for users seeking help and c
 1. Join Appsmith on [Discord Server](https://discord.com/invite/rBTTVJp).
 2. Navigate to the [Support channel](https://discord.com/channels/725602949748752515/1006426744129069096) to raise queries.
 
-### Intercom
+### Chat
 
-If you need immediate help while using Appsmith, you can access support directly through the Intercom chat feature:
+If you need immediate help while using Appsmith, you can chat with the support team from inside the platform:
 
 - Click the **Help** button within Appsmith.
-- Select **Chat with Us** to start a conversation with the support team.
+- Select **Chat with us** to start a conversation with the support team.
 
 ### Priority support
 
@@ -77,6 +77,49 @@ Add a title and a brief description of the issue, then submit the captured detai
 
 <ZoomImage src="/img/send-support-info-widget.png" alt="Send support info widget with screenshot and screen recording options" caption="Send support info widget with screenshot and screen recording options"/>
 
+## Download instance diagnostics
+
+Use the **Support** page in **Admin Settings** to review details about your instance and download them as a ZIP to attach to a support ticket. Nothing is sent to Appsmith automatically.
+
+Only users with Instance Administrator privileges can access the Support page. It is available on self-hosted instances, and is not available on Appsmith Cloud or on deployments with multiple organizations enabled.
+
+### Download the diagnostics ZIP
+
+1. Open **Admin Settings** and select **Support**.
+2. Wait for the sections to finish collecting. Each section shows its details and a status. Click **Refresh** to collect a section again, or **Retry** if a section fails or times out.
+3. Review the details in each section. Clear **Include in ZIP** on any section you want to leave out, or use **Select all** and **Clear all**.
+4. Optional: enter a password of 12 to 128 characters in **Password (optional)** to protect the ZIP. Use a randomly generated password that you do not use anywhere else.
+5. Click **Download ZIP**.
+6. Attach the ZIP to your ticket on the [Appsmith Support Portal](#appsmith-support-portal) or to your email to support. Do not post it on Discord, because it contains your instance URL and instance ID. If you set a password, send it to support through a different channel than the ZIP.
+
+<!-- TODO: add screenshot of the Support page in Admin Settings (/img/support-diagnostics-page.png) -->
+
+<!-- TODO: add screenshot of the password field and Download ZIP button (/img/support-diagnostics-download.png) -->
+
+:::note
+Password-protected ZIPs need 7-Zip, Keka, or WinZip to open. The built-in Windows and macOS archive tools cannot open them.
+:::
+
+### What the ZIP contains
+
+The ZIP holds one JSON file for each section you include, plus a summary file and a manifest that lists the files. The files contain counts and values from fixed lists. Apart from your instance URL and instance ID, they do not contain the names you give to apps and other resources, email addresses, hostnames, credentials, query text, or logs.
+
+| Section | Details |
+| --- | --- |
+| **Instance and runtime** | Edition, version, build, instance ID, uptime, runtime, and the configured instance URL |
+| **Deployment and infrastructure** | Deployment tool, cloud provider, and resource limits |
+| **Feature flags and entitlements** | The value of each feature flag |
+| **Applications and pages** | Number of workspaces, applications, pages, widgets by type, queries, and JS Objects |
+| **Datasources and integrations** | Number of datasources of each type, and how many are in use |
+| **Workflows and automation** | Number of workflows and the state of the workflow engine. Available on paid plans |
+| **Identity, access and governance** | Login methods and number of users. Paid plans add SSO type, provisioning state, groups, and roles |
+| **AI and MCP** | State of the AI assistant, AI datasources, and AI agents |
+| **Platform health** | Whether MongoDB, Redis, and the realtime server are reachable. Paid plans add license tier and status |
+
+A section that is not part of your edition or plan shows as **Not available** or **Not in plan**.
+
+If your plan includes [audit logs](/advanced-concepts/audit-logs), downloading the ZIP from this page adds an entry to them.
+
 ## Required Information for Support
 
 To help our team resolve your issue efficiently, please include the following details in your ticket:
@@ -91,7 +134,10 @@ To help our team resolve your issue efficiently, please include the following de
     * If you're running a **self-hosted** instance of Appsmith, access your server or container host
     * Follow the steps outlined in the [How to Get Container Logs](https://docs.appsmith.com/learning-and-resources/how-to-guides/how-to-get-container-logs) guide
     * Attach the relevant logs to your support request
-4. **Optional but Useful API Responses** - These endpoints provide insight into the health and configuration of your Appsmith instance. Including their responses can help speed up troubleshooting:
+4. **Diagnostics ZIP (Self-hosted instances only)** - Details about your instance help our team understand your setup:
+    * Follow the steps in [Download instance diagnostics](#download-instance-diagnostics)
+    * Attach the ZIP to your support request
+5. **Optional but Useful API Responses** - These endpoints provide insight into the health and configuration of your Appsmith instance. Including their responses can help speed up troubleshooting:
     * **Health Check:** `https://your-appsmith-installation.com/api/v1/health`
     * **Settings Overview:** `https://your-appsmith-installation.com/api/v1/consolidated-api/view`
 
@@ -114,6 +160,9 @@ Unable to deploy applications – receiving a 502 error on publish.
 Sent via Send support info
 OR
 https://www.loom.com/share/example
+
+**Diagnostics ZIP (self-hosted):**
+Attached
 
 **APIs Output (if applicable):**
 <insert API responses or relevant metrics>
