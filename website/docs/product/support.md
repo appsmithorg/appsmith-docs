@@ -85,16 +85,17 @@ Only users with Instance Administrator privileges can access the Support page. I
 
 ### Download the diagnostics ZIP
 
-1. Open **Admin Settings** and select **Support**.
-2. Wait for the sections to finish collecting. Each section shows its details and a status. Click **Refresh** to collect a section again, or **Retry** if a section fails or times out.
-3. Review the details in each section. Clear **Include in ZIP** on any section you want to leave out, or use **Select all** and **Clear all**.
-4. Optional: enter a password of 12 to 128 characters in **Password (optional)** to protect the ZIP. Use a randomly generated password that you do not use anywhere else.
-5. Click **Download ZIP**.
-6. Attach the ZIP to your ticket on the [Appsmith Support Portal](#appsmith-support-portal) or to your email to support. Do not post it on Discord, because it contains your instance URL and instance ID. If you set a password, send it to support through a different channel than the ZIP.
+1. Open **Admin Settings**.
+2. Under **Instance**, select **Support**.
+3. Wait for the sections to finish collecting. Each section shows a status. Click **Refresh** to collect a section again, or **Retry** if a section fails or times out.
+4. Expand each section to review its details. Clear **Include in ZIP** on any section you want to leave out, or use **Select all** and **Clear all**.
+5. Optional: enter a password of 12 to 128 characters in **Password (optional)** to protect the ZIP. Use a randomly generated password that you do not use anywhere else.
+6. Click **Download ZIP**.
+7. Attach the ZIP to your ticket on the [Appsmith Support Portal](#appsmith-support-portal) or to your email to support. Do not post it on Discord, because it contains your instance URL and instance ID. If you set a password, send it to support through a different channel than the ZIP.
 
-<!-- TODO: add screenshot of the Support page in Admin Settings (/img/support-diagnostics-page.png) -->
+<ZoomImage src="/img/support-diagnostics-page.png" alt="Support page in Admin Settings with collected sections" caption="Support page in Admin Settings" />
 
-<!-- TODO: add screenshot of the password field and Download ZIP button (/img/support-diagnostics-download.png) -->
+<ZoomImage src="/img/support-diagnostics-download.png" alt="Password field and Download ZIP button on the Support page" caption="Optional password and Download ZIP button" />
 
 :::note
 Password-protected ZIPs need 7-Zip, Keka, or WinZip to open. The built-in Windows and macOS archive tools cannot open them.
