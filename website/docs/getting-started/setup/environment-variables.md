@@ -453,6 +453,32 @@ This variable allows you to specify which domains can embed your Appsmith apps i
   ```yaml
   APPSMITH_ALLOWED_FRAME_ANCESTORS="'self' http://*.trusted-other.com"
   ```
+
+The value must be a list of CSP `frame-ancestors` sources separated by spaces. Each item must be one of the following:
+
+- `'self'`: the Appsmith instance's own origin.
+- `*`: any site.
+- A scheme source, such as `https:`.
+- A host source, such as `trusted-other.com` or `https://trusted-other.com`. A host source can start with a scheme, use a `*.` wildcard as its first label (`https://*.trusted-other.com`), and end with a port (`:8443`, or `:*` for any port) and a path (`https://trusted-other.com/apps/`).
+
+To block embedding everywhere, set the value to `'none'` with no other items. Leave the variable empty to allow only `'self'`.
+
+:::caution
+From Appsmith `v2.7.1`, Appsmith ignores a value in any other form and allows only `'self'`. After a restart, the container log shows:
+
+```
+APPSMITH_ALLOWED_FRAME_ANCESTORS is not a list of CSP frame-ancestors sources. Using 'self'.
+```
+
+Commas, semicolons, tabs, line breaks, query strings, and non-ASCII characters all make the value invalid, and so does `'none'` combined with other items. Rewrite such values as shown below, then restart Appsmith.
+
+| Not accepted | Use instead |
+| --- | --- |
+| `https://trusted-other.com,https://another-trusted.com` | `https://trusted-other.com https://another-trusted.com` |
+| `https://trusted-other.com; https://another-trusted.com` | `https://trusted-other.com https://another-trusted.com` |
+| `https://trusted-other.com/?team=ops` | `https://trusted-other.com/` |
+| `'none' https://trusted-other.com` | `'none'` or `https://trusted-other.com` |
+:::
 </dd>
 For more information about embedding Appsmith, see the [Embed Appsmith](/advanced-concepts/embed-appsmith-into-existing-application) guide.
 
