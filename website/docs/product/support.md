@@ -87,10 +87,10 @@ Only users with Instance Administrator privileges can access the Support page. I
 
 1. Open **Admin Settings**.
 2. Under **Instance**, select **Support**.
-3. Wait for the sections to finish collecting. Each section shows a status. Click **Refresh** to collect a section again, or **Retry** if a section fails or times out.
+3. Wait for the sections to finish collecting. Each section shows a status, and a collected section shows when it was collected. Click **Refresh** to collect a section again, for example after you change a setting, or **Retry** if a section fails or times out.
 4. Expand each section to review its details. Clear **Include in ZIP** on any section you want to leave out, or use **Select all** and **Clear all**.
-5. Optional: enter a password of 12 to 128 characters in **Password (optional)** to protect the ZIP. Use a randomly generated password that you do not use anywhere else.
-6. Click **Download ZIP**.
+5. Optional: enter a password of 12 to 128 characters in **Password (optional)** to protect the ZIP. Use a randomly generated password that you do not use anywhere else. The ZIP is built and encrypted in your browser, so the password is never sent to your server or to Appsmith.
+6. Click **Download ZIP**. The button shows how many sections are included, for example **Download ZIP (9 sections)**.
 7. Attach the ZIP to your ticket on the [Appsmith Support Portal](#appsmith-support-portal) or to your email to support. Do not post it on Discord, because it contains your instance URL and instance ID. If you set a password, send it to support through a different channel than the ZIP.
 
 <ZoomImage src="/img/support-diagnostics-page.png" alt="Support page in Admin Settings with collected sections" caption="Support page in Admin Settings" />
