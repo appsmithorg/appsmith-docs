@@ -53,6 +53,11 @@ const sidebars = {
               items: [
                 {
                   type: 'doc',
+                  id: 'getting-started/setup/installation-guides/docker/multiple-docker-hosts',
+                  label: 'Docker: Multiple Hosts',
+                },
+                {
+                  type: 'doc',
                   id: 'getting-started/setup/installation-guides/kubernetes/configure-high-availability',
                   label: 'Kubernetes: AWS EKS with HA',
                 },
