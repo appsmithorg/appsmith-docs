@@ -75,7 +75,7 @@ Verify that the instance and portal use the same license, then check for other i
 
 ### The Users page or delete action is unavailable
 
-Confirm that you are signed in to the portal account associated with the correct license. If user management is unavailable, including during a trial, contact [Appsmith support](/product/support) before purchasing seats you do not need.
+Confirm that you are signed in to the portal account associated with the correct license. If user management is unavailable, contact [Appsmith support](/product/support) before purchasing seats you do not need.
 
 ### User deletion fails
 
