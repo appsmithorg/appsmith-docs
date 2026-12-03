@@ -66,6 +66,43 @@ PostgreSQL is used by Keycloak for identity management. The chart bundles Postgr
 
 Switching to an external PostgreSQL on an existing install requires migrating Keycloak's data. See [External PostgreSQL](/getting-started/setup/instance-configuration/external-postgresql-rds) for configuration details.
 
+## High availability FAQ
+
+These requirements apply to Kubernetes deployments both on-premises and in the cloud. For an AWS walkthrough, see [High Availability on AWS EKS](/getting-started/setup/installation-guides/kubernetes/configure-high-availability).
+
+### Does HA require external MongoDB?
+
+Multiple Appsmith replicas must connect to the same MongoDB deployment. The MongoDB embedded inside the Appsmith container is intended for a single-instance setup and cannot be used as an independent database in each HA replica.
+
+MongoDB must run separately from the Appsmith application containers, but it does not have to run outside Kubernetes. You can use the [MongoDB Kubernetes Operator](/getting-started/setup/instance-configuration/mongodb-kubernetes-operator) to run it in the cluster, or configure [external MongoDB](/getting-started/setup/instance-configuration/custom-mongodb-redis). External MongoDB is recommended for production but is not mandatory. The operator defaults are for evaluation; follow the [production sizing guidance](/getting-started/setup/instance-configuration/mongodb-kubernetes-operator#production-sizing) to configure a three-member replica set and appropriate resources.
+
+Appsmith replicas must also share the same Redis service. Running databases in separate pods makes them accessible to the replicas; it does not by itself make those databases highly available.
+
+### Will a two-node cluster keep serving if either node fails?
+
+Two Kubernetes nodes alone do not guarantee end-to-end availability. Plan for:
+
+- At least two Appsmith replicas, with pod anti-affinity or topology spread constraints to place them on different nodes.
+- Enough capacity on the surviving nodes for the required workloads.
+- Shared storage, ingress, load balancing, and required database services that remain available after the intended failure.
+- A resilient Kubernetes control plane and etcd topology. See the Kubernetes [HA topology guide](https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/ha-topology/).
+
+MongoDB needs a majority of its voting members to elect a primary. Placing three voting members across only two nodes does not protect against all single-node failures: losing the node hosting two members leaves only one, without a majority. Distribute the members across suitable failure domains, or use a separately operated HA database service. See [MongoDB replica-set troubleshooting](https://www.mongodb.com/docs/manual/tutorial/troubleshoot-replica-sets/).
+
+Test node failure and recovery against your availability requirements before production use. Increasing the Appsmith replica count does not remove a single point of failure in a database or storage service.
+
+### What replaces EFS for on-premises HA storage?
+
+Use a shared filesystem that supports `ReadWriteMany` (RWX), such as NFS provisioned through a suitable CSI driver. All Appsmith replicas must mount the same Appsmith persistent volume. Configure the storage service to tolerate the failures your deployment must survive; an NFS server running only on a failed node would still interrupt service.
+
+The shared volume is for Appsmith files. Keep MongoDB's database volumes separate and use storage appropriate for MongoDB; do not share an embedded MongoDB data directory between Appsmith replicas through NFS.
+
+See [Storage and workload type](#storage-and-workload-type) and the [HA migration guide](/getting-started/setup/installation-guides/kubernetes/migrate-non-ha-to-ha-helm#step-1-provision-rwx-storage-outside-the-helm-chart), which links to the on-premises NFS CSI driver. Size compute and storage using [Infrastructure and capacity planning](/getting-started/setup/infrastructure-sizing), including the resources consumed by database and cluster services.
+
+### Do air-gapped deployments have different HA requirements?
+
+Airgap changes the Appsmith image, licensing, and how installation artifacts reach the cluster. It does not remove the shared database, storage, and replica-placement requirements above. See [Kubernetes airgap preparation](/getting-started/setup/installation-guides/air-gapped#prepare-a-kubernetes-installation) before installing.
+
 ## Community edition
 
 The community and enterprise editions use the same Helm chart. To install the community edition, set the image repository in your `values.yaml`:
