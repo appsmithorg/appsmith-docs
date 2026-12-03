@@ -11,17 +11,20 @@ This page provides information for connecting your application to your Firestore
 
 The following section is a reference guide that provides a complete description of all the parameters to connect to a Firestore database.
 
+<!-- TODO(screenshot): replace firestore-datasource-config.png with the current form showing Database URL, Project Id, Database ID (with its subtitle) and Service account credentials. -->
 <ZoomImage src="/img/firestore-datasource-config.png" alt="Configuring a Firestore datasource." caption="Configuring a Firestore datasource." />
 
 #### Database URL
 
 <dd>
 
-The domain or network location of your database instance. This value includes your **Project ID** in the format 
+Optional. The Firebase Realtime Database URL of your project, in the format:
 
 ```
 https://PROJECT_ID.firebaseio.com
 ```
+
+Appsmith doesn't use this value to connect to Firestore, and it doesn't select which Firestore database your queries run against. To query a named Firestore database, use [Database ID](#database-id).
 
 </dd>
 
@@ -30,6 +33,23 @@ https://PROJECT_ID.firebaseio.com
 <dd>
 
 The unique identifier for your Firestore project, accessible in your Firebase project's **Project Settings**. For more information, see [Understand Firebase projects](https://firebase.google.com/docs/projects/learn-more#project-id).
+
+</dd>
+
+#### Database ID
+
+<dd>
+
+Optional. The ID of the Firestore database to query. Leave it empty to use the project's `(default)` database. If your project has more than one Firestore database, enter the ID of the named database here. For more information, see [Manage databases](https://firebase.google.com/docs/firestore/manage-databases).
+
+A database ID must:
+
+- Be 4 to 63 characters long.
+- Contain only lowercase letters, numbers, and hyphens.
+- Start with a letter and end with a letter or number.
+- Not be shaped like a UUID.
+
+If the ID doesn't meet these rules, Appsmith shows an **Invalid Database ID** error. If the database doesn't exist in the project, **Test configuration** fails with a message asking you to check the Database ID and Project ID.
 
 </dd>
 
@@ -47,6 +67,14 @@ Service account credentials are used to authenticate your queries to Firestore. 
 
 
 </dd>
+
+:::note
+If you change **Database URL**, **Project ID**, or **Database ID** on a saved datasource, enter the **Service account credentials** again before you test or save it. Otherwise, Appsmith shows the error "The datasource connection settings changed. Re-enter the credentials and try again."
+:::
+
+:::caution
+**Database ID** isn't carried over when you export an app, connect it to Git, or fork it without its datasource configuration. After you reconnect the datasource, enter the **Database ID** again. Until you do, queries run against the `(default)` database.
+:::
 
 ## Create queries
 
