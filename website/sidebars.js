@@ -1052,6 +1052,7 @@ const sidebars = {
       label: 'Billing and Plans',
       items: [
         'getting-started/setup/manage-plans/update-payment-details',
+        'getting-started/setup/manage-plans/remove-users',
         'getting-started/setup/manage-plans/downgrade-plan',
       ],
     },
