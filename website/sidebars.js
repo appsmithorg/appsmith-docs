@@ -53,6 +53,11 @@ const sidebars = {
               items: [
                 {
                   type: 'doc',
+                  id: 'getting-started/setup/installation-guides/docker/multiple-docker-hosts',
+                  label: 'Docker: Multiple Hosts',
+                },
+                {
+                  type: 'doc',
                   id: 'getting-started/setup/installation-guides/kubernetes/configure-high-availability',
                   label: 'Kubernetes: AWS EKS with HA',
                 },
@@ -308,6 +313,7 @@ const sidebars = {
             'connect-data/how-to-guides/how-to-pass-params-to-an-api',
             'connect-data/how-to-guides/fetch-and-filter-data-in-sql',
             'connect-data/how-to-guides/insert-and-update-data-in-sql',
+            'connect-data/how-to-guides/connect-sql-server-with-windows-authentication',
             'connect-data/how-to-guides/filter-data-google-sheet',
             'connect-data/how-to-guides/insert-and-update-data-in-google-sheets',
             'connect-data/integrations',
@@ -618,6 +624,7 @@ const sidebars = {
               label: 'Responsive Widgets (ALPHA)',
               link: { type: 'doc', id: 'reference/responsive-widgets/README' },
               items: [
+                'reference/responsive-widgets/custom-styling',
                 {
                   type: 'category',
                   label: 'Layout and containers',
@@ -1050,6 +1057,7 @@ const sidebars = {
       label: 'Billing and Plans',
       items: [
         'getting-started/setup/manage-plans/update-payment-details',
+        'getting-started/setup/manage-plans/remove-users',
         'getting-started/setup/manage-plans/downgrade-plan',
       ],
     },

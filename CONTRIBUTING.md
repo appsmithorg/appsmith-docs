@@ -114,6 +114,4 @@ The reviews would happen as part of the pull request, as pull request comments.
 
 * Once all the review comments are addressed, please re-request the review.
 
->  It's mandatory to accept the Contributor License Agreement [CLA]. Please ensure that you've signed and accepted the CLA.
-
-The PR can be merged with the main branch by the relevant stakeholders; when all parties are happy with the changes, the PR is approved, and CLA is accepted.
+The relevant stakeholders can merge the PR into `main` once they approve the changes.

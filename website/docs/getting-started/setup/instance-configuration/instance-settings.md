@@ -216,7 +216,9 @@ http://trusted-other.com http://another-trusted.com
 http://*.trusted-other.com
 ```
 
-These values are enforced via the `X-Frame-Options` and `Content-Security-Policy` headers to control where the application can be embedded.
+Each URL must be a CSP `frame-ancestors` source: `'self'`, a scheme such as `https:`, or a host with an optional scheme, `*.` wildcard label, port, and path. Query strings, semicolons, and non-ASCII characters aren't accepted. If any URL is in another form, saving fails with the error `Please enter a valid parameter Allowed frame ancestors.` For the full rules, see [`APPSMITH_ALLOWED_FRAME_ANCESTORS`](/getting-started/setup/environment-variables#appsmith_allowed_frame_ancestors).
+
+These values are enforced via the `frame-ancestors` directive of the `Content-Security-Policy` header to control where the application can be embedded.
 
 </dd>
 

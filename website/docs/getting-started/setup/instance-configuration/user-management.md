@@ -140,6 +140,8 @@ Administrators can:
 - Add users to specific groups.
 - Deactivate or remove users from the instance.
 
+For self-hosted licenses, also remove users from the Customer Portal after deleting them from every instance using the license. See [Remove Users from the Customer Portal](/getting-started/setup/manage-plans/remove-users).
+
 For more information, see [Granular Access Control](/advanced-concepts/granular-access-control#users).
 
 </dd>

@@ -286,6 +286,32 @@ Sets the action that runs when a user changes the rows per page. This property s
 
 </dd>
 
+### Built-in toolbar features
+
+New tables show **Filters** and **Export** in the table toolbar. No property controls either of them.
+
+#### Filters
+
+<dd>
+
+Opens a panel with one filter for each visible column. The type of filter depends on the column type and its data. For example, number columns filter by a minimum and a maximum.
+
+</dd>
+
+#### Export
+
+<dd>
+
+Downloads rows as **CSV** or **JSON**. The file contains every loaded row that matches the current search and filters, across all table pages. With **Server side pagination** on, it contains only the rows the table has loaded.
+
+With **Enable multi-row selection** on, the selection toolbar replaces the table toolbar when users select rows. Its **Export selected** button downloads the selected rows as CSV.
+
+:::caution
+You cannot turn off export, and hiding it would not restrict access to the data. Every row the table loads is already in the viewer's browser. To limit what users can get, limit the rows and columns that your query returns.
+:::
+
+</dd>
+
 ### Grouping
 
 #### Group by column `string`
@@ -505,18 +531,29 @@ Styles cells or rows when a value matches a condition. Each rule is an object.
 
 </dd>
 
-### Custom CSS
+### Custom styling
+
+These settings are in the **Custom styling** section, at the end of the **Style** tab. An empty setting uses the theme value. For theme colors, dark mode, and the rules for custom CSS, see [Custom styling](/reference/responsive-widgets/custom-styling).
+
+#### Accent color `string`
+
+<dd>
+
+Builds the hover, pressed, focus, and text colors of this widget from one color, in light and dark mode. Lists and menus that the widget opens use them too. Empty means the accent of the nearest container that sets one, or the theme accent.
+
+</dd>
 
 #### Custom CSS `string`
 
 <dd>
 
-Adds CSS to style this table. Appsmith prefixes your selectors so they target this table. Target these class names, or set `--anvil-table-*` variables:
+Adds plain CSS to this table. Rules apply only inside the table, and `&` is the table itself. Target these class names, or set `--anvil-table-*` variables:
 
 - `.anvil-table__header-cell`
 - `.anvil-table__row`
 - `.anvil-table__row--alt`
 - `.anvil-table__cell`
+- `.anvil-table__card`
 - `.anvil-table__toolbar`
 - `.anvil-table__footer`
 
@@ -526,8 +563,10 @@ Adds CSS to style this table. Appsmith prefixes your selectors so they target th
 .anvil-table__row--alt { background: #f8fafc; }
 ```
 
+For what Appsmith removes from custom CSS, see [What Appsmith removes](/reference/responsive-widgets/custom-styling#what-appsmith-removes).
+
 :::caution
-Treat Custom CSS as code. Write it yourself and keep it static. Do not bind it to user input, query results, or other data that app users can change.
+Treat Custom CSS as code. Write it yourself and keep it static. Do not build it from user input, query results, or other data that app users can change.
 :::
 
 </dd>

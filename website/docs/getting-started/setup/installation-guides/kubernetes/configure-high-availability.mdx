@@ -23,6 +23,8 @@ High availability ensures that your Appsmith instance remains accessible without
 
 ## Prerequisites
 
+For on-premises deployments or questions about embedded versus external MongoDB, node-failure tolerance, and alternatives to EFS, see the [Kubernetes HA FAQ](/getting-started/setup/instance-configuration/helm-chart#high-availability-faq). Multiple Appsmith replicas need shared database services and RWX storage; increasing the replica count alone does not make the entire deployment highly available.
+
 Before setting up high availability for Appsmith on AWS EKS, ensure the following requirements are met:
 
 1. You need to have [Appsmith Commercial Edition](https://www.appsmith.com/pricing) installed on a Kubernetes cluster. If you have not installed Appsmith yet, follow the [Kubernetes installation guide](/getting-started/setup/installation-guides/kubernetes). This guide assumes you are working with an existing installation.
