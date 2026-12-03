@@ -34,9 +34,17 @@ Removing a user from a workspace or application alone does not complete removal 
 2. Open **Users** in the sidebar.
 3. Search for the users you want to remove and select the checkbox beside each user. Users can be deleted whether or not they have a seat assigned.
 4. Click **Delete**.
+
+   ![Customer Portal Users page with one user selected and the Delete action in the selection bar](/img/customer-portal-users-select.jpg)
+
 5. In the **Delete Members** dialog, review the selected email addresses. Members with active seats will have those seats unassigned.
 6. Confirm the deletion. The confirmation button includes the number of selected members, for example, **Delete 1 member**.
+
+   ![Delete Members dialog listing the selected member, the seat unassignment warning, and the Delete 1 member button](/img/customer-portal-delete-members.jpg)
+
 7. Confirm that the deleted users no longer appear in the list.
+
+   ![Customer Portal Users page after deletion, showing the success message and the remaining users](/img/customer-portal-users-after-delete.jpg)
 
 :::note User sync
 Appsmith instances send their user lists to the Customer Portal on an hourly schedule. If a deleted portal user still exists on an instance using the license, they can reappear after the next sync. Delete users from all linked instances first, then remove their portal entries. Check the portal again after the next sync to confirm they remain removed.
