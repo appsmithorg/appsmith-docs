@@ -11,7 +11,6 @@ This page provides information for connecting your application to your Firestore
 
 The following section is a reference guide that provides a complete description of all the parameters to connect to a Firestore database.
 
-<!-- TODO(screenshot): replace firestore-datasource-config.png with the current form showing Database URL, Project Id, Database ID (with its subtitle) and Service account credentials. -->
 <ZoomImage src="/img/firestore-datasource-config.png" alt="Configuring a Firestore datasource." caption="Configuring a Firestore datasource." />
 
 #### Database URL
