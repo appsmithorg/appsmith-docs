@@ -81,7 +81,7 @@ To download a report:
 
 1. Sign in to the [Customer Portal](https://customer.appsmith.com/).
 2. In the sidebar, under **Security**, click **Security Reports**.
-3. Find the version you want. The version your instance runs is marked **Your version**.
+3. Find the version you want. Each version that your licensed instances run is marked **Your version**.
 4. Click **Download PDF** for a readable report, or **Download OpenVEX** for a machine-readable `.openvex.json` file.
 
 To see how CVEs changed between two releases, select **Compare** on two versions, then click **Compare CVEs**. The comparison shows which CVEs were newly introduced, resolved, or changed between the two versions.
