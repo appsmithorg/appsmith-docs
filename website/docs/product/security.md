@@ -86,26 +86,9 @@ To download a report:
 
 To see how CVEs changed between two releases, select **Compare** on two versions, then click **Compare CVEs**. The comparison shows which CVEs were newly introduced, resolved, or changed between the two versions.
 
-<!-- TODO(screenshot): Customer Portal Security Reports page. The portal can't be reached from the local docs instance. -->
+<ZoomImage src="/img/customer-portal-security-reports.png" alt="Security Reports page in the Customer Portal" caption="Security Reports page in the Customer Portal" />
 
-### Give a colleague access to the portal
-
-The account owner can give other people access to the same Customer Portal account, for example so your security team can download reports themselves.
-
-1. Sign in to the [Customer Portal](https://customer.appsmith.com/) as the account owner.
-2. Click your avatar in the top bar and select **Account**.
-3. Under **People with access**, enter your colleague's email address and click **Give access**.
-4. Tell your colleague to sign in to the Customer Portal with exactly that email address. Appsmith doesn't send them an email.
-
-<!-- TODO(screenshot): People with access section on the Customer Portal Account page. The portal can't be reached from the local docs instance. -->
-
-Keep the following in mind:
-
-- People you add can see and manage everything the owner can, including billing, the subscription, members, and security reports. Only the owner can delete the account or change who has access.
-- An account can give access to up to 10 people.
-- You can't add an email address that already uses the Customer Portal with another account.
-- To take access away, click **Remove** next to the person. If they have already signed in, you can't add them back.
-- People you add see "This account is managed by" followed by the owner's email on their **Account** page. They can click **Leave this account** to lose access and get an empty account of their own. After they leave, the owner can't add them back.
+To let colleagues such as your security team download reports themselves, see [Share Access to the Customer Portal](/getting-started/setup/manage-plans/share-portal-access).
 
 :::info
 Appsmith maintains an open communication channel with security researchers to report security vulnerabilities responsibly. If you believe you have discovered a security vulnerability, please reach out to us through [GitHub's private vulnerability reporting](https://github.com/appsmithorg/appsmith/security/advisories/new) with a description of the issue and any relevant details. After reviewing the report, appropriate action is taken to address the issue. Please note that Appsmith does not typically offer monetary rewards for security reports.
