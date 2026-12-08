@@ -81,6 +81,8 @@ The condition prevents a request already marked **Approved** or **Rejected** fro
 
 Create an SMTP query named `notifyCustomer`:
 
+<!-- vale Google.OptionalPlurals = NO -->
+
 | Field | Value |
 | --- | --- |
 | From email | Your provider-approved sender address. |
@@ -88,6 +90,8 @@ Create an SMTP query named `notifyCustomer`:
 | Subject | `Refund request {{this.params.order_id}}: {{this.params.status}}` |
 | Body type | `Plain text` |
 | Body | `Your refund request {{this.params.order_id}} is {{this.params.status}}. {{this.params.reason}}` |
+
+<!-- vale Google.OptionalPlurals = YES -->
 
 ## Configure automated processing
 

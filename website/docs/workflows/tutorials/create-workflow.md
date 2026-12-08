@@ -44,6 +44,8 @@ You will add a query to send the email, then call that query from `executeWorkfl
 2. In the workflow, create a query using that datasource and name it `qs_send_email`.
 3. Configure the query:
 
+<!-- vale Google.OptionalPlurals = NO -->
+
 | Field | Value |
 | --- | --- |
 | From email | A sender address allowed by your SMTP provider. |
@@ -51,6 +53,8 @@ You will add a query to send the email, then call that query from `executeWorkfl
 | Subject | `Hello from Appsmith Workflows` |
 | Body type | `Plain text` |
 | Body | `Your workflow sent this notification successfully.` |
+
+<!-- vale Google.OptionalPlurals = YES -->
 
 The query reads `this.params.email` from the object passed to its `.run()` call.
 

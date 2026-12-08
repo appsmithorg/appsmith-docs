@@ -59,6 +59,8 @@ This returns an array containing the new or existing contact. Updating a contact
 
 Add an SMTP query named `sendWelcomeEmail`:
 
+<!-- vale Google.OptionalPlurals = NO -->
+
 | Field | Value |
 | --- | --- |
 | From email | Your provider-approved sender address. |
@@ -66,6 +68,8 @@ Add an SMTP query named `sendWelcomeEmail`:
 | Subject | `Welcome!` |
 | Body type | `Plain text` |
 | Body | `Hello {{this.params.name}}, thanks for signing up.` |
+
+<!-- vale Google.OptionalPlurals = YES -->
 
 ### markWelcomeSent
 

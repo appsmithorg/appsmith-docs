@@ -74,6 +74,8 @@ The reporting window is explicitly UTC. Changing the trigger timezone changes wh
 
 Add an SMTP query named `sendSalesReport`:
 
+<!-- vale Google.OptionalPlurals = NO -->
+
 | Field | Value |
 | --- | --- |
 | From email | Your provider-approved sender address. |
@@ -81,6 +83,8 @@ Add an SMTP query named `sendSalesReport`:
 | Subject | `Daily sales report: previous UTC day` |
 | Body type | `Plain text` |
 | Body | `Orders: {{this.params.order_count}}. Total sales: {{this.params.total_amount}}.` |
+
+<!-- vale Google.OptionalPlurals = YES -->
 
 The recipient is configured in the query, so scheduled runs do not need input from an app or webhook. Keep all example amounts in the same currency.
 
