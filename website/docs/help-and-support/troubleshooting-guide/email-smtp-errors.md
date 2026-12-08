@@ -32,7 +32,7 @@ Emails fail to send or are marked as spam because SMTP authentication or TLS is 
 
 #### Solution
 
-- Set `APPSMITH_SMTP_AUTH_ENABLED=true` to authenticate with the SMTP server.
+- Set `APPSMITH_MAIL_SMTP_AUTH=true` to authenticate with the SMTP server.
 - Set `APPSMITH_MAIL_SMTP_TLS_ENABLED=true` to use TLS for the connection. See [Environment variables](/getting-started/setup/environment-variables).
 - Choose the correct port for your provider: 587 for submission with StartTLS, 465 for SMTPS, or 25 for non-encrypted transport.
-- Optionally set `APPSMITH_EMAIL_REPLY_TO_ADDRESS` for the ReplyTo address.
+- Optionally set `APPSMITH_REPLY_TO` for the ReplyTo address.
