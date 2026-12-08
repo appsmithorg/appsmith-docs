@@ -19,7 +19,11 @@ toc_max_heading_level: 3
 
 <!-- vale on -->
 
-The **Run History** feature in workflows is essential for monitoring and managing your workflows. This page provides detailed information on how to read and understand the execution of each workflow run.
+Use **Run History** to inspect deployed workflow runs, locate failed activities, and stop work that is still in progress. Editor test runs are inspected in their own run details; see [Debug Workflows](/workflows/how-to-guides/debug-workflow).
+
+:::tip Seeing old behavior?
+After changing workflow code or queries, select **Deploy** and start a new run. Saving edits or running an editor test does not update deployed runs. Deploying the calling app does not publish the workflow. See [Deploy workflow changes](/workflows#deploy-workflow-changes).
+:::
 
 <br/>
 

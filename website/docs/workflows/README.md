@@ -23,6 +23,10 @@ Appsmith Workflows let you automate business processes that run on your Appsmith
 
 You can start a workflow from an Appsmith app, an external service through a webhook, or a schedule. A workflow can also pause for a human decision and continue after an approver responds in an Appsmith app.
 
+:::important Deploy workflow changes
+Saving edits or running a test in the editor does not publish the workflow. After changing workflow code or queries, select **Deploy** before starting a run from an app, webhook, or schedule. Deploy again after each later change. See [Deploy workflow changes](/workflows#deploy-workflow-changes).
+:::
+
 ## When to use a workflow
 
 Use a workflow when a process needs to run on a schedule, respond to events from another system, coordinate several actions, or wait for an approval.
@@ -37,8 +41,9 @@ The following examples show how triggers, processing logic, and connected servic
 
 | Use case | What starts it | What the workflow does |
 | --- | --- | --- |
-| Refund approvals | A support agent submits a request in an Appsmith app. | Retrieves the order, checks refund rules, requests approval when needed, and updates the order and notifies the customer based on the decision. |
-| Scheduled reports | A scheduled trigger runs each morning. | Queries sales data, calculates a summary, and emails the report to the team. |
+| [Refund approvals](/workflows/how-to-guides/create-approval-workflow) | A support agent submits a request in an Appsmith app. | Retrieves the order, checks refund rules, requests approval when needed, and updates the order and notifies the customer based on the decision. |
+| [Scheduled reports](/workflows/how-to-guides/send-scheduled-reports) | A scheduled trigger runs each morning. | Queries sales data, calculates a summary, and emails the report to the team. |
+| [New-user onboarding](/workflows/how-to-guides/process-signup-webhooks) | A signup system sends a webhook. | Saves the contact, sends a welcome email, and records the notification result. |
 | Lead synchronization | A CRM sends a webhook when a lead is created. | Validates the lead data and calls a marketing tool's API to create or update the contact. |
 | Inventory alerts | A scheduled trigger runs at regular intervals. | Checks stock levels and notifies the purchasing team when an item falls below a threshold. |
 
@@ -70,6 +75,18 @@ The main parts of a workflow are:
 
 Build and test your workflow in the editor, then deploy it to apply your changes. Use [Debug Workflows](/workflows/how-to-guides/debug-workflow) while developing and run history to investigate deployed runs.
 
+## Deploy workflow changes
+
+Workflow development has three separate steps:
+
+1. **Edit and save** code and queries in the workflow editor.
+2. **Test** the draft in the editor with test values.
+3. **Deploy** the workflow to publish those changes for app, webhook, and scheduled runs.
+
+Repeat the deployment step whenever you change workflow code or queries. A successful editor test does not mean deployed runs use that version. If the app that calls the workflow also changed, deploy the app separately; deploying the app does not deploy the workflow.
+
+After deployment, start a new run and check **Run History** to verify the published behavior. If runs still appear to use old logic, confirm that you deployed the workflow you are triggering.
+
 ## Before you begin
 
 To follow the workflow guides, you need:
@@ -83,5 +100,7 @@ To follow the workflow guides, you need:
 1. [Build your first workflow](/workflows/tutorials/create-workflow): Create, deploy, and trigger a workflow that sends an email.
 2. [Connect it to an Appsmith app](/workflows/how-to-guides/trigger-workflow-from-appsmith-app) or configure a [webhook or scheduled trigger](/workflows/reference/workflow-triggers).
 3. Add [automatic processing](/workflows/how-to-guides/set-up-automatic-processing) or [human approvals](/workflows/how-to-guides/create-approval-workflow) to match your process.
+
+Try [scheduled reports](/workflows/how-to-guides/send-scheduled-reports) or [signup webhooks](/workflows/how-to-guides/process-signup-webhooks) for complete examples of recurring and event-driven automation.
 
 Browse the [How-to Guides](/workflows/how-to-guides) for tasks, or use the reference pages for [passing parameters](/workflows/reference/pass-parameters-to-workflows), [workflow queries](/workflows/reference/workflow-queries), and [workflow functions](/workflows/reference/workflow-functions).

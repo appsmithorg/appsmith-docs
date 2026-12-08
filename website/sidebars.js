@@ -1011,33 +1011,30 @@ const sidebars = {
       label: 'Workflows',
       items: [
         'workflows/README',
-        //category- Api
-        {
-          type: 'category',
-          label: 'Tutorial',
-          link: {
-            type: 'doc',
-            id: 'workflows/tutorials/create-workflow',
-          },
-          items: [
-          ],
-        },
+        'workflows/tutorials/create-workflow',
         {
           type: 'category',
           label: 'How-to Guides',
-          link: {
-            type: 'doc',
-            id: 'workflows/how-to-guides/README',
-          },
+          link: { type: 'doc', id: 'workflows/how-to-guides/README' },
           items: [
             {
               type: 'category',
-              label: 'Build and Trigger',
+              label: 'Trigger and Integrate',
               collapsed: false,
               items: [
                 'workflows/how-to-guides/trigger-workflow-from-appsmith-app',
+                'workflows/how-to-guides/process-signup-webhooks',
+                'workflows/reference/pass-parameters-to-workflows',
+              ],
+            },
+            {
+              type: 'category',
+              label: 'Automate Processes',
+              collapsed: false,
+              items: [
                 'workflows/how-to-guides/set-up-automatic-processing',
                 'workflows/how-to-guides/create-approval-workflow',
+                'workflows/how-to-guides/send-scheduled-reports',
               ],
             },
             {
@@ -1059,12 +1056,10 @@ const sidebars = {
             'workflows/reference/workflow-triggers',
             'workflows/reference/workflow-queries',
             'workflows/reference/workflow-functions',
-            'workflows/reference/pass-parameters-to-workflows',
-            'workflows/reference/run-history'
+            'workflows/reference/run-history',
           ],
-        }
-      ]
-
+        },
+      ],
     }, //Workflows end
     {
       type: 'category',
