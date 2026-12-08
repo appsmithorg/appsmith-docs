@@ -144,11 +144,11 @@ Selects the SAML engine: the bundled Keycloak broker, or native SAML, built into
 
 | Value | v2.8.0 and later | v2.7.3 | v2.7.0 to v2.7.2 |
 |---|---|---|---|
-| Unset or empty (the default) | Appsmith chooses: native SAML once it can serve sign-in, Keycloak until then. It checks again about once a minute, without a restart. | Keycloak | Keycloak |
-| `auto` | Appsmith chooses, as above. | Appsmith chooses, as above. | Keycloak |
+| Unset or empty (the default) | Appsmith chooses: native SAML once it can serve sign-in, Keycloak until then. It checks again about once a minute, without a restart. | Keycloak | Keycloak. An empty value also logs a warning. |
+| `auto` | Same as unset. | Appsmith chooses, with fewer checks than in v2.8.0: native SAML once it can serve sign-in, Keycloak until then. It checks again about once a minute, without a restart. | Keycloak, with a warning in the server log |
 | `native` | Native SAML | Native SAML | Native SAML |
 | `keycloak` | Keycloak | Keycloak | Keycloak |
-| Any other value | Keycloak, with a warning in the server log | Keycloak | Keycloak |
+| Any other value | Keycloak, with a warning in the server log | Keycloak, with a warning in the server log | Keycloak, with a warning in the server log |
 
 On Helm, chart 3.9.5 and later leave this value empty. Charts 3.9.3 and 3.9.4 set it to `keycloak`, so an instance on those charts stays on Keycloak until you upgrade the chart or change the value.
 

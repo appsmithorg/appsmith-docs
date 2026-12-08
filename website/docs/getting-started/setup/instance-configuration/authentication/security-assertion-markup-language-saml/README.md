@@ -23,7 +23,7 @@ tags={[
 Appsmith provides a way to integrate with Security Assertion Markup Language (SAML), enabling users to sign in to the Appsmith account using their SAML identity providers.
 
 :::info
-Self-hosted instances are moving SAML sign-in from the bundled Keycloak broker to native SAML, built into the Appsmith server. From v2.7.0 you can switch with `APPSMITH_SAML_ENGINE`. From v2.8.0, Appsmith switches by itself once native SAML can serve sign-in, unless you set `APPSMITH_SAML_ENGINE=keycloak`. In most cases, your identity provider needs no change. See [Native SAML migration](/getting-started/setup/instance-management/native-saml-migration).
+Self-hosted instances are moving SAML sign-in from the bundled Keycloak broker to native SAML, built into the Appsmith server. From v2.7.0 you can switch with `APPSMITH_SAML_ENGINE`. From v2.8.0, when `APPSMITH_SAML_ENGINE` is unset or `auto`, Appsmith switches by itself once native SAML can serve sign-in and its checks pass. Set it to `keycloak` to stay on Keycloak. In most cases, your identity provider needs no change. See [Native SAML migration](/getting-started/setup/instance-management/native-saml-migration).
 :::
 
 ## SAML providers

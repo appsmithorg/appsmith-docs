@@ -33,7 +33,7 @@ Appsmith is replacing Keycloak with native SAML. The environment variable `APPSM
 | Version | What happens |
 |---|---|
 | v2.7.0 to v2.7.2 | Keycloak is the default. Set `APPSMITH_SAML_ENGINE=native` and restart to switch. |
-| v2.7.3 | Keycloak is the default. Set `native` to switch, or `auto` to let Appsmith choose. |
+| v2.7.3 | Keycloak is the default. Set `native` to switch, or `auto` to let Appsmith choose, with fewer checks than in v2.8.0. |
 | v2.8.0 and later | Appsmith chooses by default. It moves sign-in to native SAML by itself once native SAML can serve it, and keeps Keycloak until then. Set `keycloak` to stay on Keycloak. |
 
 A later release removes Keycloak. Appsmith copies your SAML configuration from Keycloak every time it starts and after every SAML change in **Admin Settings**, so native SAML uses the same settings.
@@ -51,11 +51,14 @@ This page covers self-hosted instances where SAML is configured.
 - **To stay on Keycloak**, set `APPSMITH_SAML_ENGINE=keycloak` before you upgrade. See [Set the SAML engine](#set-the-saml-engine).
 - **If you switched back to Keycloak on v2.7.0 to v2.7.2**, and then changed SAML or disconnected it while still on v2.7.0 to v2.7.2, Appsmith no longer has a record of that choice. Set `keycloak` before you upgrade if you want to stay. A switch back made on v2.7.3 is kept.
 - **If you use Helm charts 3.9.3 or 3.9.4**, the chart sets `keycloak`. The instance stays on Keycloak until you upgrade the chart or change the value. Chart 3.9.5 and later leave the value empty. A value you set in your own values file is kept. Docker's `docker.env` file never set it.
-- **If native SAML already serves** (you set `native` on v2.7.x), native SAML keeps serving. If you remove the variable, Appsmith keeps native SAML. After the upgrade, check Admin central for new required actions: the copy in v2.8.0 checks more Keycloak settings than v2.7.0 to v2.7.2 did, and refuses users disabled in Keycloak.
+- **If native SAML already serves** (you set `native` on v2.7.0 to v2.7.3), native SAML keeps serving. If you remove the variable, Appsmith keeps native SAML. After the upgrade, check Admin central for new required actions: from v2.7.3, the copy checks more Keycloak settings than v2.7.0 to v2.7.2 did, and refuses users disabled in Keycloak.
+- **If native SAML already serves and you added an email importer in Keycloak** with the sync mode **Import**, under the identity provider's sync mode **Force** (Appsmith's setup): from v2.8.0, native SAML follows a returning user's new email from the IdP, as Keycloak does. That user then reaches the account for the new email, unless another IdP user holds that email, or sign-up rules stop a new account. Before v2.8.0, native SAML kept the user's first email.
 
 ## How Appsmith chooses the engine
 
 From v2.8.0, when `APPSMITH_SAML_ENGINE` is unset, empty, or `auto`, Appsmith chooses the engine. It checks at startup and then about once a minute. A switch needs no restart.
+
+On v2.7.3, only `auto` lets Appsmith choose, and it checks less. It runs no [switch checks](#switch-checks) and doesn't wait for a [Kubernetes rollout](#kubernetes-and-helm). A sign-in under way when the engine switches fails once, and the user signs in again. The reason codes `SWITCH_CHECKS_PENDING`, `SWITCH_AT_NEXT_CHECK`, `SWITCH_CHECK_FOUND`, and `OTHER_BUILD_SERVING` don't exist on v2.7.3.
 
 After an upgrade, the usual path is:
 
@@ -64,7 +67,7 @@ After an upgrade, the usual path is:
 3. Appsmith runs the [switch checks](#switch-checks). They read Keycloak and your apps, and change nothing.
 4. At its next check, usually within a few minutes, Appsmith switches new sign-ins to native SAML.
 
-Users sign in through Keycloak until the last step. A sign-in finishes on the engine that started it.
+Users sign in through Keycloak until the last step. From v2.8.0, a sign-in finishes on the engine that started it.
 
 ### What keeps Keycloak
 
@@ -95,13 +98,13 @@ You make most of these changes in the Keycloak admin console at `https://<your-d
 | Code | What Keycloak does that native SAML doesn't | What to do |
 |---|---|---|
 | `realm.userProfile` | The user profile requires more than an email, or adds validators. Keycloak asks the user for the missing values. | In **Realm settings** > **User profile**, remove the extra requirements. See [SAML set up before v1.45](#saml-set-up-before-v145). |
-| `users.pendingRequiredActions` | A linked user has a required action pending, such as **Verify Email**. Keycloak asks for it at the user's next sign-in. Users who never sign in again count too. | Have the users sign in once more, remove the action from the users, or turn the action off in the realm. |
-| `users.emailChangePending` | A linked user has an email change waiting for confirmation. | Have the users confirm it, or turn **Update Email** off in the realm. |
+| `users.pendingRequiredActions` | An enabled linked user has a required action pending, such as **Verify Email**, and that action is enabled in the realm. Keycloak asks for it at the user's next sign-in. Users who never sign in again count too. | Have the users sign in once more, remove the action from the users, or turn the action off in the realm. |
+| `users.emailChangePending` | An enabled linked user has an email change waiting for confirmation, and **Update Email** is enabled in the realm. | Have the users confirm it, or turn **Update Email** off in the realm. |
 | `client.userinfoClaims` | Mappers of the `appsmith-broker` client or its default client scopes add claims that apps read. | Remove the mappers, or map the claims in Appsmith's SAML settings. |
 | `apps.accessTokenVariable` | A query or datasource uses `APPSMITH_USER_OAUTH2_ACCESS_TOKEN`. Only a Keycloak sign-in fills it. | Remove it from those queries and datasources. |
-| `idp.importSyncImporter` | An attribute importer uses the sync mode **Import**. Keycloak keeps the first value, and native SAML takes the value at every sign-in. | Set the importers to **Force** or **Legacy**, or remove them. |
-| `idp.transientNameIdWithoutEmail` | The IdP sends a transient NameID. For a user without an email, Keycloak asks for one, and native SAML refuses the sign-in. | Have the IdP send a persistent NameID. If the IdP sends an email for every user, map it in the SAML settings and set `native`. |
-| `realm.bruteForceProtected` | Keycloak locks users out after failed sign-ins. | Turn off brute force detection in the realm's security defenses. |
+| `idp.importSyncImporter` | An attribute importer, other than one for the email, uses the sync mode **Import**, directly or through **Inherit**. Keycloak keeps the first value, and native SAML takes the value at every sign-in. | Set the importers to **Force** or **Legacy**, or remove them. |
+| `idp.transientNameIdWithoutEmail` | Keycloak's identity provider settings identify users by a transient NameID, so native SAML signs users in by their email alone. This counts even when Keycloak maps an email attribute, because nothing shows that the IdP sends an email for every user. For a user without an email, Keycloak asks for one, and native SAML refuses the sign-in. | In Keycloak's identity provider settings, set **NameID policy format** to persistent, have the IdP send a persistent NameID, and click [Retry copy](#retry-the-copy), or restart Appsmith if the button isn't there. Or, if the IdP sends an email for every user, set `native`. |
+| `realm.bruteForceProtected` | Keycloak locks users out after failed sign-ins. Native SAML doesn't. | Turn off brute force detection in the realm's security defenses. To keep this protection, stay on Keycloak. |
 | `client.consentRequired` | Keycloak asks users to consent to the `appsmith-broker` client. | Turn **Consent required** off for that client. |
 
 #### SAML set up before v1.45
@@ -120,10 +123,12 @@ If the entry's text keeps saying *Native SAML is almost ready*, look in the serv
 
 Native SAML always checks the IdP's signature and the response. Where Keycloak didn't, native SAML can refuse what Keycloak accepted. So until a user signs in with native SAML for the current configuration, Appsmith goes back to Keycloak within a minute when native SAML refuses:
 
-- a sign-in for its signature, while Keycloak's signature check is off, or
+- a sign-in for its signature (`SIGNATURE_MISSING` or `SIGNATURE_INVALID`), while Keycloak's signature check is off, or
 - a response the IdP signed, for a problem that affects every user, such as a wrong recipient, audience, destination, or issuer.
 
-That costs one failed sign-in. The user signs in again, through Keycloak. Admin central names the cause and the fix. Appsmith doesn't try native SAML again for this configuration until:
+A response with a valid signature whose assertion is unsigned while **Want assertions signed** is on (`ASSERTION_SIGNATURE_MISSING`) doesn't send sign-in back. See that reason under [Sign-in errors](#sign-in-errors). The signature case applies only after a switch to native SAML with the current configuration. A changed configuration copied while native SAML already serves, for example after you turn Keycloak's signature check off, starts no such trial: a refused signature then doesn't send sign-in back to Keycloak. If users can't sign in, set the IdP's current signing certificate, or [roll back to Keycloak](#roll-back-to-keycloak).
+
+A refusal costs one failed sign-in. Within about a minute, Appsmith switches back, and a sign-in after that goes through Keycloak. Retry once the Admin central entry shows **Keycloak engine**. Admin central names the cause and the fix. For a refused response, Keycloak may refuse the same response. Then the IdP setting is wrong for Keycloak as well, and you must fix it at the IdP before anyone can sign in. Appsmith doesn't try native SAML again for this configuration until:
 
 - for a refused response, you fix the IdP setting and click [Retry copy](#retry-the-copy);
 - for a refused signature, you set the IdP's current signing certificate and turn on Keycloak's signature check, as Admin central describes;
@@ -131,14 +136,14 @@ That costs one failed sign-in. The user signs in again, through Keycloak. Admin 
 
 ### Keycloak's signature check
 
-Under the automatic choice, after a native sign-in proves which certificate the IdP signs with, Appsmith turns on Keycloak's signature check once. Native sign-in pauses for a few seconds while it does. Admin central then shows **Keycloak's signature check turned on by Appsmith**.
+Under the automatic choice, on v2.7.3 too, Appsmith turns on Keycloak's signature check once, after a native sign-in proves which certificate the IdP signs with, and while no required action is open. Native sign-in pauses for a few seconds while it does. Admin central then shows **Keycloak's signature check turned on by Appsmith**.
 
 To undo it, send `PUT /api/v1/admin/sso/saml/idp/configure` with the body `{"validateSignature": false}` and the header `X-Requested-By: Appsmith`, as an instance administrator. Appsmith doesn't turn the check on again.
 
 ### Kubernetes and Helm
 
-- **Rollout**: on Kubernetes, Appsmith switches to native SAML only after every Appsmith pod runs the same version. It finds the pods through the headless service the Helm chart sets in `APPSMITH_HEADLESS_SVC`, and reads `/info` from each pod. If the rollout has finished and Appsmith still keeps Keycloak, check that each pod answers at `/info` on its port (80, or `PORT`) from the other pods.
-- **Native SAML already serving**: if native SAML served before the upgrade, a sign-in step that reaches a pod still on v2.7.x can fail once during the rollout. The user signs in again. Let the rollout finish before you ask users to retry.
+- **Rollout**: from v2.8.0, before Appsmith switches to native SAML by itself for the first time, or again after a period on Keycloak, it waits until every ready Appsmith pod runs the same build. It finds the pods through the headless service the Helm chart sets in `APPSMITH_HEADLESS_SVC`, reads `/info` from each pod, and compares the build. A pod that doesn't answer in time, an answer without a build, a failed DNS lookup, or a pod that doesn't know its own build also keeps Keycloak. If the rollout has finished and Appsmith still keeps Keycloak, check that `APPSMITH_HEADLESS_SVC` resolves to every ready pod, and that each pod answers at `/info` on its port (80, or `PORT`) from the other pods, with the same `commitSha`.
+- **Native SAML already serving**: if native SAML served before the upgrade, a sign-in step that reaches a pod still on v2.7.0 to v2.7.3 can fail once during the rollout. The user signs in again. Let the rollout finish before you ask users to retry.
 - **Chart default**: chart 3.9.5 and later leave `APPSMITH_SAML_ENGINE` empty. Charts 3.9.3 and 3.9.4 set `keycloak`.
 
 ### Once native SAML serves
@@ -146,10 +151,14 @@ To undo it, send `PUT /api/v1/admin/sso/saml/idp/configure` with the body `{"val
 Native SAML keeps serving. Appsmith goes back to Keycloak only when:
 
 - an administrator sets `APPSMITH_SAML_ENGINE=keycloak` and restarts;
-- a copy finds a new [required action](#required-actions), for example after you add an unsupported mapper in Keycloak and click **Retry copy** or restart. Appsmith switches to Keycloak within a minute of that copy. It switches back once the action is resolved, a new copy completes, and the [switch checks](#switch-checks) find nothing. The encryption key action is the exception: once native SAML has served, it never moves sign-in back;
+- a copy finds a new [required action](#required-actions), for example after you add an unsupported mapper in Keycloak and click **Retry copy** or restart. Appsmith switches to Keycloak within a minute of that copy. It switches back once the action is resolved, a new copy completes, and the [switch checks](#switch-checks) find nothing. From v2.8.0, the encryption key action is the exception: once native SAML has served, it never moves sign-in back;
 - before any user signs in with native SAML for the current configuration, native SAML refuses a response as described [above](#when-native-saml-is-refused-before-the-first-sign-in).
 
+Appsmith doesn't go back by itself to a Keycloak that no longer holds the SAML configuration, because Keycloak would sign nobody in. Admin central then shows **Keycloak no longer holds the SAML configuration**.
+
 If you disconnect SAML and set it up again, the new setup goes through the same steps as a first switch.
+
+<a id="check-readiness-in-admin-central"></a>
 
 ## Check status in Admin central
 
@@ -162,7 +171,7 @@ If you disconnect SAML and set it up again, the new setup goes through the same 
 | **Native SAML is being prepared** | Appsmith is copying your SAML configuration from Keycloak. | Wait, then refresh the page. |
 | **Native SAML is ready to test** | The copy is complete and native SAML can run it. When Appsmith chooses the engine, the text says what the next check does: switch, or keep Keycloak and why. | When Appsmith chooses, wait or fix what the text names. Otherwise, [switch to native SAML](#set-the-saml-engine). |
 | **Native SAML needs administrator action** | The copy lists one or more [required actions](#required-actions). | Resolve each required action, then [retry the copy](#retry-the-copy). |
-| **Native SAML could not be prepared** | Appsmith couldn't copy the configuration. The entry shows a failure code. Appsmith retries about once a minute. | Fix the cause, then [retry the copy](#retry-the-copy). |
+| **Native SAML could not be prepared** | Appsmith couldn't copy the configuration. The entry shows a failure code. From v2.7.3, Appsmith retries about once a minute. | Fix the cause, then [retry the copy](#retry-the-copy). |
 | **Keycloak no longer holds the SAML configuration** | Keycloak lost its SAML settings, while Appsmith still has its copy. | Follow the steps in the entry. |
 | **Native SAML is on, waiting for a first sign-in** | Native SAML serves, and nobody has signed in with it yet. | Sign in once with SAML. |
 | **Native SAML is verified** | A user signed in with native SAML using the current configuration. | Nothing. |
@@ -174,6 +183,8 @@ The entry also shows details, such as when the configuration was copied, how man
 - **Download SP metadata**, **Download certificate**, and **Confirm certificate trust**: see [Confirm certificate trust](#confirm-certificate-trust-if-your-idp-requires-signed-requests).
 - **Confirm encryption key**: see [Encrypted assertions](#encrypted-assertions).
 - **Trust *attribute* as the email** and **Stop trusting *attribute***: see [Email from a common attribute](#email-from-a-common-attribute).
+
+<a id="switch-to-native-saml"></a>
 
 ## Choose the engine yourself
 
@@ -314,7 +325,7 @@ If sign-in fails, see [Sign-in errors](#sign-in-errors), or [roll back](#roll-ba
 
 ## Roll back to Keycloak
 
-If you replaced Keycloak's request-signing certificate in the IdP, restore it first. Then set `APPSMITH_SAML_ENGINE=keycloak` and restart Appsmith. Use the same steps as in [Set the SAML engine](#set-the-saml-engine). You don't need to sign in to Appsmith to roll back.
+If Admin central shows **Keycloak no longer holds the SAML configuration**, follow the entry's steps to restore it first. Otherwise Keycloak refuses every SAML sign-in after the rollback. If you replaced Keycloak's request-signing certificate in the IdP, restore that too. Then set `APPSMITH_SAML_ENGINE=keycloak` and restart Appsmith. Use the same steps as in [Set the SAML engine](#set-the-saml-engine). You don't need to sign in to Appsmith to roll back.
 
 Users sign in through Keycloak again, to the same accounts. Admin central shows **SAML is back on Keycloak**.
 
@@ -322,13 +333,13 @@ Users sign in through Keycloak again, to the same accounts. Admin central shows 
 - **v2.7.3**: a rollback is recorded the same way. Removing the variable also means Keycloak.
 - **v2.7.0 to v2.7.2**: removing the variable also means Keycloak. The record of the rollback is lost if you change or reconnect SAML.
 
-If you roll the Appsmith image back from v2.8.0 to v2.7.x with the variable unset, v2.7.x uses Keycloak. When you upgrade to v2.8.0 again, Appsmith copies again and moves back to native SAML unless something keeps Keycloak. To stay on Keycloak, set `keycloak`. One exception: if native SAML served because you had set `native`, the image rollback counts as your choice of Keycloak. Set `native` again to end it.
+If you roll the Appsmith image back from v2.8.0 to v2.7.0 to v2.7.3 with the variable unset, that version uses Keycloak. When you upgrade to v2.8.0 again, Appsmith copies again and moves back to native SAML unless something keeps Keycloak. To stay on Keycloak, set `keycloak`. One exception: if native SAML served because you had set `native`, the image rollback counts as your choice of Keycloak. Set `native` again to end it.
 
 ## Required actions
 
 A required action is a Keycloak setting that native SAML can't reproduce. Admin central lists each one with what to change.
 
-- **When Appsmith chooses the engine**, a required action keeps Keycloak. If native SAML serves, a new required action moves sign-in back to Keycloak within a minute, except `NATIVE_ENCRYPTION_KEY_REQUIRED`, as described in [Encrypted assertions](#encrypted-assertions).
+- **When Appsmith chooses the engine**, a required action keeps Keycloak. If native SAML serves, a new required action moves sign-in back to Keycloak within a minute, unless Keycloak no longer holds the SAML configuration. From v2.8.0, `NATIVE_ENCRYPTION_KEY_REQUIRED` is the exception, as described in [Encrypted assertions](#encrypted-assertions).
 - **With `APPSMITH_SAML_ENGINE=native`**, native SAML refuses sign-in until the action is resolved. `NATIVE_SP_CERTIFICATE_REQUIRED` refuses it with its own error, and `NATIVE_ENCRYPTION_KEY_REQUIRED` refuses only assertions it can't decrypt.
 
 Keycloak sign-in is unaffected, so you can keep SAML on Keycloak while you resolve them.
@@ -338,10 +349,10 @@ Keycloak sign-in is unaffected, so you can keep SAML on Keycloak while you resol
 | `NATIVE_SP_CERTIFICATE_REQUIRED` | Your IdP requires signed sign-in requests, and hasn't been confirmed to trust the native SAML certificate. | [Confirm certificate trust](#confirm-certificate-trust-if-your-idp-requires-signed-requests). |
 | `NATIVE_ENCRYPTION_KEY_REQUIRED` | Your IdP may encrypt assertions to a key only Keycloak holds. | See [Encrypted assertions](#encrypted-assertions). |
 | `UNSUPPORTED_IDP_SETTING` | A Keycloak identity provider or realm setting has no native equivalent. Admin central names the setting. | See the table below. |
-| `UNSUPPORTED_MAPPER` | A Keycloak attribute mapper does something other than import the email, the first or last name, or an Appsmith claim. Admin central names the mapper. An importer of another user attribute counts only when Keycloak passes that attribute to apps in a way native SAML can't reproduce. | Remove or replace the mapper in Keycloak, as Admin central describes. |
+| `UNSUPPORTED_MAPPER` | A Keycloak attribute mapper does something other than import the email, the first or last name, or an Appsmith claim. Admin central names the mapper. From v2.7.3, Appsmith skips an importer of another user attribute when it can confirm that Keycloak passes the attribute to no app. v2.7.0 to v2.7.2 flag every such importer. | Remove or replace the mapper in Keycloak, as Admin central describes. |
 | `CONFLICTING_MAPPER` | Several Keycloak mappers write the same claim, or the email, from different attributes. Admin central names the mappers. | Keep one mapper for each claim in Keycloak. |
 
-Settings that `UNSUPPORTED_IDP_SETTING` can name:
+Settings that `UNSUPPORTED_IDP_SETTING` can name. v2.7.0 to v2.7.2 check only `enabled`, `linkOnly`, `firstBrokerLoginFlowAlias`, `postBrokerLoginFlowAlias`, `authnContextClassRefs`, `authnContextDeclRefs`, `wantAssertionsEncrypted`, `signatureAlgorithm`, and `useMetadataDescriptorUrl`. The other settings are checked from v2.7.3.
 
 | Setting | What it means | How to resolve |
 |---|---|---|
@@ -384,10 +395,15 @@ Advisories suggest improvements. They never stop sign-in, under either engine.
 
 From v2.7.3, native SAML decrypts encrypted assertions, and an encrypted NameID in them. It decrypts with one key, the native encryption key. Appsmith also installs that key in Keycloak as its active RSA-OAEP encryption key, so an IdP that encrypts to it reaches both engines. Keycloak keeps its earlier keys, so it still decrypts what the IdP encrypted to them.
 
-Admin central lists `NATIVE_ENCRYPTION_KEY_REQUIRED` while **Want assertions encrypted** is on in Keycloak, or after native SAML refused an assertion it couldn't decrypt. The IdP may encrypt to a key only Keycloak holds, and native SAML refuses those assertions with `saml_encryption_mismatch`.
+Admin central lists `NATIVE_ENCRYPTION_KEY_REQUIRED` in two cases:
+
+- **Want assertions encrypted** is on in Keycloak, and nobody has confirmed the current encryption key with **Confirm encryption key**.
+- Native SAML refused an assertion it couldn't decrypt, after the last confirmation.
+
+The IdP may encrypt to a key only Keycloak holds, and native SAML refuses those assertions with `saml_encryption_mismatch`.
 
 - **Before native SAML first serves**, this action keeps Keycloak when Appsmith chooses the engine.
-- **Once native SAML has served**, it never moves sign-in back to Keycloak. Native SAML refuses only what it can't decrypt. If users can't sign in and your IdP still trusts Keycloak's certificate, set `APPSMITH_SAML_ENGINE=keycloak` and restart. Once the action is resolved, set `native` and restart again.
+- **Once native SAML has served**, from v2.8.0, this action never moves sign-in back to Keycloak. On v2.7.3, it can still move sign-in back while Keycloak checks the IdP's signature and no native sign-in has succeeded with the current configuration. Native SAML refuses only what it can't decrypt. If users can't sign in and your IdP still trusts Keycloak's certificate, set `APPSMITH_SAML_ENGINE=keycloak` and restart. Once the action is resolved, set `native` and restart again.
 
 To keep encryption:
 
@@ -395,35 +411,35 @@ To keep encryption:
 2. Have your IdP load Appsmith's SP metadata again. Use **Download SP metadata** in Admin central, or the SP metadata URL `https://<your-domain>/auth/realms/appsmith/broker/saml/endpoint/descriptor`. If your IdP uses RSA 1.5 key transport, move it to RSA-OAEP.
 3. Click **Confirm encryption key**.
 
-If your IdP encrypts only the NameID, it sends plain assertions, which both engines refuse while **Want assertions encrypted** is on. Leave that setting off, and give the IdP the native key's certificate by hand: in Keycloak's admin console, **Realm settings** > **Keys**, the certificate of the active RSA-OAEP key. Then click **Confirm encryption key**.
+If your IdP encrypts only the NameID, it sends plain assertions, which both engines refuse while **Want assertions encrypted** is on. Leave that setting off, and give the IdP the native key's certificate by hand: in Keycloak's admin console, **Realm settings** > **Keys**, the certificate of the active RSA-OAEP key. Then, if Admin central lists the action, click **Confirm encryption key**.
 
 To stop encryption without a break in sign-in:
 
-1. Turn **Want assertions encrypted** off in Keycloak. If native SAML serves, click **Retry copy** right away, and wait until the **Configuration copied** row in Admin central shows a time after the click. Keep the IdP encrypting until then.
+1. Turn **Want assertions encrypted** off in Keycloak. If native SAML serves, note the time on the **Configuration copied** row in Admin central, click **Retry copy** right away, and refresh until that time changes. Hover over the time, before and after, to see it to the second. Keep the IdP encrypting until then.
 2. Turn assertion encryption off at the IdP, and NameID encryption if it encrypts the NameID too.
 3. Click **Retry copy**, and confirm the encryption key if the action is still listed.
 
 ## When the IdP sends no email
 
-A returning user with a copied or native account link signs in through that link. A new user needs an email for their Appsmith account. When the IdP sends none, native SAML shows a **Finish signing in** page that asks for the email and name, as Keycloak does. The user types them once. Native SAML links the email to the user's IdP identity, so the next sign-in skips the page. The page works only in the browser that started the sign-in, and only for 10 minutes. Admin central counts how many times the page was shown, in the **Email prompts issued** row.
+A returning user with a copied or native account link signs in through that link. From v2.8.0, when the copy lacks a user's link, native SAML asks Keycloak for it at sign-in. A new user needs an email for their Appsmith account. When the IdP sends none, native SAML shows a **Finish signing in** page that asks for the email and name, as Keycloak does. The user types them once. Native SAML links the email to the user's IdP identity, so the next sign-in skips the page. The page works only in the browser that started the sign-in, and only for 10 minutes. Admin central counts how many times the page was shown, in the **Email prompts issued** row. On v2.7.0 to v2.7.3, the page appears only when Appsmith can send a confirmation link.
 
 What happens next depends on whether Appsmith can send a confirmation link. It can when [mail](/getting-started/setup/instance-configuration/email) is turned on (`APPSMITH_MAIL_ENABLED`) and a base URL is set for the link ([`APPSMITH_BASE_URL`](/getting-started/setup/environment-variables#appsmith_base_url)).
 
 - **With mail and a base URL**: Appsmith emails a confirmation link to the typed address, whether or not an account has it. Only the owner of the address can open it, so no one can sign in to someone else's account, or claim an address for later, by typing it. The link expires after 15 minutes and works only in the browser where the sign-in started. Opening it signs the user in to the account with that email, or creates one with the email marked as verified.
-- **Without mail or a base URL** (v2.8.0 and later): native SAML uses the typed email without proof, as Keycloak does. The email is marked as not verified. Like under Keycloak, a typed email can reach an existing account with that email. An email that another IdP user's account link holds is refused with `saml_account_exists`. On v2.7.x, a new user whose IdP sends no email can't sign in without mail, and gets `saml_email_missing`.
+- **Without mail or a base URL** (v2.8.0 and later): native SAML uses the typed email without proof, as Keycloak does. The email is marked as not verified. Like under Keycloak, a typed email can reach an existing account with that email. An email that another IdP user's account link holds is refused with `saml_account_exists`. On v2.7.0 to v2.7.3, a new user whose IdP sends no email can't sign in without mail, and gets `saml_email_missing`.
 
-In both cases, sign-up rules apply. If the email has no account, and sign-up is turned off or the email's domain isn't allowed, the sign-in fails with `saml_email_not_allowed`.
+In both cases, sign-up rules apply. If the email has no account, and sign-up is turned off or the email's domain isn't allowed, the sign-in fails with `saml_email_not_allowed`. Emails listed in `APPSMITH_ADMIN_EMAILS` are exempt.
 
-To require proof, turn on mail and set `APPSMITH_BASE_URL`. To skip the page entirely, have your IdP send the email. Both engines trust an email the IdP sends without a link. See `NEW_USER_EMAIL_MISSING` in [Advisories](#advisories) for where to send it.
+To require proof, turn on mail and set `APPSMITH_BASE_URL`. To skip the page entirely, have your IdP send the email. Both engines trust it without a link when the IdP sends it as an email-address NameID, in the attribute `urn:oid:1.2.840.113549.1.9.1`, or in an attribute that an attribute importer in Keycloak's admin console maps to the email. An email in a common attribute can still need a link, as described [below](#email-from-a-common-attribute). See `NEW_USER_EMAIL_MISSING` in [Advisories](#advisories) for where to send it.
 
-If the IdP sends a transient NameID and no email, native SAML can't link a typed email to the user, and refuses the sign-in with `saml_email_missing`.
+If the IdP sends no email, and the user ID that Keycloak's identity provider settings name is a transient NameID or is missing, native SAML can't link a typed email to the user. It refuses the sign-in with `saml_email_missing`.
 
 ### Email from a common attribute
 
-Native SAML also reads the email from common attributes that Keycloak reads only when an administrator maps them: `http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress`, `mail`, and `email`. Some IdPs let users set these values themselves, for example Auth0 with public sign-up. Unless an administrator explicitly trusts an attribute as described below, native SAML handles it as follows:
+Native SAML also reads the email from common attributes that Keycloak reads only when an administrator maps them: `http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress`, `mail`, and `email`. Some IdPs let users set these values themselves. Unless an administrator explicitly trusts an attribute as described below, native SAML handles it as follows:
 
 - **A new email** creates an account and signs in, with no extra step.
-- **An email that already has an account**, or one listed in `APPSMITH_ADMIN_EMAILS`, gets the same confirmation link as a typed email. Without mail or a base URL, from v2.8.0, native SAML uses it without proof, as described above. On v2.7.x, the sign-in fails with `saml_email_in_use`.
+- **An email that already has an account**, or one listed in `APPSMITH_ADMIN_EMAILS`, gets the same confirmation link as a typed email. Without mail or a base URL, from v2.8.0, native SAML uses it without proof, as described above. On v2.7.0 to v2.7.3, the sign-in fails with `saml_email_in_use`.
 
 When a returning user's account link supplies the email, no confirmation is needed. To avoid confirmation for a new link, have your IdP send the email as an email-address NameID or in the attribute `urn:oid:1.2.840.113549.1.9.1`.
 
@@ -435,21 +451,29 @@ If the trust button isn't available, use the IdP email settings described above 
 
 ## One email, one IdP user
 
-Keycloak lets one IdP user have an email: the user whose first sign-in created it. A second IdP user who arrives with that email is stopped. Native SAML does the same. It refuses a sign-in whose email another IdP user's account link holds, with `saml_account_exists`. This happens, for example, when the IdP gave a person a new user ID, or gave a former user's email to someone new.
+Keycloak lets one IdP user have an email: the user whose first sign-in created it. A second IdP user who arrives with that email is stopped. From v2.7.3, native SAML does the same. It refuses a sign-in whose email another IdP user's account link holds, with `saml_account_exists`. This happens, for example, when the IdP gave a person a new user ID, or gave a former user's email to someone new.
+
+Freeing the email keeps the Appsmith account. The next IdP user who signs in with that email gets the account, with its workspaces and permissions. From v2.8.0, freeing it also removes the account's stored `sub` claim. When a different IdP user then signs in to the account, apps can see a different `sub`. So decide first who should own it:
+
+- **The same person has a new IdP user ID**: free the email. Their next sign-in reaches their account.
+- **Someone new has a former user's email**: to give them a new account, delete the former user in **Admin Settings** > **Users**, then free the email right away. To let them take over the former user's account, only free the email.
 
 To free the email:
 
 1. Make sure the former IdP user can no longer sign in with it: block or delete them at the IdP.
 2. As an instance administrator, send `POST /api/v1/admin/sso/saml/native/account-links/release` with the body `{"email": "<address>"}` and the header `X-Requested-By: Appsmith`. Available from v2.7.3. The call releases the links that native sign-ins recorded for the email, keeps the account, and ends every Appsmith session of that account. It answers with `releasedNativeLinks` and `copiedLinks`.
-3. If the next sign-in is still refused and `copiedLinks` is above 0, a link copied from Keycloak holds the email. Delete the former user in Keycloak's admin console (realm `appsmith`, **Users**), click [Retry copy](#retry-the-copy), and once the copy completes, send the release call again.
+3. If the next sign-in is still refused with `saml_account_exists`, look in Keycloak's admin console (realm `appsmith`, **Users**) for a user with that email, and open its **Identity provider links** tab. A `copiedLinks` value above 0 means a link copied from Keycloak names the email.
+    - **The user has no identity provider link**: from v2.8.0, such a user holds the email only until a copy of the account links completes while native SAML serves. Click [Retry copy](#retry-the-copy), wait for the copy, and sign in again. Don't delete the user.
+    - **The link names the former IdP user's ID**: delete the Keycloak user, click [Retry copy](#retry-the-copy), and once the copy completes, send the release call again. Don't delete a user whose link names the person now signing in.
+    - **No Keycloak user has the email, and `copiedLinks` is above 0**: the copy is older than Keycloak. Note the time on the **Keycloak account links copied** row in Admin central, then click [Retry copy](#retry-the-copy). The links copy in the background, so refresh Admin central until that time changes and the row no longer says **Copying account links**, with no copy failure shown. Hover over the time to see it to the second. Then send the release call again and sign in again.
 
-Deleting a user in **Admin Settings** > **Users** also frees their email from the links native sign-ins recorded.
+Deleting a user in **Admin Settings** > **Users** also frees their email from the links native sign-ins recorded. It doesn't end the user's sessions, so send the release call right after.
 
 ## Users disabled in Keycloak
 
 From v2.7.3, native SAML refuses a user whom an administrator disabled in Keycloak's admin console (realm `appsmith`, **Users**, **Enabled** off), as Keycloak does. The user sees `saml_account_disabled`. Admin central shows how many such users there are in the **Keycloak users disabled** row.
 
-Keycloak applies a change at once. Native SAML applies it with the next copy of the account links. So after you disable a user, or enable one again, click [Retry copy](#retry-the-copy).
+Keycloak applies a change at once. Native SAML applies it to the users in its copy with the next copy of the account links. From v2.8.0, for a user the copy doesn't hold yet, native SAML asks Keycloak at sign-in. So after you disable a user, or enable one again, click [Retry copy](#retry-the-copy).
 
 To block a user under both engines, now and after Keycloak is removed, block them at the IdP instead. Before Keycloak is removed, block each disabled Keycloak user at the IdP, turn **Enabled** back on for them in Keycloak, and click **Retry copy**.
 
@@ -461,26 +485,26 @@ SAML sign-in and SAML setup need a license that includes SAML. From v2.7.1, with
 
 When a failed sign-in redirects to the Appsmith sign-in page, its URL contains an `error` code. Some failures still show a generic message. Use the URL code and **Last refused native sign-in** in Admin central to find the cause.
 
-Invalid or oversized requests return HTTP 400 or 413 without a redirect. Native SAML sign-in shares the per-address rate limit of Keycloak sign-in ([`APPSMITH_RATE_LIMIT`](/getting-started/setup/environment-variables#appsmith_rate_limit)), and requests above it get HTTP 429. Too many confirmation emails for one user or address also get HTTP 429.
+Invalid or oversized requests return HTTP 400 or 413 without a redirect. Requests above the rate limit get HTTP 429. From v2.8.0, native SAML sign-in shares the per-address rate limit that the bundled Caddy server applies to Keycloak sign-in ([`APPSMITH_RATE_LIMIT`](/getting-started/setup/environment-variables#appsmith_rate_limit)). Earlier versions apply a separate limit to native SAML sign-in. From v2.8.0, too many confirmation emails for one user or address also get HTTP 429.
 
-| Error code | Cause | What to do |
-|---|---|---|
-| `saml_certificate_action_required` | Your IdP requires signed requests, and the native SAML certificate isn't confirmed yet. | [Confirm certificate trust](#confirm-certificate-trust-if-your-idp-requires-signed-requests). |
-| `saml_action_required` | Admin central lists a required action. | Resolve the [required actions](#required-actions). |
-| `saml_sync_required` | An administrator changed SAML settings, and Appsmith hasn't copied them yet. | Wait a few seconds and try again. If Admin central shows **Native sign-in paused**, [retry the copy](#retry-the-copy). |
-| `saml_signature_invalid` | The IdP's signature is missing, or doesn't match a certificate in the SAML settings. | See `SIGNATURE_MISSING` and `SIGNATURE_INVALID` below. |
-| `saml_encryption_mismatch` | Native SAML couldn't decrypt the assertion, or Keycloak requires encrypted assertions and this one isn't. | See [Encrypted assertions](#encrypted-assertions). |
-| `saml_idp_refused` | The IdP answered with an error instead of signing the user in. | Check the user and the application in the IdP. **Last refused native sign-in** shows the IdP's reason. |
-| `saml_email_missing` | A new user signed in, the IdP didn't send their email, and Appsmith can't link a typed email to the user, because the NameID is transient. On v2.7.x, also when mail isn't set up. | Have your IdP send the email, or use a persistent NameID format. |
-| `saml_email_in_use` | An email needed a confirmation link, and Appsmith couldn't send it, because mail or `APPSMITH_BASE_URL` stopped working during the sign-in. On v2.7.x, also when mail isn't set up. | Check mail and `APPSMITH_BASE_URL`. If Admin central offers a trust button, you can [trust the attribute](#email-from-a-common-attribute). |
-| `saml_email_not_allowed` | A new user typed an email that sign-up rules don't allow. Sign-up is turned off, or the email's domain isn't allowed. | Have your IdP send the email, or change the sign-up settings. |
-| `saml_account_exists` | Another IdP user's account link holds this email. | See [One email, one IdP user](#one-email-one-idp-user). |
-| `saml_account_disabled` | An administrator disabled the user in Keycloak's admin console. | See [Users disabled in Keycloak](#users-disabled-in-keycloak). |
-| `saml_account_links_not_copied` | Native SAML found no account for the user, and creates none until a copy of Keycloak's account links completes. The user may have an account under another email. | Wait for the copy, or click [Retry copy](#retry-the-copy). To let a user you know is new in sooner, invite them. |
-| `saml_license_required` | The license doesn't include SAML. | See [SAML license](#saml-license). |
-| `saml_signup_not_allowed` | The user has no account, and sign-up is turned off or the email's domain isn't allowed. | Invite the user, or change the sign-up settings. |
-| `saml_seats_unavailable` | The license has no free seat for the user. | Free a seat, or add seats to the license. |
-| `saml_failed` | Any other reason. | Check **Last refused native sign-in** in Admin central, described below. |
+| Error code | From | Cause | What to do |
+|---|---|---|---|
+| `saml_certificate_action_required` | v2.7.0 | Your IdP requires signed requests, and the native SAML certificate isn't confirmed yet. | [Confirm certificate trust](#confirm-certificate-trust-if-your-idp-requires-signed-requests). |
+| `saml_action_required` | v2.7.0 | Admin central lists a required action. | Resolve the [required actions](#required-actions). |
+| `saml_sync_required` | v2.7.0 | An administrator changed SAML settings, and Appsmith hasn't copied them yet. | Wait a few seconds and try again. If Admin central shows **Native sign-in paused**, [retry the copy](#retry-the-copy). |
+| `saml_signature_invalid` | v2.7.3 | The IdP's signature is missing or doesn't match a certificate in the SAML settings, or the assertion isn't signed while **Want assertions signed** is on. | See `SIGNATURE_MISSING`, `SIGNATURE_INVALID`, and `ASSERTION_SIGNATURE_MISSING` below. |
+| `saml_encryption_mismatch` | v2.7.3 | Native SAML couldn't decrypt the assertion, or Keycloak requires encrypted assertions and this one isn't. | See [Encrypted assertions](#encrypted-assertions). |
+| `saml_idp_refused` | v2.7.3 | The IdP answered with an error instead of signing the user in. | Check the user and the application in the IdP. **Last refused native sign-in** shows the IdP's reason. |
+| `saml_email_missing` | v2.7.0 | A new user signed in, the IdP didn't send their email, and Appsmith can't link a typed email to the user: the user ID is a transient NameID, or the response has no user ID that Appsmith can link. On v2.7.0 to v2.7.3, also when mail or `APPSMITH_BASE_URL` isn't set up. | Have your IdP send the email, or identify users by a persistent NameID. |
+| `saml_email_in_use` | v2.7.0 | An email needed a confirmation link, and Appsmith couldn't send it, because mail or `APPSMITH_BASE_URL` stopped working during the sign-in. On v2.7.0 to v2.7.3, also when mail or `APPSMITH_BASE_URL` isn't set up. | Check mail and `APPSMITH_BASE_URL`. If Admin central offers a trust button, you can [trust the attribute](#email-from-a-common-attribute). |
+| `saml_email_not_allowed` | v2.7.0 | A new user typed an email that sign-up rules don't allow. Sign-up is turned off, or the email's domain isn't in `APPSMITH_SIGNUP_ALLOWED_DOMAINS` or `APPSMITH_OAUTH2_ALLOWED_DOMAINS` while either is set. Emails in `APPSMITH_ADMIN_EMAILS` are exempt. | Invite the user, or change the sign-up settings. |
+| `saml_account_exists` | v2.7.3 | Another IdP user's account link holds this email. From v2.8.0, also when a Keycloak user has this email, until a copy of the account links completes while native SAML serves. | See [One email, one IdP user](#one-email-one-idp-user). |
+| `saml_account_disabled` | v2.7.3 | An administrator disabled the user in Keycloak's admin console. | See [Users disabled in Keycloak](#users-disabled-in-keycloak). |
+| `saml_account_links_not_copied` | v2.7.3 | Native SAML can't choose or create the user's account safely until its copy of Keycloak's account links is complete and current. The user may have an account under another email. | Wait for the copy, or click [Retry copy](#retry-the-copy), then sign in again. Invite only a user you know is new. |
+| `saml_license_required` | v2.7.1 | The license doesn't include SAML. | See [SAML license](#saml-license). |
+| `saml_signup_not_allowed` | v2.7.3 | The user has no account, and sign-up is turned off or the email's domain isn't allowed. | Invite the user, or change the sign-up settings. |
+| `saml_seats_unavailable` | v2.7.3 | The license has no free seat for the user. | Free a seat, or add seats to the license. |
+| `saml_failed` | v2.7.0 | Any other reason. | Check **Last refused native sign-in** in Admin central, described below. |
 
 **Last refused native sign-in** in Admin central shows the reason for the most recent refusal:
 
@@ -506,11 +530,15 @@ A sign-in also fails with `saml_failed` when:
 
 When Admin central shows **Native SAML could not be prepared**, **Native SAML needs administrator action**, or **Native sign-in paused**, fix the cause first. Then click **Retry copy** on the native SAML entry.
 
-Appsmith copies the configuration and the account links from Keycloak again, without a restart, and the entry shows the result. If the copy fails again, the entry shows the new failure code. Restarting Appsmith also copies the configuration. Appsmith also retries a failed copy by itself about once a minute.
+Appsmith copies the configuration and the account links from Keycloak again, without a restart, and the entry shows the result. If the copy fails again, the entry shows the new failure code. Restarting Appsmith also copies the configuration.
 
-A change you make in Keycloak's admin console starts no copy. Click **Retry copy** after it.
+Appsmith also retries a failed copy by itself:
 
-The button shows only while a new copy can change the result.
+- **From v2.7.3**: about once a minute.
+- **v2.7.1 and v2.7.2**: only a copy that a SAML change in **Admin Settings** left paused.
+- **v2.7.0**: never. Click **Retry copy**, or restart Appsmith.
+
+A change you make in Keycloak's admin console starts no copy. Click **Retry copy** after it. The button shows only while Appsmith expects a new copy to change the result. If it isn't there, restart Appsmith to copy again.
 
 ## Differences from Keycloak
 
@@ -519,8 +547,8 @@ The button shows only while a new copy can change the result.
 - **Native SAML decrypts with its own key only.** Appsmith installs that key in Keycloak too. See [Encrypted assertions](#encrypted-assertions).
 - **A typed email needs proof where Appsmith can send it.** When the IdP sends no email, both engines ask a new user to type one. With mail and a base URL, native SAML first sends a confirmation link to that address. See [When the IdP sends no email](#when-the-idp-sends-no-email).
 - **Common email attributes are read, with care.** Native SAML reads the email from common attributes without a mapper. Reaching an existing account requires a confirmation link, where Appsmith can send one, unless an administrator has explicitly trusted the attribute. See [Email from a common attribute](#email-from-a-common-attribute).
-- **User claims match Keycloak's, with one gap.** Apps read the same claims in `appsmith.user.userClaims`. From v2.8.0, `sub` stays stable: it's the Keycloak user ID for a user Keycloak linked, and an ID that Appsmith generates once and keeps for a new user. From v2.7.3, a new user's `preferred_username` is their IdP user ID in lower case, as in Keycloak. The gap: native SAML doesn't give claims that a protocol mapper added in Keycloak's admin console writes without an attribute importer, such as a hardcoded claim or group membership. The [switch checks](#switch-checks) find such mappers.
-- **Disabled Keycloak users are refused from the next copy.** See [Users disabled in Keycloak](#users-disabled-in-keycloak).
+- **User claims follow Keycloak's, with some differences.** Apps read the same claims in `appsmith.user.userClaims`. From v2.7.3, a new user's `preferred_username` is their IdP user ID in lower case, as in Keycloak. From v2.8.0, `sub` is the Keycloak user ID for a user Keycloak linked, and an ID that Appsmith generates once and keeps for a user Keycloak never linked. After a rollback to Keycloak, such a user gets a new `sub` from Keycloak. Native SAML doesn't give claims that a protocol mapper added in Keycloak's admin console writes without an attribute importer, such as a hardcoded claim or group membership. The [switch checks](#switch-checks) find such mappers. In some cases, `email_verified` and the names can also differ. Before you switch, test the claims your apps rely on.
+- **Disabled Keycloak users are refused once native SAML knows of them**: from the next copy, or, from v2.8.0, at sign-in for a user the copy doesn't hold yet. See [Users disabled in Keycloak](#users-disabled-in-keycloak).
 - **Native SAML allows at least 3 minutes of clock difference.** Keycloak allows exactly its **Allowed clock skew**, 0 by default.
 - **Errors appear on the Appsmith sign-in page**, not on a Keycloak error page.
 
