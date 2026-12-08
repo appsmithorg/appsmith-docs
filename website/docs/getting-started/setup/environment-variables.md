@@ -140,12 +140,29 @@ The following environment variable selects how Appsmith signs users in with SAML
 
 <dd>
 
-Set this to `native` to sign users in with native SAML, built into the Appsmith server. Leave it unset, or set it to `keycloak`, to use the bundled Keycloak broker. Keycloak is the default. The value isn't case-sensitive, and any other value means Keycloak. Restart Appsmith after you change it.
+Selects the SAML engine: the bundled Keycloak broker, or native SAML, built into the Appsmith server. The value isn't case-sensitive. Restart Appsmith after you change it.
 
-Available from v2.7. For the steps, readiness checks, and rollback, see [Native SAML migration](/getting-started/setup/instance-management/native-saml-migration).
+| Value | v2.8.0 and later | v2.7.3 | v2.7.0 to v2.7.2 |
+|---|---|---|---|
+| Unset or empty (the default) | Appsmith chooses: native SAML once it can serve sign-in, Keycloak until then. It checks again about once a minute, without a restart. | Keycloak | Keycloak. An empty value also logs a warning. |
+| `auto` | Same as unset. | Appsmith chooses: native SAML once it can serve sign-in, Keycloak until then. It checks again about once a minute, without a restart. | Keycloak, with a warning in the server log |
+| `native` | Native SAML | Native SAML | Native SAML |
+| `keycloak` | Keycloak | Keycloak | Keycloak |
+| Any other value | Keycloak, with a warning in the server log | Keycloak, with a warning in the server log | Keycloak, with a warning in the server log |
+
+On Helm, chart 3.9.5 and later leave this value empty. Charts 3.9.3 and 3.9.4 set it to `keycloak`, so an instance on those charts stays on Keycloak until you upgrade the chart or change the value.
+
+For the automatic choice, what keeps Keycloak, and rollback, see [Native SAML migration](/getting-started/setup/instance-management/native-saml-migration).
 
 ```bash
+# Let Appsmith choose (v2.8.0 and later): leave the variable unset, or
+APPSMITH_SAML_ENGINE=auto
+
+# Always use native SAML
 APPSMITH_SAML_ENGINE=native
+
+# Always use Keycloak
+APPSMITH_SAML_ENGINE=keycloak
 ```
 
 </dd>
