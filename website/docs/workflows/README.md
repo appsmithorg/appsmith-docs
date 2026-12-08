@@ -1,12 +1,13 @@
 ---
-description: This page provides an overview of the workflows feature in Appsmith, detailing its key components and functionality.
-title: Overview
+description: Learn what Appsmith Workflows are, when to use them, and how to automate processes with JavaScript, queries, scheduled triggers, webhooks, and human approvals.
+title: Workflows Overview
+sidebar_label: Overview
 hide_title: true
 ---
 <!-- vale off -->
 
 <div className="tag-wrapper">
- <h1>Overview </h1>
+ <h1>Workflows Overview</h1>
 
 <Tags
 tags={[
@@ -17,39 +18,70 @@ tags={[
 </div>
 
 <!-- vale on -->
-Appsmith Workflows provide you with an intuitive interface to connect with external services, automate tasks, and orchestrate process within your applications. They integrate code-based and node-based systems. By simplifying complex tasks with JavaScript logic, Appsmith Workflows are ideal for efficient and advanced workflow automation.
 
-<ZoomImage
-  src="/img/appsmith-workflows.png" 
-  alt="Appsmith Workflows"
-  caption="Appsmith Workflows"
-/>
+Appsmith Workflows let you automate business processes that run on your Appsmith server. A workflow combines JavaScript logic with database queries and API calls to perform a sequence of tasks, such as checking an order, requesting approval, updating a record, and sending a notification.
 
-Appsmith Workflows are versatile and designed to handle a wide range of scenarios:
+You can start a workflow from an Appsmith app, an external service through a webhook, or a schedule. A workflow can also pause for a human decision and continue after an approver responds in an Appsmith app.
 
-  * **Automate business-critical processes:** Streamline operations by automating tasks such as: syncing leads from CRM to marketing tools, or managing inventory with stock alerts and supplier orders.
+## When to use a workflow
 
-  * **Enable Human-in-the-Loop interactions:** Combine user-friendly interfaces with server-side automation to design workflows that require human decisions for: Data validation, Approvals, Feedback, and more. (**Coming Soon**)
+Use a workflow when a process needs to run on a schedule, respond to events from another system, coordinate several actions, or wait for an approval.
 
-  * **Explore trigger types:** Appsmith offers different trigger types including Webhooks, Integrated Datasource for Appsmith Apps, and Scheduled Cron Jobs. 
-  
-## Getting started with workflows
+An Appsmith app provides the interface people interact with. A workflow manages the process on the server. For example, a support app can collect a refund request and display its status, while a workflow checks the order, requests approval, and processes the result.
 
-Learning the fundamentals of Appsmith Workflows is crucial for maximizing productivity and building robust applications. Begin exploring Appsmith Workflows with the comprehensive getting started tutorial. 
+For interactions such as filtering a table or loading data when a user opens a page, use queries and JavaScript in your app. Use a workflow when you need to manage a business process beyond that interface interaction.
 
-<div className="containerGridSampleApp">
-   <a className="containerAnchor containerColumnSampleApp columnGrid column-one" href="/workflows/tutorials/create-workflow">
-      <div className="containerHead">
-         <img className="containerImage containerIntegrationsImgDimensions" src="/img/workflows-logo.png" alt="Workflows logo" />
-         <div className="containerHeading">
-            <b>Tutorial - Create Your First Basic Workflow</b>
-         </div>
-      </div>
-      <hr className="gradient-hr" />
-      <div className="containerDescription">
-         Learn how to create your first workflow in Appsmith. This hands-on tutorial teaches core workflow concepts by guiding you through creating and configuring a basic workflow to automate tasks like sending email notifications.
-      </div>
-   </a>
-   <div className="columnGrid column-four" style={{padding:"20px"}}>
-   </div>
-</div>
+## What you can build
+
+The following examples show how triggers, processing logic, and connected services fit together:
+
+| Use case | What starts it | What the workflow does |
+| --- | --- | --- |
+| Refund approvals | A support agent submits a request in an Appsmith app. | Retrieves the order, checks refund rules, requests approval when needed, and updates the order and notifies the customer based on the decision. |
+| Scheduled reports | A scheduled trigger runs each morning. | Queries sales data, calculates a summary, and emails the report to the team. |
+| Lead synchronization | A CRM sends a webhook when a lead is created. | Validates the lead data and calls a marketing tool's API to create or update the contact. |
+| Inventory alerts | A scheduled trigger runs at regular intervals. | Checks stock levels and notifies the purchasing team when an item falls below a threshold. |
+
+Start with the [automatic processing guide](/workflows/how-to-guides/set-up-automatic-processing) for a process driven by business rules, or the [approval workflow guide](/workflows/how-to-guides/create-approval-workflow) for a process that needs a human decision.
+
+## How a workflow works
+
+Each time a workflow starts, it creates a **run**: one execution of the workflow with its own input data and run history.
+
+```mermaid
+flowchart LR
+    A[Trigger] --> B[Run JavaScript]
+    B --> C[Queries and API calls]
+    C --> D{Approval needed?}
+    D -->|Yes| E[Wait for decision]
+    E --> F[Update and notify]
+    D -->|No| F
+```
+
+You define the sequence and conditions in JavaScript. The diagram shows an example process; an approval step is optional.
+
+The main parts of a workflow are:
+
+- **Triggers:** Start a run from an [Appsmith app](/workflows/how-to-guides/trigger-workflow-from-appsmith-app), a [webhook](/workflows/reference/workflow-triggers#webhook-trigger), or a [schedule](/workflows/reference/workflow-triggers#scheduled-trigger).
+- **Processing logic:** The `executeWorkflow(data)` function in the **Main** JS object is the entry point. Use JavaScript to read input data, apply conditions, transform results, and call queries. See [Workflow Functions](/workflows/reference/workflow-functions).
+- **Queries and datasources:** Connect to databases and services, then run queries from your workflow logic to read or update data and call APIs.
+- **Approval requests:** Pause a run until an assigned user responds in an Appsmith app, then continue based on the decision. See [Create Approval Workflow](/workflows/how-to-guides/create-approval-workflow).
+- **Run history:** Inspect individual runs, activity logs, and errors to understand what happened. See [Run History](/workflows/reference/run-history).
+
+Build and test your workflow in the editor, then deploy it to apply your changes. Use [Debug Workflows](/workflows/how-to-guides/debug-workflow) while developing and run history to investigate deployed runs.
+
+## Before you begin
+
+To follow the workflow guides, you need:
+
+- A [self-hosted Appsmith instance](/getting-started/setup/installation-guides) with a Business or Enterprise subscription. See [pricing](https://www.appsmith.com/pricing) for plan details.
+- PostgreSQL configured for your instance. Single-server deployments include an embedded PostgreSQL instance. For ECS or Kubernetes deployments, configure an external database; see [Configure External PostgreSQL](/getting-started/setup/instance-configuration/external-postgresql-rds).
+- Access to the databases or APIs your process uses, and basic familiarity with JavaScript and Appsmith queries.
+
+## Get started
+
+1. [Build your first workflow](/workflows/tutorials/create-workflow): Create, deploy, and trigger a workflow that sends an email.
+2. [Connect it to an Appsmith app](/workflows/how-to-guides/trigger-workflow-from-appsmith-app) or configure a [webhook or scheduled trigger](/workflows/reference/workflow-triggers).
+3. Add [automatic processing](/workflows/how-to-guides/set-up-automatic-processing) or [human approvals](/workflows/how-to-guides/create-approval-workflow) to match your process.
+
+Browse the [How-to Guides](/workflows/how-to-guides) for tasks, or use the reference pages for [passing parameters](/workflows/reference/pass-parameters-to-workflows), [workflow queries](/workflows/reference/workflow-queries), and [workflow functions](/workflows/reference/workflow-functions).

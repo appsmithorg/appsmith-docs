@@ -189,7 +189,7 @@ Appsmith workflows with webhook triggers can be invoked from external systems. U
 2. In the HTTPie web application, click the **New Request** button to create a new request.
 3. Configure the request as follows:
    - Set the request method to **POST**.
-   - In the request URL field, paste the webhook URL you copied from the workflow settings in the [Enable the Webhook Trigger](#enable-the-webhook-trigger) section.
+   - In the request URL field, paste the webhook URL you copied from the workflow settings in the [Enable Webhook trigger](#enable-webhook-trigger) section.
 4. Pass `email` parameter needed for processing by adding it in JSON format in the request body. Replace `add_your_email_address` with your email to see the workflow in action as you will receive an email.
 
     ```javascript

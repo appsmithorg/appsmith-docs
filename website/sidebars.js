@@ -1030,11 +1030,25 @@ const sidebars = {
             id: 'workflows/how-to-guides/README',
           },
           items: [
-            'workflows/how-to-guides/trigger-workflow-from-appsmith-app',
-            'workflows/how-to-guides/create-approval-workflow',
-            'workflows/how-to-guides/set-up-automatic-processing',
-            'workflows/how-to-guides/debug-workflow',
-            'workflows/how-to-guides/native-workflow-engine',
+            {
+              type: 'category',
+              label: 'Build and Trigger',
+              collapsed: false,
+              items: [
+                'workflows/how-to-guides/trigger-workflow-from-appsmith-app',
+                'workflows/how-to-guides/set-up-automatic-processing',
+                'workflows/how-to-guides/create-approval-workflow',
+              ],
+            },
+            {
+              type: 'category',
+              label: 'Monitor and Manage',
+              collapsed: false,
+              items: [
+                'workflows/how-to-guides/debug-workflow',
+                'workflows/how-to-guides/native-workflow-engine',
+              ],
+            },
           ],
         },
         {

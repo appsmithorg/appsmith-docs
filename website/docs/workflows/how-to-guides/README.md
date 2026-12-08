@@ -1,89 +1,28 @@
 ---
-description: This page provides how-to guides for building and configuring workflows with Appsmith, categorized into integration, automation, debugging, and setup.
+description: Find guides for triggering Appsmith workflows, automating business processes, adding approvals, and monitoring workflow runs.
 ---
 
 # How-to Guides
 
-This page offers step-by-step guides to help you integrate, automate, debug, and set up workflows within Appsmith. Whether you're just starting or looking to optimize your workflow processes, these guides will help you achieve your goals efficiently.
+Use these guides to connect workflows to your apps, automate processing, add human approvals, and investigate runs.
 
----
+**New to workflows?** Start with the [Workflows Overview](/workflows) to learn what a workflow is and when to use one, then [build your first workflow](/workflows/tutorials/create-workflow).
 
-## Workflow Integration
+## Build and trigger workflows
 
-<div className="containerGridSampleApp">
-   <!-- Trigger Workflow -->
-   <a className="containerAnchor containerColumnSampleAppNoGradient columnGrid column-one" href="/workflows/how-to-guides/trigger-workflow-from-appsmith-app">
-      <div className="containerHead">
-         <div className="containerHeading">
-            <b>Trigger Workflow from Appsmith App</b>
-         </div>
-      </div>
-      <hr className="gradient-hr" />
-      <div className="containerDescription">
-         This guide explains how to integrate external workflows with your Appsmith application. Learn how to trigger workflows from Appsmith to automate actions and processes in real-time.
-      </div>
-   </a>
-</div>
+| I want to… | Guide |
+| --- | --- |
+| Start a workflow from a button or another app event. | [Trigger Workflow from Appsmith App](/workflows/how-to-guides/trigger-workflow-from-appsmith-app) |
+| Start a workflow when an external service sends an HTTP request. | [Configure a webhook trigger](/workflows/reference/workflow-triggers#webhook-trigger) |
+| Run a workflow at a specific time or on a recurring schedule. | [Configure a scheduled trigger](/workflows/reference/workflow-triggers#scheduled-trigger) |
+| Pass input data from an app or external system to a workflow. | [Pass Parameters to Workflows](/workflows/reference/pass-parameters-to-workflows) |
+| Apply business rules, update records, and send notifications. | [Set Up Automatic Processing](/workflows/how-to-guides/set-up-automatic-processing) |
+| Pause processing for a person to approve or reject a request. | [Create Approval Workflow](/workflows/how-to-guides/create-approval-workflow) |
 
----
+## Monitor and manage workflows
 
-## Workflow Setup
-
-<div className="containerGridSampleApp">
-   <!-- Create Approval Workflow -->
-   <a className="containerAnchor containerColumnSampleAppNoGradient columnGrid column-one" href="/workflows/how-to-guides/create-approval-workflow">
-      <div className="containerHead">
-         <div className="containerHeading">
-            <b>Create Approval Workflow</b>
-         </div>
-      </div>
-      <hr className="gradient-hr" />
-      <div className="containerDescription">
-         This guide walks you through setting up a human-in-the-loop approval process within your Appsmith application. Learn how to automate approval workflows to streamline business processes and ensure timely decision-making.
-      </div>
-   </a>
-   
-   <!-- Set up Automatic Processing -->
-   <a className="containerAnchor containerColumnSampleAppNoGradient columnGrid column-two" href="/workflows/how-to-guides/set-up-automatic-processing">
-      <div className="containerHead">
-         <div className="containerHeading">
-            <b>Set up Automatic Processing</b>
-         </div>
-      </div>
-      <hr className="gradient-hr" />
-      <div className="containerDescription">
-         In this guide, you'll learn how to automate repetitive tasks within your Appsmith workflows. Set up automatic processing to reduce manual intervention, improving efficiency and speed in your business operations.
-      </div>
-   </a>
-</div>
-
----
-
-## Debugging and Troubleshooting
-
-<div className="containerGridSampleApp">
-   <!-- Debug Workflow -->
-   <a className="containerAnchor containerColumnSampleAppNoGradient columnGrid column-one" href="/workflows/how-to-guides/debug-workflow">
-      <div className="containerHead">
-         <div className="containerHeading">
-            <b>Debug Workflow</b>
-         </div>
-      </div>
-      <hr className="gradient-hr" />
-      <div className="containerDescription">
-         This guide provides troubleshooting tips and techniques for debugging workflows. Learn how to identify and resolve issues quickly to ensure smooth execution of your Appsmith workflows.
-      </div>
-   </a>
-
-   <a className="containerAnchor containerColumnSampleAppNoGradient columnGrid column-two" href="/workflows/how-to-guides/native-workflow-engine">
-      <div className="containerHead">
-         <div className="containerHeading">
-            <b>Native workflow engine</b>
-         </div>
-      </div>
-      <hr className="gradient-hr" />
-      <div className="containerDescription">
-         Learn how workflow execution changes in Appsmith v2.3 with the native engine, and how to check remaining Temporal approval runs in Admin central.
-      </div>
-   </a>
-</div>
+| I want to… | Guide |
+| --- | --- |
+| Test workflow logic and troubleshoot errors during development. | [Debug Workflows](/workflows/how-to-guides/debug-workflow) |
+| Inspect deployed runs, review activity logs, or stop a run. | [Run History](/workflows/reference/run-history) |
+| Understand the native engine rollout and manage remaining Temporal runs. | [Native workflow engine](/workflows/how-to-guides/native-workflow-engine) |
