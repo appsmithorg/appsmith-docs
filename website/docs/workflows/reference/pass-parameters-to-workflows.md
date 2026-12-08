@@ -1,126 +1,123 @@
 ---
-description: This page provides comprehensive information on passing parameters to workflows in Appsmith.
+description: Pass a JSON object into a workflow, read it in executeWorkflow, and forward values to database and API queries.
 title: Pass Parameters to Workflows
 hide_title: true
-toc_max_heading_level: 2
 ---
 
- <!-- vale off -->
-
+<!-- vale off -->
 <div className="tag-wrapper">
- <h1>Pass Parameters to Workflows</h1>
-
-<Tags
-tags={[
-{ name: "Business", link: "https://www.appsmith.com/pricing", additionalClass: "business" }
-]}
-/>
-
+  <h1>Pass Parameters to Workflows</h1>
+  <Tags tags={[
+    { name: "Business", link: "https://www.appsmith.com/pricing", additionalClass: "business" }
+  ]} />
 </div>
-
 <!-- vale on -->
 
-Passing parameters to workflows enables dynamic configuration and execution, allowing for flexible data handling and processing. This page explains how to effectively pass parameters to workflows from Appsmith app or external systems.
+Workflow input travels through three places: the trigger supplies an object, `executeWorkflow(data)` reads it, and calls to internal queries pass their own parameter objects.
+
+| Location | Example |
+| --- | --- |
+| App query's Trigger data or webhook request body | `{ "order_id": "ORD-1001" }` |
+| Workflow JavaScript | `data.order_id` |
+| Query called with `.run({ order_id: data.order_id })` | `{{this.params.order_id}}` in that query's configuration. |
+
+`data` belongs to the workflow function. `this.params` belongs to the individual query being executed. Passing an object into the workflow does not automatically populate every internal query's parameters.
 
 ## From the Appsmith app
 
-* **All parameters**: Read data from different widgets, create a JSON object, set all parameters, and their values as shown below:
+### Bind widgets directly
 
-    ```javascript
-    {
-      "name": "{{NameInput.text}}",    // reads the value from the "NameInput" widget
-      "email": "{{EmailInput.text}}",  // reads the value from the "EmailInput" widget
-      "phone": "{{PhoneInput.text}}"   // reads the value from the "PhoneInput" widget
-    }
-    ```
+In a **Trigger Workflow** query's **Trigger data** field, use an expression that returns the input object:
 
-    In your workflow query, reference all parameters using `{{this.params}}`. This allows you to send all parameters with their dynamic values.
+```javascript
+{{ { order_id: OrderIdInput.text } }}
+```
 
-* **Specific parameter**: Read data from a specific widget, set it as the parameter value, and pass it to the workflow query using `{{this.params.parameter_name}}`. For example, if you wish to only pass `email` as parameter:
+Bind a button to run that query. Do not put quotes around the entire object expression.
 
-    ```javascript
-    {
-      // Only passing the value from the "EmailInput" widget
-      "email": "{{EmailInput.text}}"  
-    }
-    ```
+### Pass parameters from JavaScript
 
-    In your workflow query, reference a specific parameter like this:
+Alternatively, name the app query `triggerRefundWorkflow`, set its **Trigger data** to:
 
-    ```javascript
-    {{ this.params.email }}
-    ```
+```javascript
+{{this.params}}
+```
+
+Call it from an app JS object or event handler:
+
+```javascript
+await triggerRefundWorkflow.run({ order_id: OrderIdInput.text });
+```
+
+To select specific properties in **Trigger data**, use:
+
+```javascript
+{{ { order_id: this.params.order_id } }}
+```
+
+The app query's `this.params` is populated by its `.run(...)` call. Use direct widget bindings for queries you run without passing a parameter object.
 
 ## From external systems
 
-When connecting to an external system, you pass parameters in the request body.
+Send an HTTP `POST` to the [webhook URL](/workflows/reference/workflow-triggers#webhook-trigger) with a JSON body and `Content-Type: application/json`:
 
-* **All parameters**: Create a JSON object with all required parameters and include it in the request body when executing the workflow.
+```json
+{
+  "order_id": "ORD-1001"
+}
+```
 
-    ```javascript
-    {
-      "name": "John Doe",
-      "email": "john.doe@example.com",
-      "phone": "123-456-7890"
-    }
-    ```
-
-* **Specific parameter**: Include the specific parameter in JSON format in the request body when executing the workflow.
-
-    ```javascript
-    {
-      "email": "john.doe@example.com"
-    }
-    ```
+The workflow reads this value as `data.order_id`. You can include more fields or nested objects; keep the property names and types consistent with the workflow's input validation.
 
 ## Accessing parameters in workflows
 
-Once parameters are passed to a workflow, you can access them within the workflow's logic.
-
 ### Read parameter values in workflow
 
-You can access the parameter values using dot notation with the `data` object. For example:
+Read input inside the entry point and validate it before running queries:
 
 ```javascript
-const userEmail = data.email;  // Accesses the "email" parameter
-const userName = data.name;    // Accesses the "name" parameter
-const userPhone = data.phone;  // Accesses the "phone" parameter
+export default {
+  async executeWorkflow(data) {
+    if (typeof data?.order_id !== "string" || !data.order_id.trim()) {
+      throw new Error("Provide order_id.");
+    }
+    const rows = await getOrderDetails.run({ order_id: data.order_id });
+    console.log("Matching orders:", rows.length);
+    return true;
+  }
+};
 ```
 
 ### Pass parameters to internal queries
 
-Use these parameters to call queries within the workflow and pass the parameters to them.
+Pass the object needed by each query and await its completion:
 
-* Pass all parameters: Pass all parameters to the underlying queries by spreading data.
-    ```javascript
-    // Passing all parameters to an underlying query named SaveUserDetails
-    SaveUserDetails.run({
-    ...data  // Passes all parameters from the workflow to the query
-    });
-    ```
-* Pass specific parameters: Pass a specific parameter by using `{"parameter_name": data.parameter_name}`.
-    ```javascript
-    // Example: Passing a specific parameter to an underlying query named "SaveEmail"
-    SaveEmail.run({
-    "email": data.email  // Passes only the "email" parameter to the query
-    });
-    ```
+```javascript
+const rows = await getOrderDetails.run({ order_id: data.order_id });
+```
+
+If a query needs all input fields, pass `data` directly, or use `{ ...data }` to copy its properties. Prefer passing only the fields that the query needs.
 
 ### Read parameters to process queries
 
-In the underlying queries within the workflow, read the parameters using the `{{ this.params.parameter_name }} `syntax.
+In `getOrderDetails`, reference the runtime parameter in the SQL query configuration:
 
-```javascript
-// Example: Reading parameters in a query
-const userEmail = {{ this.params.email }};  // Reads the "email" parameter
-const userName = {{ this.params.name }};    // Reads the "name" parameter
+```sql
+SELECT order_id, amount, customer_email, status
+FROM public.workflow_demo_orders
+WHERE order_id = {{this.params.order_id}};
 ```
+
+Keep prepared statements enabled. Appsmith evaluates the binding in the query configuration; `{{...}}` is not JavaScript syntax to use inside the workflow's JS object.
 
 ## Important considerations
 
-* Ensure that parameter names are consistently referenced in the workflow and in the underlying queries to avoid errors.
-* Handle exceptions and rejections from promises to prevent uncaught errors that disrupt your workflow processing.
+- Keep identifiers consistent across the trigger, workflow function, `.run()` arguments, and query bindings.
+- Preserve types: a number inside an object remains a number, while a quoted value is a string.
+- Configure scheduled workflows to obtain their inputs from their queries or workflow configuration. The [scheduled report example](/workflows/how-to-guides/send-scheduled-reports) runs without caller-supplied data.
+- Let failed operations throw, or rethrow after adding context. Returning `false` does not mark a run as failed.
 
 ## See also
 
-* [Debug Workflow](/workflows/how-to-guides/debug-workflow) - Learn to debug workflows as you build them.
+- [Trigger Workflow from Appsmith App](/workflows/how-to-guides/trigger-workflow-from-appsmith-app).
+- [Process Signup Webhooks](/workflows/how-to-guides/process-signup-webhooks).
