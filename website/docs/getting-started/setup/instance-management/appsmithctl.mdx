@@ -130,3 +130,28 @@ You can also use the short alias:
 
 To change form login from the Admin Settings UI instead, see [User Management](/getting-started/setup/instance-configuration/user-management#authentication).
 </dd>
+
+#### `recover-account`
+
+<dd>
+Available from Appsmith v2.8. Use this when no instance administrator can sign in. The command gives you a one-time link that lets one instance administrator set a new password.
+
+  ```bash
+  appsmithctl recover-account
+  ```
+
+You can also use the short alias:
+
+  ```bash
+  appsmithctl ra
+  ```
+
+  - The command takes no options. It asks for the email of the instance administrator.
+  - Run it in an interactive terminal, for example with `docker exec -it`. It prints the link once and does not run in a script or a pipe.
+  - The Appsmith server must be running. The command does not read or change the database.
+  - The link expires after 15 minutes and works once.
+  - When `APPSMITH_BASE_URL` is not set, the command asks for the address of your instance.
+  - When form login is off, run `appsmithctl enable-form-login` first.
+
+For the steps and for other ways to reset a password, see [Reset a Password or Recover an Account](/getting-started/setup/instance-management/recover-account).
+</dd>
