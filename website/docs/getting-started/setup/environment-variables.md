@@ -550,6 +550,39 @@ If this file path is not configured, repositories will be cloned but will not pe
 Specifies the Redis endpoint used by the in-memory Git feature to store and retrieve compressed Git repository blobs and branch metadata. Use a dedicated Redis instance for in-memory Git and size it based on the combined `.git` directory sizes of your connected repositories. For detailed migration steps and recommendations, see [In-Memory Git (Redis-backed)](/getting-started/setup/instance-configuration/in-memory-git).
 </dd>
 
+### MongoDB datasource security
+
+##### `APPSMITH_DISABLE_MONGODB_SSRF_FILTER`
+
+<dd>
+
+Set this variable to `true` to disable the MongoDB server-side request forgery (SSRF) filter for your instance. By default, the filter blocks MongoDB datasources from connecting to Appsmith's own platform MongoDB. In v2.8.0, this block covers the platform database's hosts and addresses on every installation type, whether MongoDB is embedded or external, regardless of the database name or port. Existing apps and workflows that query the platform database stop working after the upgrade unless you explicitly allow these connections.
+
+:::danger Security risk
+Disabling the filter lets MongoDB datasources reach **any address the Appsmith server can reach**, including internal services. The setting applies to the entire instance and allows broader access than just the platform database. Set it to `true` only if you understand and accept these risks.
+:::
+
+For Docker, add the following to `stacks/configuration/docker.env`:
+
+```bash
+APPSMITH_DISABLE_MONGODB_SSRF_FILTER=true
+```
+
+For Kubernetes with Helm, add the variable under `applicationConfig` in `values.yaml`:
+
+```yaml
+applicationConfig:
+  APPSMITH_DISABLE_MONGODB_SSRF_FILTER: "true"
+```
+
+Restart Appsmith or upgrade your Helm release to apply the change, then test the affected datasource and queries. See [Configure Appsmith instance using Environment Variables](/getting-started/setup/instance-configuration/configure-using-environment-variables) for deployment-specific steps.
+
+Leave this variable unset to keep the filter enabled. To restore the protection after enabling access, remove the variable and apply the configuration change again. Queries that connect to the platform database will be blocked again.
+
+This opt-in is required for the platform MongoDB connections used in [Monitor App Usage](/build-apps/how-to-guides/usage-app) and [Export Audit Logs](/build-apps/how-to-guides/export-audit-logs).
+
+</dd>
+
 ### Client logging
 
 Appsmith provides a way to enhance the log levels of your applications, aiding in monitoring client-side operations and troubleshooting issues. The following environment variable helps define the verbosity level of the logs that Appsmith will generate for client-side activities.

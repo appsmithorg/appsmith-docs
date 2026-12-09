@@ -5,10 +5,27 @@ import TabItem from '@theme/TabItem';
 
 This page shows how to build an Appsmith app to monitor other Appsmith applications by fetching audit logs and displaying data.
 
+:::warning Breaking change in v2.8.0
+MongoDB datasources block connections to Appsmith's own platform MongoDB by default. Apps built with this guide stop retrieving usage data after upgrading to v2.8.0 unless you explicitly allow these connections. The block covers the platform database's hosts and addresses on every installation type, whether MongoDB is embedded or external, regardless of the database name or port.
+:::
+
 ## Prerequisites
 
 - Appsmith instance with access to [Admin setting](/getting-started/setup/instance-configuration/admin-settings).
 - Access to the MongoDB URI, either embedded with Appsmith or external.
+- Access to your instance's environment configuration to enable platform MongoDB connections, if you accept the security risks below.
+
+## Allow access to platform MongoDB
+
+:::danger Security risk
+Setting `APPSMITH_DISABLE_MONGODB_SSRF_FILTER=true` disables the MongoDB server-side request forgery (SSRF) filter for the entire instance. MongoDB datasources can then reach **any address the Appsmith server can reach**, including internal services. This setting allows broader access than just the platform database. Enable it only if you understand and accept this risk.
+:::
+
+Before creating or using the datasource in this guide:
+
+1. Set [`APPSMITH_DISABLE_MONGODB_SSRF_FILTER=true`](/getting-started/setup/environment-variables#appsmith_disable_mongodb_ssrf_filter) in your instance's environment configuration. For Docker, add it to `stacks/configuration/docker.env`. For Kubernetes with Helm, set `APPSMITH_DISABLE_MONGODB_SSRF_FILTER: "true"` under `applicationConfig` in `values.yaml`.
+2. Apply the change by restarting Appsmith or upgrading your Helm release. See [Configure Appsmith instance using Environment Variables](/getting-started/setup/instance-configuration/configure-using-environment-variables) for deployment-specific steps.
+3. Continue with the connection instructions below. For an existing app, test the datasource connection and run its usage queries again.
 
 
 ## Fetch usage data
