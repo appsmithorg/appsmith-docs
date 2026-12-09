@@ -186,18 +186,37 @@ This configuration doesn't impact the sign-up of instance administrators, set us
 
 <dd>
 
-Set to restrict signups to emails belonging to only a specific set of domains. This field takes a comma-separated set of values. For example, setting `appsmith.com,gmail.com` in the variable allows users belonging to `appsmith.com` and `gmail.com` domains only to Sign up on Appsmith, restricting all other domains.
+Restricts sign-up to emails from the domains you list. Separate the domains with commas. For example, `appsmith.com,gmail.com` lets only users with an `appsmith.com` or `gmail.com` email create an account.
 
 ```yaml
  APPSMITH_SIGNUP_ALLOWED_DOMAINS=appsmith.com,gmail.com
 ```
 
-This environment variable's value does not affect the login behavior of existing users. When set to one or more domains:
+Appsmith compares the whole domain of the email, so list each subdomain you allow: `appsmith.com` doesn't allow `eng.appsmith.com`.
 
-* New, uninvited users cannot sign up using the signup form or the OAuth buttons unless the email they use has a domain that's present in this environment variable.
-* New, but invited users can still signup using the signup form or the OAuth buttons, even if their email **does not** have a domain in the environment variable.
+The domains a new user can sign up with depend on how they sign up:
 
-This configuration doesn't impact the sign-up of instance administrators, set using [`APPSMITH_ADMIN_EMAILS`](#appsmith_admin_emails) environment variables.
+* **Sign-up form**: the domains in `APPSMITH_SIGNUP_ALLOWED_DOMAINS`.
+* **Single sign-on (Google, GitHub, OIDC, and SAML)**: the domains in `APPSMITH_SIGNUP_ALLOWED_DOMAINS` plus the domains in [`APPSMITH_OAUTH2_ALLOWED_DOMAINS`](#appsmith_oauth2_allowed_domains).
+
+When both variables are empty, users from any domain can sign up.
+
+The rule applies only when Appsmith creates a new account. It doesn't apply to:
+
+* Existing users when they log in.
+* Invited users. Inviting a user creates their account, so they can join even if their email domain isn't in the list.
+* Instance administrators set in [`APPSMITH_ADMIN_EMAILS`](#appsmith_admin_emails).
+</dd>
+
+##### `APPSMITH_OAUTH2_ALLOWED_DOMAINS`
+
+<dd>
+
+Deprecated. Use [`APPSMITH_SIGNUP_ALLOWED_DOMAINS`](#appsmith_signup_allowed_domains) instead.
+
+Adds domains that new users can sign up with through single sign-on (Google, GitHub, OIDC, and SAML). It doesn't affect the sign-up form. Separate the domains with commas.
+
+When only this variable is set, single sign-on sign-up is limited to its domains, and the sign-up form accepts any domain. To apply one list to every sign-up method, move the domains to `APPSMITH_SIGNUP_ALLOWED_DOMAINS` and leave this variable empty.
 </dd>
 
 ### Form Login
@@ -270,17 +289,19 @@ APPSMITH_RATE_LIMIT=disabled
 
 ### Email server
 
-Configure your email server in Appsmith to handle application emailing needs. The following environment variables enable you to set up and manage these email-related capabilities for your Appsmith instance.
+Configure your email server in Appsmith to handle application emailing needs. The following environment variables enable you to set up and manage these email-related capabilities for your Appsmith instance. For provider-specific steps, see [Email](/getting-started/setup/instance-configuration/email).
 
-##### `APPSMITH_EMAIL_ENABLED`
+##### `APPSMITH_MAIL_ENABLED`
 
 <dd>
 
-Controls whether Appsmith can send emails. Use `true` to enable email capabilities or `false` to disable it.
+Controls whether Appsmith can send emails. Use `true` to enable email capabilities or `false` to disable it. The default is `false`.
+
+If you set up email in **Admin Settings** > **Email**, Appsmith sets this variable for you: `true` when the SMTP host is set, and `false` when it's empty.
 
 </dd>
 
-##### `APPSMITH_EMAIL_SERVER_HOST`
+##### `APPSMITH_MAIL_HOST`
 
 <dd>
 
@@ -288,7 +309,7 @@ Specifies the host address of the email server that Appsmith will use to send em
 
 </dd>
 
-##### `APPSMITH_EMAIL_SERVER_PORT`
+##### `APPSMITH_MAIL_PORT`
 
 <dd>
 
@@ -296,7 +317,7 @@ Indicates the port number on which the email server is listening. Different serv
 
 </dd>
 
-##### `APPSMITH_EMAIL_SERVER_USERNAME`
+##### `APPSMITH_MAIL_USERNAME`
 
 <dd>
 
@@ -304,21 +325,21 @@ Used to authenticate with the email server and allows logging into your SMTP ser
 
 </dd>
 
-##### `APPSMITH_EMAIL_SERVER_PASSWORD`
+##### `APPSMITH_MAIL_PASSWORD`
 
 <dd>
 
-The password corresponds to the username for the SMTP server. You must protect the secret as it grants access to your email-sending capabilities. Enter the password associated with your `APPSMITH_EMAIL_SERVER_USERNAME` to authenticate with the email server.
+The password corresponds to the username for the SMTP server. You must protect the secret as it grants access to your email-sending capabilities. Enter the password associated with your `APPSMITH_MAIL_USERNAME` to authenticate with the email server.
 </dd>
 
-##### `APPSMITH_EMAIL_FROM_ADDRESS`
+##### `APPSMITH_MAIL_FROM`
 
 <dd>
 
-This is the email address displayed in the **From** field of the emails sent through Appsmith, essentially representing who the email is from. Set this to a valid email address that recipients of your emails can recognize and associate with.
+This is the email address displayed in the **From** field of the emails sent through Appsmith, essentially representing who the email is from. Set this to a valid email address that recipients of your emails can recognize and associate with. If it's empty, Appsmith uses `appsmith@localhost`.
 </dd>
 
-##### `APPSMITH_EMAIL_REPLY_TO_ADDRESS`
+##### `APPSMITH_REPLY_TO`
 
 <dd>
 
@@ -326,10 +347,10 @@ The **ReplyTo** address is the email displayed in the response field of Appsmith
 
 </dd>
 
-##### `APPSMITH_SMTP_AUTH_ENABLED`
+##### `APPSMITH_MAIL_SMTP_AUTH`
 
 <dd>
-Defines to use of SMTP authentication when sending emails. Set it to `true` to authenticate your emails by the server, reducing the likelihood of them being marked as spam.
+Set to `true` if your SMTP server requires a username and password. Appsmith then logs in with `APPSMITH_MAIL_USERNAME` and `APPSMITH_MAIL_PASSWORD`.
 </dd>
 
 ##### `APPSMITH_MAIL_SMTP_TLS_ENABLED`
