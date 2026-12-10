@@ -32,7 +32,7 @@ Responsive Widgets are separate from the [classic widgets](/reference/widgets) u
 
 Responsive apps need Appsmith v2.7.3 or later and a Business or Enterprise plan. If you use an earlier version, upgrade Appsmith.
 
-Business trials include Responsive apps. During the trial, the create menu marks **Responsive app** with a **Paid** tag, because you need a paid plan after the trial ends.
+Business trials include Responsive apps. During the trial, the create menu marks **Responsive application** with a **Paid** tag, because you need a paid plan after the trial ends.
 
 Appsmith adds a **Responsive Samples** workspace the next time your instance restarts. You can view and fork the apps in it, but you can't edit them.
 
