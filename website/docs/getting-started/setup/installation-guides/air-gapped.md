@@ -29,6 +29,36 @@ When using the airgapped edition, these features will be unavailable or have lim
 
 A fresh air-gapped install sets `APPSMITH_TEMPORAL_URL=disabled`. Workflows run on the native engine, and the embedded Temporal process does not start. To change this, see [Environment variables](/getting-started/setup/environment-variables).
 
+## Prepare a Kubernetes installation
+
+Use the [Kubernetes installation guide](/getting-started/setup/installation-guides/kubernetes) and [Helm deployment planning reference](/getting-started/setup/instance-configuration/helm-chart) for cluster, storage, ingress, and database configuration. The standard guide's outbound license-server requirement does not apply when using Airgapped Edition with its offline license. The chart and all enabled dependencies must still be available inside the isolated environment.
+
+### Which artifacts must be transferred?
+
+There is no single image inventory that applies to every chart version and configuration. Before downloading artifacts, pin the Helm chart version and Appsmith airgap release, and decide which dependencies will run inside the cluster.
+
+| Artifact | What to include |
+|---|---|
+| Helm chart | The selected Appsmith chart archive, including the dependency charts required by that version. Resolve dependencies on the connected preparation machine. |
+| Appsmith image | The selected release of [`appsmith/appsmith-airgap`](https://hub.docker.com/r/appsmith/appsmith-airgap/tags), rather than the standard `appsmith/appsmith-ee` image. |
+| MongoDB images | If using the operator, include its controller, MongoDB server, agent, readiness probe, and version-upgrade hook images as required by the selected operator version. |
+| Initialization and hook images | Include images used by init containers and Helm hook Jobs, including password-initialization Jobs when enabled. |
+| Other dependencies | Include Redis, PostgreSQL, and any other components enabled in your selected chart and values. |
+| Configuration | The reviewed `values.yaml`, image inventory with source and destination references and digests, required certificates, and the offline license. Transfer credentials and secrets through your organization's approved secure process. |
+
+Kubernetes itself, the container runtime, networking components, ingress controller, storage drivers, and any internal registry have their own offline prerequisites. Your infrastructure team must prepare those separately.
+
+### How should the offline package be prepared?
+
+1. On an internet-connected preparation machine, download the pinned chart and its dependencies, and prepare the values for the intended deployment.
+2. Review the rendered Helm manifests, hook Jobs, init containers, and dependency chart configuration to identify required images. For operator-managed resources, also review the operator's image settings: the operator creates pods at runtime, so a list extracted only from rendered Helm workloads is not a complete inventory.
+3. Mirror the images into a registry reachable from the isolated cluster, or export them into archives for transfer and import through your container runtime's supported process. Record versions and checksums or image digests so the same artifacts can be verified after transfer.
+4. Configure image repositories, tags, registry credentials, and CA trust for every enabled component, including operator-created pods and initialization Jobs. Changing only the top-level Appsmith image does not redirect every dependency. Use the values supported by the pinned chart and operator versions.
+5. Transfer the chart archive, image archives or registry content, configuration, and inventory through your approved process. These files can be grouped into a ZIP or TAR for transport, but the archive must still be unpacked and its images made available to the cluster before installation.
+6. Install from the local chart archive using the reviewed values. Validate the installation with outbound access disabled, including license activation, initialization Jobs, database readiness, login, and the features you plan to use. Verify that pods on each eligible node can obtain their images from the internal registry or imported image store.
+
+For HA, also follow the [Kubernetes HA FAQ](/getting-started/setup/instance-configuration/helm-chart#high-availability-faq). Airgap does not change the need for shared databases, RWX storage, and failure-tolerant infrastructure.
+
 ## Update policy for Airgapped Edition
 
 Updates for the airgapped edition are specifically packaged and released once every quarter. Since the air-gapped servers cannot access the internet, these updates need to be manually downloaded from an authorized source with internet access and transferred to the isolated network, where they are applied to the Appsmith instance. Organizations using airgapped edition should plan for a regular update cycle to ensure the platform remains secure and up to date.
@@ -36,6 +66,8 @@ Updates for the airgapped edition are specifically packaged and released once ev
 :::info
 Always [backup your instance](/getting-started/setup/instance-management/backup-and-restore/backup-instance) before attempting an update to protect your applications.
 :::
+
+For Kubernetes updates, repeat the artifact preparation for the target versions and follow [Upgrade Appsmith Versions](/getting-started/setup/instance-management/update-appsmith), selecting the Kubernetes instructions. Use the transferred chart and mirrored airgap image instead of downloading them from the isolated cluster. Review dependency changes as well as the Appsmith image tag.
 
 ## Conclusion
 

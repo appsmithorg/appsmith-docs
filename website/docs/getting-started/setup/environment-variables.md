@@ -140,12 +140,29 @@ The following environment variable selects how Appsmith signs users in with SAML
 
 <dd>
 
-Set this to `native` to sign users in with native SAML, built into the Appsmith server. Leave it unset, or set it to `keycloak`, to use the bundled Keycloak broker. Keycloak is the default. The value isn't case-sensitive, and any other value means Keycloak. Restart Appsmith after you change it.
+Selects the SAML engine: the bundled Keycloak broker, or native SAML, built into the Appsmith server. The value isn't case-sensitive. Restart Appsmith after you change it.
 
-Available from v2.7. For the steps, readiness checks, and rollback, see [Native SAML migration](/getting-started/setup/instance-management/native-saml-migration).
+| Value | v2.8.0 and later | v2.7.3 | v2.7.0 to v2.7.2 |
+|---|---|---|---|
+| Unset or empty (the default) | Appsmith chooses: native SAML once it can serve sign-in, Keycloak until then. It checks again about once a minute, without a restart. | Keycloak | Keycloak. An empty value also logs a warning. |
+| `auto` | Same as unset. | Appsmith chooses: native SAML once it can serve sign-in, Keycloak until then. It checks again about once a minute, without a restart. | Keycloak, with a warning in the server log |
+| `native` | Native SAML | Native SAML | Native SAML |
+| `keycloak` | Keycloak | Keycloak | Keycloak |
+| Any other value | Keycloak, with a warning in the server log | Keycloak, with a warning in the server log | Keycloak, with a warning in the server log |
+
+On Helm, chart 3.9.5 and later leave this value empty. Charts 3.9.3 and 3.9.4 set it to `keycloak`, so an instance on those charts stays on Keycloak until you upgrade the chart or change the value.
+
+For the automatic choice, what keeps Keycloak, and rollback, see [Native SAML migration](/getting-started/setup/instance-management/native-saml-migration).
 
 ```bash
+# Let Appsmith choose (v2.8.0 and later): leave the variable unset, or
+APPSMITH_SAML_ENGINE=auto
+
+# Always use native SAML
 APPSMITH_SAML_ENGINE=native
+
+# Always use Keycloak
+APPSMITH_SAML_ENGINE=keycloak
 ```
 
 </dd>
@@ -169,18 +186,37 @@ This configuration doesn't impact the sign-up of instance administrators, set us
 
 <dd>
 
-Set to restrict signups to emails belonging to only a specific set of domains. This field takes a comma-separated set of values. For example, setting `appsmith.com,gmail.com` in the variable allows users belonging to `appsmith.com` and `gmail.com` domains only to Sign up on Appsmith, restricting all other domains.
+Restricts sign-up to emails from the domains you list. Separate the domains with commas. For example, `appsmith.com,gmail.com` lets only users with an `appsmith.com` or `gmail.com` email create an account.
 
 ```yaml
  APPSMITH_SIGNUP_ALLOWED_DOMAINS=appsmith.com,gmail.com
 ```
 
-This environment variable's value does not affect the login behavior of existing users. When set to one or more domains:
+Appsmith compares the whole domain of the email, so list each subdomain you allow: `appsmith.com` doesn't allow `eng.appsmith.com`.
 
-* New, uninvited users cannot sign up using the signup form or the OAuth buttons unless the email they use has a domain that's present in this environment variable.
-* New, but invited users can still signup using the signup form or the OAuth buttons, even if their email **does not** have a domain in the environment variable.
+The domains a new user can sign up with depend on how they sign up:
 
-This configuration doesn't impact the sign-up of instance administrators, set using [`APPSMITH_ADMIN_EMAILS`](#appsmith_admin_emails) environment variables.
+* **Sign-up form**: the domains in `APPSMITH_SIGNUP_ALLOWED_DOMAINS`.
+* **Single sign-on (Google, GitHub, OIDC, and SAML)**: the domains in `APPSMITH_SIGNUP_ALLOWED_DOMAINS` plus the domains in [`APPSMITH_OAUTH2_ALLOWED_DOMAINS`](#appsmith_oauth2_allowed_domains).
+
+When both variables are empty, users from any domain can sign up.
+
+The rule applies only when Appsmith creates a new account. It doesn't apply to:
+
+* Existing users when they log in.
+* Invited users. Inviting a user creates their account, so they can join even if their email domain isn't in the list.
+* Instance administrators set in [`APPSMITH_ADMIN_EMAILS`](#appsmith_admin_emails).
+</dd>
+
+##### `APPSMITH_OAUTH2_ALLOWED_DOMAINS`
+
+<dd>
+
+Deprecated. Use [`APPSMITH_SIGNUP_ALLOWED_DOMAINS`](#appsmith_signup_allowed_domains) instead.
+
+Adds domains that new users can sign up with through single sign-on (Google, GitHub, OIDC, and SAML). It doesn't affect the sign-up form. Separate the domains with commas.
+
+When only this variable is set, single sign-on sign-up is limited to its domains, and the sign-up form accepts any domain. To apply one list to every sign-up method, move the domains to `APPSMITH_SIGNUP_ALLOWED_DOMAINS` and leave this variable empty.
 </dd>
 
 ### Form Login
@@ -253,17 +289,19 @@ APPSMITH_RATE_LIMIT=disabled
 
 ### Email server
 
-Configure your email server in Appsmith to handle application emailing needs. The following environment variables enable you to set up and manage these email-related capabilities for your Appsmith instance.
+Configure your email server in Appsmith to handle application emailing needs. The following environment variables enable you to set up and manage these email-related capabilities for your Appsmith instance. For provider-specific steps, see [Email](/getting-started/setup/instance-configuration/email).
 
-##### `APPSMITH_EMAIL_ENABLED`
+##### `APPSMITH_MAIL_ENABLED`
 
 <dd>
 
-Controls whether Appsmith can send emails. Use `true` to enable email capabilities or `false` to disable it.
+Controls whether Appsmith can send emails. Use `true` to enable email capabilities or `false` to disable it. The default is `false`.
+
+If you set up email in **Admin Settings** > **Email**, Appsmith sets this variable for you: `true` when the SMTP host is set, and `false` when it's empty.
 
 </dd>
 
-##### `APPSMITH_EMAIL_SERVER_HOST`
+##### `APPSMITH_MAIL_HOST`
 
 <dd>
 
@@ -271,7 +309,7 @@ Specifies the host address of the email server that Appsmith will use to send em
 
 </dd>
 
-##### `APPSMITH_EMAIL_SERVER_PORT`
+##### `APPSMITH_MAIL_PORT`
 
 <dd>
 
@@ -279,7 +317,7 @@ Indicates the port number on which the email server is listening. Different serv
 
 </dd>
 
-##### `APPSMITH_EMAIL_SERVER_USERNAME`
+##### `APPSMITH_MAIL_USERNAME`
 
 <dd>
 
@@ -287,21 +325,21 @@ Used to authenticate with the email server and allows logging into your SMTP ser
 
 </dd>
 
-##### `APPSMITH_EMAIL_SERVER_PASSWORD`
+##### `APPSMITH_MAIL_PASSWORD`
 
 <dd>
 
-The password corresponds to the username for the SMTP server. You must protect the secret as it grants access to your email-sending capabilities. Enter the password associated with your `APPSMITH_EMAIL_SERVER_USERNAME` to authenticate with the email server.
+The password corresponds to the username for the SMTP server. You must protect the secret as it grants access to your email-sending capabilities. Enter the password associated with your `APPSMITH_MAIL_USERNAME` to authenticate with the email server.
 </dd>
 
-##### `APPSMITH_EMAIL_FROM_ADDRESS`
+##### `APPSMITH_MAIL_FROM`
 
 <dd>
 
-This is the email address displayed in the **From** field of the emails sent through Appsmith, essentially representing who the email is from. Set this to a valid email address that recipients of your emails can recognize and associate with.
+This is the email address displayed in the **From** field of the emails sent through Appsmith, essentially representing who the email is from. Set this to a valid email address that recipients of your emails can recognize and associate with. If it's empty, Appsmith uses `appsmith@localhost`.
 </dd>
 
-##### `APPSMITH_EMAIL_REPLY_TO_ADDRESS`
+##### `APPSMITH_REPLY_TO`
 
 <dd>
 
@@ -309,10 +347,10 @@ The **ReplyTo** address is the email displayed in the response field of Appsmith
 
 </dd>
 
-##### `APPSMITH_SMTP_AUTH_ENABLED`
+##### `APPSMITH_MAIL_SMTP_AUTH`
 
 <dd>
-Defines to use of SMTP authentication when sending emails. Set it to `true` to authenticate your emails by the server, reducing the likelihood of them being marked as spam.
+Set to `true` if your SMTP server requires a username and password. Appsmith then logs in with `APPSMITH_MAIL_USERNAME` and `APPSMITH_MAIL_PASSWORD`.
 </dd>
 
 ##### `APPSMITH_MAIL_SMTP_TLS_ENABLED`
@@ -453,6 +491,32 @@ This variable allows you to specify which domains can embed your Appsmith apps i
   ```yaml
   APPSMITH_ALLOWED_FRAME_ANCESTORS="'self' http://*.trusted-other.com"
   ```
+
+The value must be a list of CSP `frame-ancestors` sources separated by spaces. Each item must be one of the following:
+
+- `'self'`: the Appsmith instance's own origin.
+- `*`: any site.
+- A scheme source, such as `https:`.
+- A host source, such as `trusted-other.com` or `https://trusted-other.com`. A host source can start with a scheme, use a `*.` wildcard as its first label (`https://*.trusted-other.com`), and end with a port (`:8443`, or `:*` for any port) and a path (`https://trusted-other.com/apps/`).
+
+To block embedding everywhere, set the value to `'none'` with no other items. Leave the variable empty to allow only `'self'`.
+
+:::caution
+From Appsmith `v2.7.1`, Appsmith ignores a value in any other form and allows only `'self'`. After a restart, the container log shows:
+
+```
+APPSMITH_ALLOWED_FRAME_ANCESTORS is not a list of CSP frame-ancestors sources. Using 'self'.
+```
+
+Commas, semicolons, tabs, line breaks, query strings, and non-ASCII characters all make the value invalid, and so does `'none'` combined with other items. Rewrite such values as shown below, then restart Appsmith.
+
+| Not accepted | Use instead |
+| --- | --- |
+| `https://trusted-other.com,https://another-trusted.com` | `https://trusted-other.com https://another-trusted.com` |
+| `https://trusted-other.com; https://another-trusted.com` | `https://trusted-other.com https://another-trusted.com` |
+| `https://trusted-other.com/?team=ops` | `https://trusted-other.com/` |
+| `'none' https://trusted-other.com` | `'none'` or `https://trusted-other.com` |
+:::
 </dd>
 For more information about embedding Appsmith, see the [Embed Appsmith](/advanced-concepts/embed-appsmith-into-existing-application) guide.
 
@@ -484,6 +548,39 @@ If this file path is not configured, repositories will be cloned but will not pe
 
 <dd>
 Specifies the Redis endpoint used by the in-memory Git feature to store and retrieve compressed Git repository blobs and branch metadata. Use a dedicated Redis instance for in-memory Git and size it based on the combined `.git` directory sizes of your connected repositories. For detailed migration steps and recommendations, see [In-Memory Git (Redis-backed)](/getting-started/setup/instance-configuration/in-memory-git).
+</dd>
+
+### MongoDB datasource security
+
+##### `APPSMITH_DISABLE_MONGODB_SSRF_FILTER`
+
+<dd>
+
+Set this variable to `true` to disable the MongoDB server-side request forgery (SSRF) filter for your instance. By default, the filter blocks MongoDB datasources from connecting to Appsmith's own platform MongoDB. In v2.8.0, this block covers the platform database's hosts and addresses on every installation type, whether MongoDB is embedded or external, regardless of the database name or port. Existing apps and workflows that query the platform database stop working after the upgrade unless you explicitly allow these connections.
+
+:::danger Security risk
+Disabling the filter lets MongoDB datasources reach **any address the Appsmith server can reach**, including internal services. The setting applies to the entire instance and allows broader access than just the platform database. Set it to `true` only if you understand and accept these risks.
+:::
+
+For Docker, add the following to `stacks/configuration/docker.env`:
+
+```bash
+APPSMITH_DISABLE_MONGODB_SSRF_FILTER=true
+```
+
+For Kubernetes with Helm, add the variable under `applicationConfig` in `values.yaml`:
+
+```yaml
+applicationConfig:
+  APPSMITH_DISABLE_MONGODB_SSRF_FILTER: "true"
+```
+
+Restart Appsmith or upgrade your Helm release to apply the change, then test the affected datasource and queries. See [Configure Appsmith instance using Environment Variables](/getting-started/setup/instance-configuration/configure-using-environment-variables) for deployment-specific steps.
+
+Leave this variable unset to keep the filter enabled. To restore the protection after enabling access, remove the variable and apply the configuration change again. Queries that connect to the platform database will be blocked again.
+
+This opt-in is required for the platform MongoDB connections used in [Monitor App Usage](/build-apps/how-to-guides/usage-app) and [Export Audit Logs](/build-apps/how-to-guides/export-audit-logs).
+
 </dd>
 
 ### Client logging

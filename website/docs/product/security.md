@@ -1,5 +1,5 @@
 ---
-description: Learn about Appsmith's security features and how to protect your data on the Appsmith platform.
+description: Learn about Appsmith's security features, how to protect your data on the Appsmith platform, and how to download security reports from the Customer Portal.
 ---
 
 # Security
@@ -72,6 +72,23 @@ Rate limiting on password-based login attempts is implemented with the following
 This method allows for a good balance between security, and convenience. Having the lock makes brute-force a lot less feasible, and yet the original owner of the email still has a way to unlock their account when needed.
 
 These security implementations demonstrate Appsmith's commitment to maintaining a secure environment for developers and users alike. By following the guidelines provided, you can contribute to creating secure applications on the Appsmith platform.
+
+## Security reports
+
+If you run a self-hosted Appsmith instance with a license, you can download CVE security reports from the [Customer Portal](https://customer.appsmith.com/). Appsmith publishes one report per release. Each report evaluates unresolved Critical and High severity CVEs against Appsmith's supported self-hosted deployment.
+
+To download a report:
+
+1. Sign in to the [Customer Portal](https://customer.appsmith.com/).
+2. In the sidebar, under **Security**, click **Security Reports**.
+3. Find the version you want. Each version that your licensed instances run is marked **Your version**.
+4. Click **Download PDF** for a readable report, or **Download OpenVEX** for a machine-readable `.openvex.json` file.
+
+To see how CVEs changed between two releases, select **Compare** on two versions, then click **Compare CVEs**. The comparison shows which CVEs were newly introduced, resolved, or changed between the two versions.
+
+<ZoomImage src="/img/customer-portal-security-reports.png" alt="Security Reports page in the Customer Portal" caption="Security Reports page in the Customer Portal" />
+
+To let colleagues such as your security team download reports themselves, see [Share Access to the Customer Portal](/getting-started/setup/manage-plans/share-portal-access).
 
 :::info
 Appsmith maintains an open communication channel with security researchers to report security vulnerabilities responsibly. If you believe you have discovered a security vulnerability, please reach out to us through [GitHub's private vulnerability reporting](https://github.com/appsmithorg/appsmith/security/advisories/new) with a description of the issue and any relevant details. After reviewing the report, appropriate action is taken to address the issue. Please note that Appsmith does not typically offer monetary rewards for security reports.

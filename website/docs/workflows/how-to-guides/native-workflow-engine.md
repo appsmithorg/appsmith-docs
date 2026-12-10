@@ -20,7 +20,9 @@ tags={[
 
 Before v2.3, Appsmith used **Temporal** to run workflows. Starting in **v2.3**, Appsmith is rolling out a **native workflow engine** to Enterprise customers. Appsmith enables the native engine on your instance. You do not need to turn anything on.
 
-The native engine runs as part of Appsmith. You continue to use the same workflow editor, triggers, run history, and approvals.
+From **v2.5.0**, new workflow runs use the native engine. It runs as part of Appsmith and does not require PostgreSQL. You continue to use the same workflow editor, triggers, run history, and approvals.
+
+Keep PostgreSQL available until all runs already started on Temporal finish. Switching workflows to the native engine does not remove a separate Keycloak dependency. See [PostgreSQL for Keycloak and Temporal](/getting-started/setup/deployment-architecture#postgresql-for-keycloak-and-temporal-important).
 
 ## What happens when the native engine is enabled
 

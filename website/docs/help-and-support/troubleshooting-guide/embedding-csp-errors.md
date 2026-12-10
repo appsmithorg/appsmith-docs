@@ -10,8 +10,29 @@ To mitigate clickjacking, Appsmith sets the `Content-Security-Policy` header wit
 
 #### Solution
 
-- Allow the embedding domains with the `APPSMITH_ALLOWED_FRAME_ANCESTORS` environment variable, for example `APPSMITH_ALLOWED_FRAME_ANCESTORS="'self' http://trusted-other.com"`. Separate multiple domains with spaces. See [Environment variables](/getting-started/setup/environment-variables).
+- Allow the embedding domains with the `APPSMITH_ALLOWED_FRAME_ANCESTORS` environment variable, for example `APPSMITH_ALLOWED_FRAME_ANCESTORS="'self' http://trusted-other.com"`. Separate multiple domains with spaces. Each item must be a CSP `frame-ancestors` source, such as `'self'`, `https:`, or a host like `https://*.trusted-other.com`. See [`APPSMITH_ALLOWED_FRAME_ANCESTORS`](/getting-started/setup/environment-variables#appsmith_allowed_frame_ancestors).
 - For background on the clickjacking protection, see [Security](/product/security).
+
+### Embedding stopped working after upgrading to v2.7.1 or later
+
+#### Cause
+
+From `v2.7.1`, Appsmith uses the `APPSMITH_ALLOWED_FRAME_ANCESTORS` value only when it is a list of CSP `frame-ancestors` sources separated by spaces. A value that uses commas or semicolons as separators, or contains a query string, tabs, line breaks, or non-ASCII characters, is ignored, and Appsmith allows only `'self'`. Embeds on other sites are then blocked.
+
+To confirm, check either of the following:
+
+- The container log shows this line after a restart:
+
+  ```
+  APPSMITH_ALLOWED_FRAME_ANCESTORS is not a list of CSP frame-ancestors sources. Using 'self'.
+  ```
+
+- The `Content-Security-Policy` response header of an app page shows `frame-ancestors 'self'` without the domains you configured.
+
+#### Solution
+
+- Rewrite the value as sources separated by spaces. For example, change `https://trusted-other.com,https://another-trusted.com` to `https://trusted-other.com https://another-trusted.com`. For the accepted forms, see [`APPSMITH_ALLOWED_FRAME_ANCESTORS`](/getting-started/setup/environment-variables#appsmith_allowed_frame_ancestors).
+- Restart Appsmith so the new value takes effect.
 
 ### Removing 'unsafe-eval' from the CSP header
 

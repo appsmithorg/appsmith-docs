@@ -1,113 +1,124 @@
 ---
-description: This page provides detailed information on workflow queries available in Appsmith.
+description: Reference for starting workflows from apps and retrieving or resolving approval requests.
 title: Workflow Queries
 hide_title: true
-toc_min_heading_level: 2
-toc_max_heading_level: 4
 ---
+
 <!-- vale off -->
-
 <div className="tag-wrapper">
- <h1>Workflow Queries</h1>
-
-<Tags
-tags={[
-{ name: "Business", link: "https://www.appsmith.com/pricing", additionalClass: "business" }
-]}
-/>
-
+  <h1>Workflow Queries</h1>
+  <Tags tags={[
+    { name: "Business", link: "https://www.appsmith.com/pricing", additionalClass: "business" }
+  ]} />
 </div>
-
 <!-- vale on -->
 
-Workflow queries in Appsmith applications enable interaction with workflows, allowing users to execute operations within their apps. This page provides detailed information on workflow queries and their parameters.
+Workflow queries connect an Appsmith app to a workflow. Use the same workspace for the examples in these guides; see [Permissions to trigger a workflow](/workflows/how-to-guides/trigger-workflow-from-appsmith-app#permissions-to-trigger-a-workflow) for cross-workspace access. They let an app start a run, list approval requests, or resolve a request.
+
+Inside a workflow, an **ApprovalRequest** query creates a request and waits for a decision. In an app, **Get Requests** reads requests and **Resolve Requests** submits a decision. These are different operations.
 
 ## Workflow name
-<dd>
-Specifies the workflow with which the Appsmith application will interact and execute operations. It allows users to select a specific workflow from all the workflows available in the workspace for interaction and execution.
-</dd>
+
+Select the workflow the app query should interact with. Use the same workflow for the queries that list and resolve its requests.
 
 ## Request type
-<dd>
-Request type defines the operation to execute on the workflow. The available types are:
 
-* **Trigger Workflow:** Triggers the workflow and executes it based on predefined conditions or events, along with the supplied parameters.
-* **Get Requests:** Retrieve information about the requests generated as part of the workflow.
-* **Resolve Requests:** Handles and concludes existing workflow requests raised as part of the `Get Requests` operation.
-</dd>
+Choose **Trigger Workflow**, **Get Requests**, or **Resolve Requests**.
 
 ### Trigger Workflow
-<dd>
-A `Trigger Workflow` request initiates a workflow run with supplied parameters, and executes the predefined operations within the workflow.
-</dd>
+
+Starts a run of the deployed workflow.
 
 #### Trigger data
-<dd>
-Trigger data supplies the parameters needed by the workflow to execute. The parameters are supplied in a JSON object. For example:
-```javascript
+
+A JSON object passed as the `data` argument to `Main.executeWorkflow(data)`. For example:
+
+```json
 {
-  "parameter1": "value1",
-  "parameter2": "value2"
+  "order_id": "ORD-1001"
 }
 ```
-</dd>
+
+For widget bindings and `.run(...)` parameters, see [Pass Parameters to Workflows](/workflows/reference/pass-parameters-to-workflows).
+
+By default, the query response contains a `workflowRunId`. It identifies the started run, rather than confirming that every activity succeeded. A workflow that calls [response()](/workflows/reference/workflow-functions#response) can supply a custom response.
 
 ### Get requests
-<dd>
-A `Get Requests` request retrieves the requests created as part of the workflow, specific to the logged-in user. These requests require human intervention for the user to verify and take action.
-</dd>
+
+Lists approval requests accessible to the signed-in user. It reads existing requests; it does not create them.
 
 #### Request names
-<dd>
-Filters the requests based on their name. One or more request names can be added to retrieve requests.
-</dd>
+
+An optional list of request names to include.
 
 #### Request name
-<dd>
-Specifies the name of the request to fetch, as defined while creating request using the `assignRequests` workflow function. For more information, see [assignRequests](/workflows/reference/workflow-functions#requestname-string).
-</dd>
+
+The name configured in the approval query's **Approval Request Name** field or the JavaScript function's `requestName` property. For the refund example, use `Refund approval`.
+
+This is the request's name, not the query's name (`approval_request`). See [assignRequest()](/workflows/reference/workflow-functions#assignrequest) for creating a request in JavaScript.
 
 #### Request status
 
-<dd>
-Filters requests based on their status. The available statuses are: `Pending` and `Resolved`.
-</dd>
+Choose **Pending** or **Resolved**. These describe whether a request has received a decision. A resolved request can have an **Approve** or **Reject** resolution, depending on its allowed resolutions.
 
 #### Limit
 
-<dd>
-Specifies the maximum number of requests to retrieve. The default value is set to `10`.
-</dd>
+The maximum number of requests to return. The default is `10`.
 
 #### Skip
 
-<dd>
-Specifies the number of requests to skip before returning data. The default value is set to `0`.
-</dd>
+The number of requests to skip for pagination. The default is `0`.
+
+Use the returned request's `id` to resolve it. Request `metadata` contains the context attached when the request was created, such as the order ID and amount.
 
 ### Resolve requests
-<dd>
-The `Resolve requests` request applies resolutions to existing workflow requests based on user actions.
-</dd>
+
+Submits a decision for an existing pending request. The waiting workflow can then continue with the selected resolution.
 
 #### Request Id
 
-<dd>
-Specifies the ID of the request for which resolution is needed.
-</dd>
+The `id` of the approval request being resolved. This is separate from the workflow run ID and your business record's order ID.
 
 #### Resolution
 
-<dd>
-Applies a resolution to the request based on the action taken. The resolution must match those specified while creating the request using the `assignRequests` workflow function. For example, during request creation, if you defined available resolutions as `Approve` and `Reject`, only these resolutions can be applied to the request when a user takes action. Therefore, when passing resolutions to this attribute, ensure they match the predefined options.
-</dd>
+One of the allowed resolution strings supplied when creating the request. Values must match exactly: if the request allows `Approve` and `Reject`, do not send `Approved` or `Rejected`.
 
 #### Metadata
 
-<dd>
-Add data that may be needed to process the request or perform additional operation in the workflow. For example, you can include a unique identifier for the record associated with the request. Use the identifier in your workflow to fetch details and perform additional operation.
-</dd>
+An optional JSON object containing information supplied with the decision. For example:
+
+```json
+{
+  "reason": "This order is outside the refund period."
+}
+```
+
+The workflow receives this object as `decision.resolutionMetadata` after its awaited approval call resumes. This is separate from the request metadata supplied at creation.
+
+## ApprovalRequest queries in workflows
+
+To create a request through the workflow editor, add an **ApprovalRequest** query and configure:
+
+| Field | Purpose |
+| --- | --- |
+| Approval Request Name | A stable name the app can use when filtering requests. |
+| Approvers | Users or groups who can act on the request. |
+| Metadata | A JSON object with the context the approver needs. |
+| Allowed resolutions | Comma-separated decisions, such as `Approve, Reject`. |
+
+Call it from `Main.executeWorkflow`:
+
+```javascript
+const decision = await approval_request.run({
+  order: { order_id: "ORD-1002", amount: 49 }
+});
+```
+
+Set that query's **Metadata** to `{{this.params.order}}`. The call waits for a resolution and returns an object with `resolution` and optional `resolutionMetadata`.
+
+The JavaScript alternative is `appsmith.workflows.assignRequest(...)`. Use one method for a given approval step; calling both creates separate requests.
 
 ## See also
 
-* [Debug Workflow](/workflows/how-to-guides/debug-workflow) - Learn to debug workflows as you build them.
+- [Create Approval Workflow](/workflows/how-to-guides/create-approval-workflow) for the complete refund example and generated app page.
+- [Workflow Functions](/workflows/reference/workflow-functions) for JavaScript signatures.

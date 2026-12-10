@@ -1,84 +1,105 @@
 ---
-description: This page provides detailed steps to debug workflows effectively using test values and logs.
+description: Test workflow inputs, inspect query results, and diagnose failures during development and deployed runs.
 title: Debug Workflows
 hide_title: true
 ---
 
 <!-- vale off -->
-
-<div class="tag-wrapper">
- <h1>Debug Workflows</h1>
-
-<Tags
-tags={[
-  { name: "Business", link: "https://www.appsmith.com/docs", additionalClass: "business" }
-]}
-/>
-
+<div className="tag-wrapper">
+  <h1>Debug Workflows</h1>
+  <Tags tags={[
+    { name: "Business", link: "https://www.appsmith.com/pricing", additionalClass: "business" }
+  ]} />
 </div>
-
 <!-- vale on -->
 
-Debugging workflows is crucial for identifying and resolving issues while building workflows. This page shows how to set up test values and run your workflow from the workflow editor.
+Test a workflow in the editor before deploying it. Use logs to check its inputs and query results, then use **Run History** to investigate deployed runs.
 
 ## Prerequisites
 
-Before you begin, make sure you have:
-
-- A self-hosted Appsmith instance with a [business subscription](https://www.appsmith.com/pricing). Refer to the [Appsmith installation guides](/getting-started/setup/installation-guides) for detailed instructions if you need to set up your instance. You can also get a trial license by signing up on [customer.appsmith.com](https://customer.appsmith.com/).
-* PostgreSQL must be configured and accessible. Appsmith workflows require PostgreSQL version `13` to `16`. If you're using ECS or Kubernetes, configure an external PostgreSQL database (e.g., AWS RDS). For setup instructions, refer to [Configure External PostgreSQL](/getting-started/setup/instance-configuration/external-postgresql-rds). 
+- Meet the [workflow prerequisites](/workflows#before-you-begin).
+- Configure the queries called by the workflow. The refund examples use a PostgreSQL demo table and an SMTP datasource; see [Set Up Automatic Processing](/workflows/how-to-guides/set-up-automatic-processing).
 
 ## Set up and run workflow with test values
 
-While developing the workflows, you can debug the workflows by passing test values and fix issues in your workflow for accuracy. The debug runs are not included in the [Run History](/workflows/reference/run-history).
+Editor test runs execute the configured queries, including database updates and emails. Use test records and recipients you control.
 
-Follow these steps to set up test values and debug the workflow:
+1. Open the workflow's **Main** JS object and select **Run**.
+2. In **Test values for function arguments**, enter the object expected by `executeWorkflow(data)`. For the refund example:
 
-<br/>
-<div style={{ position: "relative", paddingBottom: "calc(50.52% + 41px)", height: 0, width: "100%" }}>
-  <iframe
-    src="https://demo.arcade.software/rCIbiKPeSjXvc5O3cSF5?embed"
-    frameBorder="0"
-    loading="lazy"
-    webkitAllowFullScreen
-    mozAllowFullScreen
-    allowFullScreen
-    allow="fullscreen"
-    style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%" }}
-    title="Appsmith | Connect Data"
-  />
-</div>
+```json
+{
+  "order_id": "ORD-1001"
+}
+```
 
-<br/><br/>
+3. Run the function with these values.
+4. Open the run details on the right and inspect the activities in order. Look for the first failure and review the input and result of that activity.
 
-1. In your workflow, go to the *Response* tab and click the **Run** button.
-2. Under the *Test values for function arguments* section, in the *Define test values for function arguments* field, enter your data in JSON format. For example, your workflow requires a `order_id`, and `status` as parameters:
+Editor test runs are separate from the deployed runs listed in **Run History**. You can stop an in-progress test run with **Terminate run** in its run details.
 
-    ```javascript
-    {
-      "order_id": "12345",
-      "status": "pending"
-    }
-    ```
+## Inspect inputs and query results
 
-3. Insert `console.log` statements at relevant points in your code to print results based on the workflow's processing logic. For example, to verify the parameters passed to the workflow, add the following log statement:
+Add logs that answer a specific question:
 
-    ```javascript
-    console.log("Parameters: Order ID - ", data.order_id, " Status - ", data.status);
-    ```
-4. Click the **Run** button in the *Test values for function arguments* section to execute the workflow with the provided test data.
+```javascript
+console.log("Looking up order:", data.order_id);
+const rows = await getOrderDetails.run({ order_id: data.order_id });
+console.log("Matching rows:", rows.length);
+```
 
-5. After running the workflow, review the run details to understand its behavior and identify any issues in the run details available on the right side. A sample workflow log details are as follows:
+For a PostgreSQL SELECT query, use `rows[0]` to access the first row. Check that it exists before reading its properties. Avoid logging credentials or entire customer records.
 
-   <ZoomImage src=" /img/workflows-log-details.png" alt="Workflow Log Details" caption="Workflow Log Details" />
+Await queries before reading their results. If you catch an error to add context, rethrow it so the run remains failed:
 
-   To stop a test run that is still in progress, click **Terminate run** in the run details. For more information, see [Terminate a run](/workflows/reference/run-history#terminate-a-run).
+```javascript
+try {
+  await getOrderDetails.run({ order_id: data.order_id });
+} catch (error) {
+  console.error("Order lookup failed.");
+  throw error;
+}
+```
+
+Returning `false` from `executeWorkflow` does not mark a run as failed.
+
+## Test each outcome
+
+For a workflow that updates records or requests approval, test more than the successful path:
+
+| Scenario | What to check |
+| --- | --- |
+| Valid input | Expected queries run and the record has the intended status. |
+| Missing or invalid input | Run fails before making changes. |
+| No matching record | Workflow handles an empty result instead of reading an undefined row. |
+| Query failure | Failure remains visible; subsequent dependent activities do not run. |
+| Approval required | Run waits, then continues with the selected resolution. |
+| Already processed record | The workflow does not repeat the business action. |
+
+For the refund examples, reset only demo records before repeating a test. A failed run may already have completed earlier activities; stopping or failing the run does not undo database changes or emails.
+
+## Publish fixes before testing deployed runs
+
+Editor tests execute the draft. App, webhook, and scheduled runs use the deployed workflow. After changing code or queries, select **Deploy**, then trigger a new run to verify the fix.
+
+If an editor test succeeds but triggered runs still use old behavior, deploy the workflow again. Deploying the calling app does not publish workflow changes. See [Deploy workflow changes](/workflows#deploy-workflow-changes).
+
+## Investigate deployed runs
+
+1. Deploy the workflow after making changes.
+2. Trigger it from the app, webhook, or schedule.
+3. Open **Run History** and select the matching run using its ID and timestamp.
+4. Inspect the activity logs. For a failure, address the first failing activity and check whether earlier activities already changed data.
+
+See [Run History](/workflows/reference/run-history) for run details and [Terminate a run](/workflows/reference/run-history#terminate-a-run) to stop work that is still in progress.
 
 ## Troubleshooting
 
-If you face issues, contact the support team using the chat widget at the bottom right of this page.
-
-## See also
-
-* [Workflow Functions](/workflows/reference/workflow-functions) - Explore the variety of functions available for your workflows.
-* [Run History](/workflows/reference/run-history) - Understand how to interpret and analyze the history of workflow runs.
+| Symptom | Check |
+| --- | --- |
+| `data.order_id` is missing | The app query's Trigger data or webhook JSON body uses the expected property name. |
+| Query parameter is empty | The `.run({ order_id: ... })` argument matches the query's `{{this.params.order_id}}` binding. |
+| A result property is undefined | The query returns an array, object, or empty result; handle the actual shape. |
+| Run waits for approval | Resolve the request as an assigned approver using an allowed resolution. |
+| Changes do not appear in deployed runs | Deploy the workflow after editing it. |
+| Notification fails after an update | Inspect the committed record and recover the notification separately. |

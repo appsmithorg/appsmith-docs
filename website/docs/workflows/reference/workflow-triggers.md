@@ -21,7 +21,17 @@ tags={[
 
 <!-- vale on -->
 
-Workflow triggers start workflow runs based on specific conditions or events. This page provides information about the workflow triggers available in Appsmith, including their configurations, parameters, and usage examples.
+Triggers start workflow runs. Choose a trigger based on where the process begins:
+
+| Start a run… | Use |
+| --- | --- |
+| From an app action, such as a button click. | A [Trigger Workflow query](/workflows/how-to-guides/trigger-workflow-from-appsmith-app). |
+| When an external service sends an HTTP request. | A [webhook trigger](#webhook-trigger). |
+| At a specific time or recurring interval. | A [scheduled trigger](#scheduled-trigger). |
+
+:::important Deploy after changing workflow logic
+App, webhook, and scheduled runs execute the deployed workflow. After changing code or queries, select **Deploy** before triggering a new run. Saving edits or running an editor test does not publish those changes. See [Deploy workflow changes](/workflows#deploy-workflow-changes).
+:::
 
 ## Webhook trigger
 
@@ -29,7 +39,7 @@ A webhook trigger allows external services to start a workflow by sending a POST
 
 ### Enable webhook trigger
 
-Toggle the switch to enable the webhook trigger. Once enabled, Appsmith generates a unique identifier URL for the workflow.
+Open workflow settings, then enable **Webhook trigger**. Copy the generated URL and deploy the workflow before calling it. For a complete example, see [Process Signup Webhooks](/workflows/how-to-guides/process-signup-webhooks).
 
 ### URL
 
@@ -48,22 +58,23 @@ To trigger a workflow from an Appsmith app, use a workflow query instead. For mo
 
 #### Response Handling
 
-Appsmith workflows can send a response back to the service that triggered the webhook. Use the `appsmith.workflows.response()` function to return an HTTP status code and a response body. This is helpful when the calling service expects a confirmation or a specific output after the workflow runs.
+Appsmith workflows can send a response back to the service that triggered the webhook. Use the `appsmith.workflows.response()` function to return an HTTP status code and a response body. The response means what you choose to report at that point in the workflow. Sending a response does not stop later processing or guarantee that subsequent activities succeed. See [response()](/workflows/reference/workflow-functions#response).
 
 <dd>
 
 *Example*:
 
 ```js
-appsmith.workflows.response({ statusCode: 200,
-  body: {
-    text: data,
-  },
+await appsmith.workflows.response({
+  statusCode: 200,
+  body: { message: "Request accepted for processing." }
 });
 ```
 </dd>
 
-<ZoomImage src="/img/workflow-webhook.png" alt=""/>
+With the default response, a successful trigger returns a `workflowRunId`. Use that ID to inspect completion or failure in **Run History**; the trigger response alone does not confirm the business outcome.
+
+<ZoomImage src="/img/workflow-webhook.png" alt="Workflow settings with webhook trigger controls"/>
 
 
 
@@ -73,7 +84,7 @@ A scheduled trigger starts a workflow at specific times or regular intervals, ma
 
 ### Timezone
 
-Select the appropriate timezone from the dropdown menu. The default value is the system's timezone, such as `UTC+05:30 - Asia/Kolkata`. Ensure that the selected timezone aligns with when the workflow runs.
+Select the appropriate timezone from the dropdown menu. Select the timezone explicitly so the cron expression runs at the intended local time. The trigger timezone controls when the run starts; it does not automatically change date filters in your SQL queries.
 
 ### Set schedule
 
@@ -100,13 +111,15 @@ You can use the following syntax in each field to configure the schedule:
 
 For more help with generating cron expressions, you can use the [Appsmith Cron App](https://app.appsmith.com/app/cron/home-66fac6586931e9259851a137).
 
+For a complete report query, email configuration, and verification steps, see [Send Scheduled Reports](/workflows/how-to-guides/send-scheduled-reports).
+
 ### Save schedule 
 
 After configuring the schedule, click the **Save Schedule** button to confirm your changes.
 
 ### Enable scheduled trigger
 
-Once you have saved the schedule, toggle the **Schedule Trigger** switch to enable it. This ensures that your workflow runs at the specified times or intervals.
+Once you have saved the schedule, toggle the **Schedule Trigger** switch to enable it. Verify that the workflow is deployed before enabling its schedule. After later code or query edits, deploy again; saving a schedule does not publish those edits.
 
 ## See also
 

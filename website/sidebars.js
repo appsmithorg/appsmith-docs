@@ -53,6 +53,11 @@ const sidebars = {
               items: [
                 {
                   type: 'doc',
+                  id: 'getting-started/setup/installation-guides/docker/multiple-docker-hosts',
+                  label: 'Docker: Multiple Hosts',
+                },
+                {
+                  type: 'doc',
                   id: 'getting-started/setup/installation-guides/kubernetes/configure-high-availability',
                   label: 'Kubernetes: AWS EKS with HA',
                 },
@@ -196,6 +201,7 @@ const sidebars = {
                 'getting-started/setup/instance-configuration/http-proxy',
                 'getting-started/setup/instance-configuration/configure-using-environment-variables',
                 'getting-started/setup/instance-management/how-to-get-container-logs',
+                'getting-started/setup/instance-management/recover-account',
                 'getting-started/setup/instance-configuration/google-maps',
                 'getting-started/setup/instance-management/maintenance-window',
                 'getting-started/setup/instance-management/switch-off-automatic-updates',
@@ -309,6 +315,7 @@ const sidebars = {
             'connect-data/how-to-guides/how-to-pass-params-to-an-api',
             'connect-data/how-to-guides/fetch-and-filter-data-in-sql',
             'connect-data/how-to-guides/insert-and-update-data-in-sql',
+            'connect-data/how-to-guides/connect-sql-server-with-windows-authentication',
             'connect-data/how-to-guides/filter-data-google-sheet',
             'connect-data/how-to-guides/insert-and-update-data-in-google-sheets',
             'connect-data/integrations',
@@ -619,6 +626,7 @@ const sidebars = {
               label: 'Responsive Widgets (ALPHA)',
               link: { type: 'doc', id: 'reference/responsive-widgets/README' },
               items: [
+                'reference/responsive-widgets/custom-styling',
                 {
                   type: 'category',
                   label: 'Layout and containers',
@@ -1005,30 +1013,41 @@ const sidebars = {
       label: 'Workflows',
       items: [
         'workflows/README',
-        //category- Api
-        {
-          type: 'category',
-          label: 'Tutorial',
-          link: {
-            type: 'doc',
-            id: 'workflows/tutorials/create-workflow',
-          },
-          items: [
-          ],
-        },
+        'workflows/tutorials/create-workflow',
         {
           type: 'category',
           label: 'How-to Guides',
-          link: {
-            type: 'doc',
-            id: 'workflows/how-to-guides/README',
-          },
+          link: { type: 'doc', id: 'workflows/how-to-guides/README' },
           items: [
-            'workflows/how-to-guides/trigger-workflow-from-appsmith-app',
-            'workflows/how-to-guides/create-approval-workflow',
-            'workflows/how-to-guides/set-up-automatic-processing',
-            'workflows/how-to-guides/debug-workflow',
-            'workflows/how-to-guides/native-workflow-engine',
+            {
+              type: 'category',
+              label: 'Trigger and Integrate',
+              collapsed: false,
+              items: [
+                'workflows/how-to-guides/trigger-workflow-from-appsmith-app',
+                'workflows/how-to-guides/process-signup-webhooks',
+                'workflows/reference/pass-parameters-to-workflows',
+              ],
+            },
+            {
+              type: 'category',
+              label: 'Automate Processes',
+              collapsed: false,
+              items: [
+                'workflows/how-to-guides/set-up-automatic-processing',
+                'workflows/how-to-guides/create-approval-workflow',
+                'workflows/how-to-guides/send-scheduled-reports',
+              ],
+            },
+            {
+              type: 'category',
+              label: 'Monitor and Manage',
+              collapsed: false,
+              items: [
+                'workflows/how-to-guides/debug-workflow',
+                'workflows/how-to-guides/native-workflow-engine',
+              ],
+            },
           ],
         },
         {
@@ -1039,18 +1058,18 @@ const sidebars = {
             'workflows/reference/workflow-triggers',
             'workflows/reference/workflow-queries',
             'workflows/reference/workflow-functions',
-            'workflows/reference/pass-parameters-to-workflows',
-            'workflows/reference/run-history'
+            'workflows/reference/run-history',
           ],
-        }
-      ]
-
+        },
+      ],
     }, //Workflows end
     {
       type: 'category',
       label: 'Billing and Plans',
       items: [
         'getting-started/setup/manage-plans/update-payment-details',
+        'getting-started/setup/manage-plans/remove-users',
+        'getting-started/setup/manage-plans/share-portal-access',
         'getting-started/setup/manage-plans/downgrade-plan',
       ],
     },

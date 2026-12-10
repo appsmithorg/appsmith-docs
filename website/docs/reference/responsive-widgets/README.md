@@ -49,6 +49,34 @@ Use **Font** to pick **System font** or one of the fonts bundled with Appsmith: 
 
 <!-- TODO(screenshot): App settings > Theme in a Responsive app, showing the "This app uses the organization theme" banner and the Customize button -->
 
+### Adjust app width and spacing
+
+Three theme settings control how wide a Responsive app is and how much space its widgets take. They apply to the whole app, not to one page or widget.
+
+| Setting | Values | What it changes |
+| --- | --- | --- |
+| Maximum app width | `UNLIMITED`, `LARGE` (default), or `MEDIUM` | How wide the content can grow. With `LARGE` or `MEDIUM`, the content stops at that width on a wide screen and the rest of the window stays empty. `UNLIMITED` fills the window. |
+| Density | `0.8`, `1` (default), or `1.2` | The gaps and padding between and inside sections, zones, and widgets. A lower value packs the layout tighter; a higher value adds space. |
+| Sizing | `0.8`, `1` (default), or `1.2` | The size of widgets and text. |
+
+To change them:
+
+1. Open the app in the editor and go to **App settings > Theme**.
+2. Change **App max width**, **Density**, or **Sizing**. The canvas updates as you change them.
+3. Deploy the app. The deployed app keeps the old values until you deploy.
+
+If the app follows the [organization theme](/reference/responsive-widgets/organization-theme), it shows the organization's values while that theme is turned on. To give one app its own width or spacing, switch the app to its own theme first.
+
+Zones and sections already adapt to the width they get, so making an app wider doesn't need any layout changes. To change the space a single zone takes, change its width in its [Section](/reference/responsive-widgets/section) instead.
+
+#### Apps built with the Appsmith MCP server
+
+When the MCP server builds a Responsive app, the app spec's `theme` can set `density`. The server's theme update tool can't change maximum app width, density, or sizing yet, so change them in the editor as described above.
+
+## Custom styling
+
+Every Responsive Widget except Custom has a **Custom styling** section in the **Style** tab. Use it to change the widget's colors, border, and corners, and to add custom CSS that applies to that widget only. See [Custom styling](/reference/responsive-widgets/custom-styling).
+
 ## Widgets
 
 ### Layout and containers

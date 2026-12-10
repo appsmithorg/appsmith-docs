@@ -1,165 +1,161 @@
 ---
-description: This page provides detailed information on workflow functions available in Appsmith.
+description: Reference for the workflow entry point, JavaScript approval requests, and custom trigger responses.
 title: Workflow Functions
 hide_title: true
-toc_min_heading_level: 2
-toc_max_heading_level: 3
 ---
+
 <!-- vale off -->
-
 <div className="tag-wrapper">
- <h1>Workflow Functions</h1>
-
-<Tags
-tags={[
-{ name: "Business", link: "https://www.appsmith.com/pricing", additionalClass: "business" }
-]}
-/>
-
+  <h1>Workflow Functions</h1>
+  <Tags tags={[
+    { name: "Business", link: "https://www.appsmith.com/pricing", additionalClass: "business" }
+  ]} />
 </div>
-
 <!-- vale on -->
 
-Workflow functions are in-built framework functions that enables you to interact with different entities like datasources, queries, external systems, and human-in-the-loop interactions. This page provides information about the workflow functions available in Appsmith, including their signatures, parameters, and usage examples.
+Use these functions inside a workflow's **Main** JS object. Queries execute through `.run(...)`; the `appsmith.workflows` functions below provide approval and response operations.
 
 ## executeWorkflow()
 
-The `executeWorkflow()` function serves as a central control unit for executing workflows and marks the starting point of the workflow execution within Appsmith. This function allows you to create a workflow logic for execution of tasks.
+The entry point invoked when a workflow starts. Define it in the **Main** JS object:
 
-#### Example
-
-    ```javascript
-    export default {
-        async executeWorkflow(data) {
-            //call a query and read values of parameters
-            const response = await qs_send_email.run({ "email": data.email });
-            // Log the response for debugging
-            console.log(response);
-        
-            return true;
-        }
+```javascript
+export default {
+  async executeWorkflow(data) {
+    if (typeof data?.email !== "string" || !data.email.trim()) {
+      throw new Error("Provide an email address.");
     }
-    ```
+    await qs_send_email.run({ email: data.email.trim() });
+    return true;
+  }
+};
+```
+
+This example uses the SMTP query from [Create Your First Workflow](/workflows/tutorials/create-workflow).
 
 ### Signature
 
-```javascript
-executeWorkflow(data: JSON): Promise<boolean>
+```typescript
+executeWorkflow(data: Record<string, unknown>): Promise<unknown>
 ```
+
 ### Parameters
 
-Below are the parameters required by the `executeWorkflow()` function to execute:
+#### data {#data-json}
 
-#### data <code className="parameterCodeBlock">JSON</code>
-
-<dd>
-  The parameter `data` holds the data passed from your App to trigger and process the workflow. For example, consider the following data passed to the workflow where `data` holds the body of the post request when triggered via webhook, and holds `Trigger Data` property of the [Trigger Workflow](/workflows/reference/workflow-queries#trigger-workflow) query when workflow is executed from an Appsmith app.
-
-    ```javascript
-      {
-        "userId": 123,
-        "action": "updateProfile",
-        "data": {
-          "firstName": "John",
-          "lastName": "Doe",
-          "email": "john.doe@example.com"
-        }
-      }
-
-    ```
-  In your workflow, you can access properties within the `data` object like `userId` using dot notation. To access the `userId`, use `data.userId`.
-</dd>
+The input supplied by the trigger. An app query passes its **Trigger data** object; a webhook passes its request body. Read properties with normal JavaScript, such as `data.order_id`.
 
 ### Return type
 
-The `executeWorkflow()` returns a Promise that resolves to a boolean value, either `true` or `false`, indicating the success or failure of the workflow execution.
+The function is asynchronous. Completing it without an uncaught error ends processing successfully. Returning `false` does not mark a run as failed. Throw an error when input is invalid or an operation cannot complete, and await queries whose results are needed.
+
+The return value does not define an HTTP response to the caller. Use [response()](#response) when a caller needs a custom response.
 
 ## assignRequest()
 
-The `assignRequest()` function is an asynchronous function that is part of the `workflows` object within the global `appsmith` object in Appsmith. It allows you to create a decision point in a workflow that requires user intervention. This decision point is created as a pending request in the workflow, which can be accessed later in your app to enable users to take action using the [Get requests](/workflows/reference/workflow-queries#get-requests) workflow query. Once a pending request is created, the workflow pauses and awaits user action. 
+Creates an approval request and pauses the workflow until an assigned user resolves it. This is the JavaScript alternative to an **ApprovalRequest** query.
 
-#### Example
+### Example
 
 ```javascript
-async function handleUserRequest() {
-  try {
-    await appsmith.workflows.assignRequest({
-      requestName: "Approval",
-      resolutions: ["Approved", "Rejected"],
-      requestToUsers: ["user1", "user2"]
-    });
-    console.log("Request successfully assigned and workflow paused.");
-  } catch (error) {
-    console.error("An error occurred while assigning the request:", error);
-  }
-}
+const decision = await appsmith.workflows.assignRequest({
+  requestName: "Refund approval",
+  resolutions: ["Approve", "Reject"],
+  requestToUsers: ["approver@example.com"],
+  metadata: { order_id: "ORD-1002", amount: 49 }
+});
 
+if (decision.resolution === "Approve") {
+  console.log("Request approved.");
+} else if (decision.resolution === "Reject") {
+  console.log("Request rejected.");
+} else {
+  throw new Error("Unexpected approval resolution.");
+}
 ```
+
+Place this code inside `executeWorkflow` and replace the example approver address with an existing user's email. A request remains waiting until it is resolved or the run is terminated.
 
 ### Signature
 
-```javascript
-assignRequest({requestName: string, resolutions: string[], requestToUsers: string[], requestToGroups: string[], message: string,  metadata:{key: string, value: any}}) : Promise<JSON>
+```typescript
+appsmith.workflows.assignRequest({
+  requestName: string,
+  resolutions: string[],
+  requestToUsers?: string[],
+  requestToGroups?: string[],
+  message?: string,
+  metadata?: Record<string, unknown>
+}): Promise<{
+  workflowInstanceId: string,
+  resolution: string,
+  resolutionMetadata?: Record<string, unknown>
+}>
 ```
 
 ### Parameters
- 
-Below are the parameters required by the `assignRequest()` function to execute:
 
-#### requestName <code className="parameterCodeBlock">String</code>
+#### requestName {#requestname-string}
 
-    <dd>
-    The name of the request, which serves as its identifier within the workflow. Give a unique name to the request, and use it to filter requests as part of [Get requests](/workflows/reference/workflow-queries#get-requests) workflow query by adding it in the `Request name` attribute.
-    </dd>
+A required name identifying the type of approval, such as `Refund approval`. The app can filter requests by this value.
 
-#### resolutions <code className="parameterCodeBlock">String[]</code>
-    <dd>
-    Represents the possible actions a user can take on the request. The applicable resolution passed to the [Resolve requests](/workflows/reference/workflow-queries#resolve-requests) workflow query to apply the selected resolution. For example, `['Approve', 'Reject']`.
-    </dd>
+#### resolutions {#resolutions-string}
 
-#### requestToUsers <code className="parameterCodeBlock">String[]</code> <code className="parameterCodeBlock">Optional</code>
-   <dd>
-   The `requestToUsers` parameter allows for targeted assignment of requests to specific Appsmith users. It specifies an array of emails for users to whom the pending requests will be assigned. The users specified here will be able to take action and resolve the pending request. These users need to be a part of the Appsmith instance for assigning the request to them. It's mandatory to supply either `requestToUsers` or `requestToGroups` atribute for request assignment. The workflow resumes upon the first action taken by any user within the assigned users.
-   </dd>
+The allowed decisions. For example, `["Approve", "Reject"]`. The **Resolve Requests** query must submit one of these exact strings.
 
-#### requestToGroups <code className="parameterCodeBlock">String[]</code> <code className="parameterCodeBlock">Optional</code>
+#### requestToUsers {#requesttousers-string-optional}
 
-<dd>
-The `requestToGroups` parameter allows for targeted assignment of requests to specific User groups in Appsmith. If specifies the user group names to which the request will be assigned for resolution. When specified, the request will be assigned to all the users belonging to the groups. It's mandatory to supply either `requestToUsers` or `requestToGroups` atribute for request assignment. The workflow resumes upon the first action taken by any user within the assigned users.
- </dd>
+Email addresses of users in the Appsmith instance who can resolve the request. Supply at least one user or group.
 
-#### message <code className="parameterCodeBlock">String</code> <code className="parameterCodeBlock">Optional</code>
-    <dd>
-      A descriptive message associated with the request, providing more context for users. For example, when creating a refund request, you might include a message like "Refund request raised by User 1".
-    </dd>
+#### requestToGroups {#requesttogroups-string-optional}
 
-#### metadata <code className="parameterCodeBlock">JSON</code> <code className="parameterCodeBlock">Optional</code>
-    <dd>
-    Add data that may be needed to process the request or display more information to the user in your app. For example, you can include a unique identifier for the record associated with the request. Use the identifier in your app to fetch and show the details to user.
-    </dd>
+Names of user groups that can resolve the request. Supply at least one user or group. The workflow resumes after the first allowed resolution; assigning several approvers does not require all of them to respond.
 
-### Return type 
+#### message {#message-string-optional}
 
-The `assignRequest()` function returns a Promise in a JSON format representing the generated response. The response includes the following data:
+Optional text describing the request.
 
-#### workflowInstanceId <code className="parameterCodeBlock">String</code>
+#### metadata {#metadata-json-optional}
 
-<dd>
-  Represents the unique identifier for the workflow instance.
-</dd>
+Optional context attached when creating the request. For example, the order ID and amount to show to an approver. This differs from metadata submitted with the decision.
 
-#### resolution <code className="parameterCodeBlock">String</code>
+### Return type
 
-<dd>
-  Indicates the resolution applied to the request based on the user action.
-</dd>
+The promise resolves after a decision is submitted:
 
-#### payload <code className="parameterCodeBlock">JSON</code>
+| Property | Meaning |
+| --- | --- |
+| `workflowInstanceId` | The workflow run identifier. |
+| `resolution` | The decision, such as `Approve` or `Reject`. |
+| `resolutionMetadata` | Optional metadata submitted by the resolving app query, such as `{ "reason": "Outside the refund period" }`. |
 
-<dd>
-  It holds the data from the `metadata` attribute used during the processing of the [Resolve Requests](/workflows/reference/workflow-queries#resolve-requests) workflow query.
-</dd>
- 
- ## See also
+Read reviewer data with `decision.resolutionMetadata?.reason`.
 
-* [Debug Workflow](/workflows/how-to-guides/debug-workflow) - Learn to debug workflows as you build them.
+## response()
+
+Supplies an HTTP status and response body to the service or app that triggered the workflow. It does not stop workflow processing; subsequent awaited operations can still run.
+
+### Signature
+
+```typescript
+appsmith.workflows.response({
+  statusCode: number,
+  body: unknown
+}): Promise<void>
+```
+
+### Example
+
+```javascript
+await appsmith.workflows.response({
+  statusCode: 200,
+  body: { message: "Request accepted for processing." }
+});
+```
+
+Put this inside `executeWorkflow` at the point where you want to send a response. A response sent before later activities complete cannot confirm their success. Avoid waiting for a human approval before responding to an HTTP caller; the caller may time out while the run waits.
+
+## See also
+
+- [Workflow Queries](/workflows/reference/workflow-queries) for the app queries that retrieve and resolve requests.
+- [Create Approval Workflow](/workflows/how-to-guides/create-approval-workflow) for a complete example.
