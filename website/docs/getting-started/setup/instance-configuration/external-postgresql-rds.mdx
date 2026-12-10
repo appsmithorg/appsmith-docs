@@ -10,6 +10,8 @@ import TabItem from '@theme/TabItem';
 
 Appsmith uses PostgreSQL for Keycloak-based SAML SSO and for workflows that run on Temporal. Workflows need it before switching to the [native workflow engine](/workflows/how-to-guides/native-workflow-engine), available in **v2.5.0 and later**. The native engine does not require PostgreSQL. Keep PostgreSQL available until all runs already started on Temporal finish, and retain it if Keycloak still uses it.
 
+Native SAML does not require PostgreSQL. It is available from **v2.7.0** and is the default from **v2.8.0**, with automatic switching once migration checks pass. See [native SAML](/getting-started/setup/instance-management/native-saml-migration) for configuration overrides and migration steps. Keep PostgreSQL available while Keycloak still uses it for configuration synchronization or rollback.
+
 In a single-server deployment, Appsmith can run embedded PostgreSQL inside the container. This page explains how to use an external PostgreSQL instance on AWS RDS instead.
 
 ## Prerequisites

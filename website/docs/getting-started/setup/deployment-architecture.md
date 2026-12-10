@@ -41,7 +41,7 @@ When deployed on Kubernetes, Appsmith uses different pods, each responsible for 
 
 #### Keycloak
 
-**Keycloak** manages authentication and authorization for Appsmith using protocols like Security Assertion Markup Language (SAML).
+**Keycloak** provides SAML SSO before switching to [native SAML](/getting-started/setup/instance-management/native-saml-migration). Native SAML is available from **v2.7.0** and is the default from **v2.8.0**, with automatic switching once migration checks pass. Native SAML does not require PostgreSQL.
   - Keycloak supports Single Sign-On (SSO) using SAML, providing a seamless login experience across multiple services.
   - It ensures secure user login and session management by issuing and validating tokens for authentication.
 
@@ -93,7 +93,7 @@ For high availability and scalability, Appsmith configures certain components as
 
 #### PostgresDB Appsmith database
 
-PostgreSQL stores data for **Keycloak** and **Temporal** only when those services are in use. Keycloak uses it for user and session data for SAML SSO. Temporal uses it for workflow metadata and related state before switching to the [native workflow engine](/workflows/how-to-guides/native-workflow-engine), available in **v2.5.0 and later**. The native engine does not require PostgreSQL. Keep PostgreSQL available for any runs still on Temporal until they finish.
+PostgreSQL stores data for **Keycloak** and **Temporal** only when those services are in use. Keycloak uses it for user and session data for SAML SSO before switching to native SAML. Native SAML is available from **v2.7.0**, is the default from **v2.8.0** once migration checks pass, and does not require PostgreSQL. Temporal uses it for workflow metadata and related state before switching to the [native workflow engine](/workflows/how-to-guides/native-workflow-engine), available in **v2.5.0 and later**. The native engine does not require PostgreSQL. Keep PostgreSQL available for any runs still on Temporal until they finish.
 
 ### Application Load Balancer (ALB)
 
@@ -130,7 +130,7 @@ Persistent volumes (for example AWS EFS or other attached storage) hold configur
 
 PostgreSQL is **not** Appsmith’s primary application database (MongoDB is). Appsmith uses this PostgreSQL instance when you enable features that rely on it:
 
-- **Keycloak-based SAML SSO:** Keycloak stores authentication and session data in PostgreSQL.
+- **Keycloak-based SAML SSO:** Keycloak stores authentication and session data in PostgreSQL before switching to [native SAML](/getting-started/setup/instance-management/native-saml-migration). Native SAML does not require PostgreSQL. It is available from **v2.7.0** and is the default from **v2.8.0**, with automatic switching once migration checks pass. Keep PostgreSQL available while Keycloak still uses it for configuration synchronization or rollback.
 - **Temporal workflows:** Before switching to the native workflow engine available in **v2.5.0 and later**, Temporal stores workflow metadata and related state in PostgreSQL. The native engine does not require PostgreSQL. Keep the database available until all runs already started on Temporal finish. See [Workflow engine transition](/getting-started/setup/instance-management/upgrade-checkpoint-v2.5.0-temporal).
 
 If you use **Keycloak** or still have **Temporal workflows**, losing PostgreSQL can disrupt SSO or workflow state and history. Plan backups while either service depends on this database.
@@ -145,7 +145,7 @@ If you use [In-Memory Git (Redis-backed)](/getting-started/setup/instance-config
 
 ### Summary
 
-Treat **MongoDB** and **EFS or persistent volumes** as highest criticality. **PostgreSQL** is medium to high while **Keycloak** or **Temporal workflows** depend on it. The native workflow engine available in **v2.5.0 and later** does not require PostgreSQL. **Redis** is lowest when used only for cache and sessions, and medium to high when used for In-Memory Git.
+Treat **MongoDB** and **EFS or persistent volumes** as highest criticality. **PostgreSQL** is medium to high while **Keycloak** or **Temporal workflows** depend on it. The native workflow engine (**v2.5.0+**) and native SAML (**v2.7.0+**, default from **v2.8.0** once migration checks pass) do not require PostgreSQL. **Redis** is lowest when used only for cache and sessions, and medium to high when used for In-Memory Git.
 
 For operational guidance, see [Self-hosting Best Practices](/getting-started/setup/best-practices), including [Backup and recovery management](/getting-started/setup/best-practices#backup-and-recovery-management).
 

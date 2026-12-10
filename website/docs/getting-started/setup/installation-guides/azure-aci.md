@@ -22,6 +22,8 @@ Before deploying Appsmith, follow the relevant guides to configure the external 
 - [Configure external Redis](/getting-started/setup/instance-configuration/external-redis).
 - [Configure external PostgreSQL](/getting-started/setup/instance-configuration/external-postgresql-rds) if you use Keycloak-based [SAML SSO](/getting-started/setup/instance-configuration/authentication/security-assertion-markup-language-saml) or workflows that still run on Temporal. The [native workflow engine](/workflows/how-to-guides/native-workflow-engine), available in **v2.5.0 and later**, does not require PostgreSQL. Keep PostgreSQL available until existing Temporal runs finish, or while Keycloak still uses it.
 
+Native SAML does not require PostgreSQL. It is available from **v2.7.0** and is the default from **v2.8.0**, with automatic switching once migration checks pass. See [native SAML](/getting-started/setup/instance-management/native-saml-migration) for configuration overrides and migration steps. Keep PostgreSQL available while Keycloak still uses it for configuration synchronization or rollback.
+
 ## Prerequisites​
 
 Before launching an ACI instance, you need to have an Azure subscription and have the Azure CLI installed on your machine.
