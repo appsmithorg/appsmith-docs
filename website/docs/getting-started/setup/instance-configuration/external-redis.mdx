@@ -150,6 +150,8 @@ Use the full URL if you need an ACL username, the `redis-cluster://` scheme, or 
    secretName: appsmith-redis-credentials
    ```
 
+   Replace `<host>` with your Redis hostname, and change the port if your instance uses a different one.
+
    Keep `redis.enabled` set to `false`. While the bundled Redis is enabled, the chart sets `APPSMITH_REDIS_URL`, so `APPSMITH_REDIS_HOST` has no effect. Remove `APPSMITH_REDIS_URL` from `applicationConfig` if it's there.
 
    Remove `APPSMITH_REDIS_TLS` if your instance doesn't use encryption in transit. AWS ElastiCache with an AUTH token, Azure Cache for Redis, and GCP Memorystore with in-transit encryption need it.
@@ -160,7 +162,15 @@ Use the full URL if you need an ACL username, the `redis-cluster://` scheme, or 
    helm upgrade -i appsmith-ee appsmith-ee/appsmith -n appsmith-ee -f values.yaml
    ```
 
-4. After the pod restarts, check its log for the same `Composed APPSMITH_REDIS_URL` line:
+4. Restart Appsmith if the upgrade doesn't restart the pod. Kubernetes doesn't restart it when only `applicationConfig` values or the contents of an existing Secret change:
+
+   ```bash
+   kubectl rollout restart statefulset/appsmith-ee -n appsmith-ee
+   ```
+
+   If you use autoscaling or `workload.kind: Deployment`, replace `statefulset/appsmith-ee` with `deployment/appsmith-ee`.
+
+5. After the pod restarts, check its log for the same `Composed APPSMITH_REDIS_URL` line:
 
    ```bash
    kubectl logs -n appsmith-ee -l app.kubernetes.io/name=appsmith --tail=-1 | grep "Composed APPSMITH_REDIS_URL"
