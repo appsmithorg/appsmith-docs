@@ -1,5 +1,5 @@
 ---
-title: Avatar (ALPHA)
+title: Avatar (PREVIEW)
 sidebar_label: Avatar
 hide_title: true
 description: The Avatar widget shows a person's picture, with a fallback to initials or an icon and an optional presence dot.
@@ -9,7 +9,7 @@ toc_max_heading_level: 3
 <!-- vale off -->
 
 <div className="tag-wrapper">
- <h1>Avatar (ALPHA)</h1>
+ <h1>Avatar (PREVIEW)</h1>
 
 <Tags
 tags={[
@@ -21,8 +21,8 @@ tags={[
 
 <!-- vale on -->
 
-:::caution Alpha feature: invite only
-Responsive Widgets are in alpha and available by invitation only on Business and Enterprise plans. Behavior and properties may change. To request access, [open a support ticket](https://support.appsmith.com) and name the feature **Responsive Widgets (ALPHA)**.
+:::caution Preview feature
+Responsive Widgets are in preview and included in every Business and Enterprise plan. Behavior and properties may change. See [Availability](/reference/responsive-widgets#availability).
 :::
 
 The Avatar widget shows a picture of a person or an entity. If there is no picture, or the picture cannot load, it shows initials from the label. If it cannot make initials, it shows a user icon. It can also show a presence dot, such as online or busy.

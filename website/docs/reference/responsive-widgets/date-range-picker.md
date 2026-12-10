@@ -1,5 +1,5 @@
 ---
-title: DateRangePicker (ALPHA)
+title: DateRangePicker (PREVIEW)
 sidebar_label: DateRangePicker
 hide_title: true
 description: The DateRangePicker widget lets users pick a start date and an end date from a calendar.
@@ -9,7 +9,7 @@ toc_max_heading_level: 3
 <!-- vale off -->
 
 <div className="tag-wrapper">
- <h1>DateRangePicker (ALPHA)</h1>
+ <h1>DateRangePicker (PREVIEW)</h1>
 
 <Tags
 tags={[
@@ -21,8 +21,8 @@ tags={[
 
 <!-- vale on -->
 
-:::caution Alpha feature: invite only
-Responsive Widgets are in alpha and available by invitation only on Business and Enterprise plans. Behavior and properties may change. To request access, [open a support ticket](https://support.appsmith.com) and name the feature **Responsive Widgets (ALPHA)**.
+:::caution Preview feature
+Responsive Widgets are in preview and included in every Business and Enterprise plan. Behavior and properties may change. See [Availability](/reference/responsive-widgets#availability).
 :::
 
 The DateRangePicker widget lets users pick a start date and an end date from one calendar. Use it for date windows, for example a hotel stay, a leave request, or a report period. It picks dates only, without a time. To pick a single date, use the [DatePicker](/reference/responsive-widgets/datepicker) widget.

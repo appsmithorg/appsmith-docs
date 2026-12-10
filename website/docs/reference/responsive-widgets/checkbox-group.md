@@ -1,5 +1,5 @@
 ---
-title: Checkbox Group (ALPHA)
+title: Checkbox Group (PREVIEW)
 sidebar_label: Checkbox Group
 hide_title: true
 description: The Checkbox Group widget lets users check one or more options from a list.
@@ -9,7 +9,7 @@ toc_max_heading_level: 3
 <!-- vale off -->
 
 <div className="tag-wrapper">
- <h1>Checkbox Group (ALPHA)</h1>
+ <h1>Checkbox Group (PREVIEW)</h1>
 
 <Tags
 tags={[
@@ -21,8 +21,8 @@ tags={[
 
 <!-- vale on -->
 
-:::caution Alpha feature: invite only
-Responsive Widgets are in alpha and available by invitation only on Business and Enterprise plans. Behavior and properties may change. To request access, [open a support ticket](https://support.appsmith.com) and name the feature **Responsive Widgets (ALPHA)**.
+:::caution Preview feature
+Responsive Widgets are in preview and included in every Business and Enterprise plan. Behavior and properties may change. See [Availability](/reference/responsive-widgets#availability).
 :::
 
 The Checkbox Group widget shows a list of checkboxes under one label. Users can check any number of them. Use it for a short list of options where users may pick more than one, for example notification channels.

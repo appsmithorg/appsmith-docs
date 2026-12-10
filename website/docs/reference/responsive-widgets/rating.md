@@ -1,5 +1,5 @@
 ---
-title: Rating (ALPHA)
+title: Rating (PREVIEW)
 sidebar_label: Rating
 hide_title: true
 description: The Rating widget lets users give or view a rating with stars or hearts.
@@ -9,7 +9,7 @@ toc_max_heading_level: 3
 <!-- vale off -->
 
 <div className="tag-wrapper">
- <h1>Rating (ALPHA)</h1>
+ <h1>Rating (PREVIEW)</h1>
 
 <Tags
 tags={[
@@ -21,8 +21,8 @@ tags={[
 
 <!-- vale on -->
 
-:::caution Alpha feature: invite only
-Responsive Widgets are in alpha and available by invitation only on Business and Enterprise plans. Behavior and properties may change. To request access, [open a support ticket](https://support.appsmith.com) and name the feature **Responsive Widgets (ALPHA)**.
+:::caution Preview feature
+Responsive Widgets are in preview and included in every Business and Enterprise plan. Behavior and properties may change. See [Availability](/reference/responsive-widgets#availability).
 :::
 
 The Rating widget shows a row of stars or hearts. Users click them to give a rating. Use it to collect feedback, for example a product review, or turn on **Read only** to show an existing rating.

@@ -1,5 +1,5 @@
 ---
-title: Toolbar Buttons (ALPHA)
+title: Toolbar Buttons (PREVIEW)
 sidebar_label: Toolbar Buttons
 hide_title: true
 description: The Toolbar Buttons widget shows a toolbar of buttons and menu buttons that share one style.
@@ -9,7 +9,7 @@ toc_max_heading_level: 3
 <!-- vale off -->
 
 <div className="tag-wrapper">
- <h1>Toolbar Buttons (ALPHA)</h1>
+ <h1>Toolbar Buttons (PREVIEW)</h1>
 
 <Tags
 tags={[
@@ -21,8 +21,8 @@ tags={[
 
 <!-- vale on -->
 
-:::caution Alpha feature: invite only
-Responsive Widgets are in alpha and available by invitation only on Business and Enterprise plans. Behavior and properties may change. To request access, [open a support ticket](https://support.appsmith.com) and name the feature **Responsive Widgets (ALPHA)**.
+:::caution Preview feature
+Responsive Widgets are in preview and included in every Business and Enterprise plan. Behavior and properties may change. See [Availability](/reference/responsive-widgets#availability).
 :::
 
 The Toolbar Buttons widget shows a set of buttons as a toolbar. All buttons share one variant and color. A button can run an action, or it can open a menu of items. Use it for actions on a table, list, or record, such as **Add**, **Edit**, **Copy**, and **Delete**.

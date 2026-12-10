@@ -1,5 +1,5 @@
 ---
-title: Organization Theme (ALPHA)
+title: Organization Theme (PREVIEW)
 sidebar_label: Organization Theme
 hide_title: true
 description: Which Responsive apps follow the organization theme, which theme values Appsmith accepts, and what changes on upgrade.
@@ -9,7 +9,7 @@ toc_max_heading_level: 3
 <!-- vale off -->
 
 <div className="tag-wrapper">
- <h1>Organization Theme (ALPHA)</h1>
+ <h1>Organization Theme (PREVIEW)</h1>
 
 <Tags
 tags={[
@@ -21,8 +21,8 @@ tags={[
 
 <!-- vale on -->
 
-:::caution Alpha feature: invite only
-Responsive Widgets are in alpha and available by invitation only on Business and Enterprise plans. Behavior and properties may change. To request access, [open a support ticket](https://support.appsmith.com) and name the feature **Responsive Widgets (ALPHA)**.
+:::caution Preview feature
+Responsive Widgets are in preview and included in every Business and Enterprise plan. Behavior and properties may change. See [Availability](/reference/responsive-widgets#availability).
 :::
 
 An instance administrator can set one theme for every Responsive app in the organization. Each Responsive app either follows the organization theme or uses its own theme. This page explains which apps follow the theme, which values the theme accepts, and what changes when you upgrade or roll back.
@@ -53,7 +53,7 @@ An imported or forked app never fails because of its theme. If the app uses a fo
 - When you switch an app to its own theme, the app stops following the organization theme. Later changes to the organization theme don't reach it.
 - When you switch an app back to the organization theme, Appsmith copies the current organization theme values into the app again, if the theme is turned on.
 
-If the instance isn't licensed for Responsive apps, Appsmith ignores changes to the organization theme and to the custom CSS setting. It also keeps each app's font, and whether the app follows the organization theme, as they are. The other settings in the same save still apply.
+If the organization doesn't have an active Business or Enterprise plan, Appsmith ignores changes to the organization theme and to the custom CSS setting. It also keeps each app's font, and whether the app follows the organization theme, as they are. The other settings in the same save still apply.
 
 ## Allowed theme values
 

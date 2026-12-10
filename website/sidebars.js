@@ -623,7 +623,7 @@ const sidebars = {
             },
             {
               type: 'category',
-              label: 'Responsive Widgets (ALPHA)',
+              label: 'Responsive Widgets (PREVIEW)',
               link: { type: 'doc', id: 'reference/responsive-widgets/README' },
               items: [
                 'reference/responsive-widgets/custom-styling',

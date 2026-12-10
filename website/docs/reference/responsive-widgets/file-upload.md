@@ -1,5 +1,5 @@
 ---
-title: File Upload (ALPHA)
+title: File Upload (PREVIEW)
 sidebar_label: File Upload
 hide_title: true
 description: The File Upload widget lets users pick files from their device with a button or a drag-and-drop zone.
@@ -9,7 +9,7 @@ toc_max_heading_level: 3
 <!-- vale off -->
 
 <div className="tag-wrapper">
- <h1>File Upload (ALPHA)</h1>
+ <h1>File Upload (PREVIEW)</h1>
 
 <Tags
 tags={[
@@ -21,8 +21,8 @@ tags={[
 
 <!-- vale on -->
 
-:::caution Alpha feature: invite only
-Responsive Widgets are in alpha and available by invitation only on Business and Enterprise plans. Behavior and properties may change. To request access, [open a support ticket](https://support.appsmith.com) and name the feature **Responsive Widgets (ALPHA)**.
+:::caution Preview feature
+Responsive Widgets are in preview and included in every Business and Enterprise plan. Behavior and properties may change. See [Availability](/reference/responsive-widgets#availability).
 :::
 
 The File Upload widget lets users pick files from their device. It shows as a button or as a drag-and-drop zone. The selected files are in the `files` reference property, so you can send them to an API or storage service from a query.

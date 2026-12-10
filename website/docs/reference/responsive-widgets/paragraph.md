@@ -1,5 +1,5 @@
 ---
-title: Paragraph (ALPHA)
+title: Paragraph (PREVIEW)
 sidebar_label: Paragraph
 hide_title: true
 description: The Paragraph widget shows body text, such as a description or a block of prose, in a Responsive app.
@@ -9,7 +9,7 @@ toc_max_heading_level: 3
 <!-- vale off -->
 
 <div className="tag-wrapper">
- <h1>Paragraph (ALPHA)</h1>
+ <h1>Paragraph (PREVIEW)</h1>
 
 <Tags
 tags={[
@@ -21,8 +21,8 @@ tags={[
 
 <!-- vale on -->
 
-:::caution Alpha feature: invite only
-Responsive Widgets are in alpha and available by invitation only on Business and Enterprise plans. Behavior and properties may change. To request access, [open a support ticket](https://support.appsmith.com) and name the feature **Responsive Widgets (ALPHA)**.
+:::caution Preview feature
+Responsive Widgets are in preview and included in every Business and Enterprise plan. Behavior and properties may change. See [Availability](/reference/responsive-widgets#availability).
 :::
 
 The Paragraph widget shows plain text. Use it for descriptions, help text, and other body copy. For a title, use the [Heading](/reference/responsive-widgets/heading) widget. For formatted text with lists and links, use the [Markdown](/reference/responsive-widgets/markdown) widget.

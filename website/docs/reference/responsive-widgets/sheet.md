@@ -1,5 +1,5 @@
 ---
-title: Sheet (ALPHA)
+title: Sheet (PREVIEW)
 sidebar_label: Sheet
 hide_title: true
 description: A Sheet is a panel that slides in from the side or bottom of the screen and holds its own widgets.
@@ -9,7 +9,7 @@ toc_max_heading_level: 3
 <!-- vale off -->
 
 <div className="tag-wrapper">
- <h1>Sheet (ALPHA)</h1>
+ <h1>Sheet (PREVIEW)</h1>
 
 <Tags
 tags={[
@@ -21,8 +21,8 @@ tags={[
 
 <!-- vale on -->
 
-:::caution Alpha feature: invite only
-Responsive Widgets are in alpha and available by invitation only on Business and Enterprise plans. Behavior and properties may change. To request access, [open a support ticket](https://support.appsmith.com) and name the feature **Responsive Widgets (ALPHA)**.
+:::caution Preview feature
+Responsive Widgets are in preview and included in every Business and Enterprise plan. Behavior and properties may change. See [Availability](/reference/responsive-widgets#availability).
 :::
 
 A Sheet is a panel that slides in over the page from the start edge, the end edge, or the bottom. It is lighter than a [Modal](/reference/responsive-widgets/modal). Use it for side content, such as filters, record details, or a settings drawer.

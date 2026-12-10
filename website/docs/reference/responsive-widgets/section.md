@@ -1,5 +1,5 @@
 ---
-title: Section (ALPHA)
+title: Section (PREVIEW)
 sidebar_label: Section
 hide_title: true
 description: A Section is a full-width row on the page that holds one or more Zones side by side.
@@ -9,7 +9,7 @@ toc_max_heading_level: 3
 <!-- vale off -->
 
 <div className="tag-wrapper">
- <h1>Section (ALPHA)</h1>
+ <h1>Section (PREVIEW)</h1>
 
 <Tags
 tags={[
@@ -21,8 +21,8 @@ tags={[
 
 <!-- vale on -->
 
-:::caution Alpha feature: invite only
-Responsive Widgets are in alpha and available by invitation only on Business and Enterprise plans. Behavior and properties may change. To request access, [open a support ticket](https://support.appsmith.com) and name the feature **Responsive Widgets (ALPHA)**.
+:::caution Preview feature
+Responsive Widgets are in preview and included in every Business and Enterprise plan. Behavior and properties may change. See [Availability](/reference/responsive-widgets#availability).
 :::
 
 A Section is a layout container that spans the full width of the page. It holds only [Zones](/reference/responsive-widgets/zone), and you place your other widgets inside those Zones. Use Sections to split a page into horizontal bands, such as a header area, a filter bar, and a results area.

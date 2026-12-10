@@ -1,5 +1,5 @@
 ---
-title: Multiline Input (ALPHA)
+title: Multiline Input (PREVIEW)
 sidebar_label: Multiline Input
 hide_title: true
 description: The Multiline Input widget lets users enter text that spans several lines.
@@ -9,7 +9,7 @@ toc_max_heading_level: 3
 <!-- vale off -->
 
 <div className="tag-wrapper">
- <h1>Multiline Input (ALPHA)</h1>
+ <h1>Multiline Input (PREVIEW)</h1>
 
 <Tags
 tags={[
@@ -21,8 +21,8 @@ tags={[
 
 <!-- vale on -->
 
-:::caution Alpha feature: invite only
-Responsive Widgets are in alpha and available by invitation only on Business and Enterprise plans. Behavior and properties may change. To request access, [open a support ticket](https://support.appsmith.com) and name the feature **Responsive Widgets (ALPHA)**.
+:::caution Preview feature
+Responsive Widgets are in preview and included in every Business and Enterprise plan. Behavior and properties may change. See [Availability](/reference/responsive-widgets#availability).
 :::
 
 The Multiline Input widget is a text area for longer text that spans several lines, such as notes, comments, or an address. Pressing Enter adds a new line. To submit, users press Ctrl+Enter, or Cmd+Enter on a Mac.

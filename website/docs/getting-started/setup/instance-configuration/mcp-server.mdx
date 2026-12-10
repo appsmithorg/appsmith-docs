@@ -431,9 +431,20 @@ Appsmith refuses a change, and the client reports the reason, in these cases:
 - **Cycles:** a property can't read itself, and two properties can't depend on each other. For example, a field's **Required** condition can't depend on whether that same field is valid. A cycle would stop the page from evaluating for every viewer.
 - **Missing references:** every widget and query that a condition, default, or calculation refers to must already exist. Ask the client to create the widget or query first.
 
+<div className="tag-wrapper">
+
 ## Build responsive apps
 
-This section applies only to apps built with [Responsive Widgets](/reference/responsive-widgets). Your plan must include responsive apps, or the client reports "Responsive applications are not available on your Appsmith plan. Contact sales@appsmith.com to enable them."
+<Tags
+  tags={[
+    { name: "Business", link: "https://www.appsmith.com/pricing", additionalClass: "business" },
+    { name: "Enterprise", link: "https://www.appsmith.com/pricing", additionalClass: "enterprise" }
+  ]}
+/>
+
+</div>
+
+This section applies only to apps built with [Responsive Widgets](/reference/responsive-widgets). You need a Business or Enterprise plan, or the client reports "Responsive applications are not available on your Appsmith plan. Contact sales@appsmith.com to enable them."
 
 ### Built-in widget features
 

@@ -1,5 +1,5 @@
 ---
-title: Badge (ALPHA)
+title: Badge (PREVIEW)
 sidebar_label: Badge
 hide_title: true
 description: The Badge widget shows a short status label, a count with an overflow limit, or a dot indicator.
@@ -9,7 +9,7 @@ toc_max_heading_level: 3
 <!-- vale off -->
 
 <div className="tag-wrapper">
- <h1>Badge (ALPHA)</h1>
+ <h1>Badge (PREVIEW)</h1>
 
 <Tags
 tags={[
@@ -21,8 +21,8 @@ tags={[
 
 <!-- vale on -->
 
-:::caution Alpha feature: invite only
-Responsive Widgets are in alpha and available by invitation only on Business and Enterprise plans. Behavior and properties may change. To request access, [open a support ticket](https://support.appsmith.com) and name the feature **Responsive Widgets (ALPHA)**.
+:::caution Preview feature
+Responsive Widgets are in preview and included in every Business and Enterprise plan. Behavior and properties may change. See [Availability](/reference/responsive-widgets#availability).
 :::
 
 The Badge widget shows a small status marker. It has three modes: a short text such as `New`, a number such as an unread count, or a plain dot. Add an `onClick` action to make the badge clickable.

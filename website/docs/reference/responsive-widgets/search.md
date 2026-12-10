@@ -1,5 +1,5 @@
 ---
-title: Search (ALPHA)
+title: Search (PREVIEW)
 sidebar_label: Search
 hide_title: true
 description: The Search widget captures a search term, runs an action when the user stops typing, and can show a list of suggestions.
@@ -9,7 +9,7 @@ toc_max_heading_level: 3
 <!-- vale off -->
 
 <div className="tag-wrapper">
- <h1>Search (ALPHA)</h1>
+ <h1>Search (PREVIEW)</h1>
 
 <Tags
 tags={[
@@ -21,8 +21,8 @@ tags={[
 
 <!-- vale on -->
 
-:::caution Alpha feature: invite only
-Responsive Widgets are in alpha and available by invitation only on Business and Enterprise plans. Behavior and properties may change. To request access, [open a support ticket](https://support.appsmith.com) and name the feature **Responsive Widgets (ALPHA)**.
+:::caution Preview feature
+Responsive Widgets are in preview and included in every Business and Enterprise plan. Behavior and properties may change. See [Availability](/reference/responsive-widgets#availability).
 :::
 
 The Search widget is a search field. It waits until the user stops typing, then runs the **onSearch** event once with the final text. This avoids running a query on every key press. You can also give it a list of suggestions that shows under the field.

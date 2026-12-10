@@ -1,5 +1,5 @@
 ---
-title: Switch Group (ALPHA)
+title: Switch Group (PREVIEW)
 sidebar_label: Switch Group
 hide_title: true
 description: The Switch Group widget lets users turn several options on or off from one list.
@@ -9,7 +9,7 @@ toc_max_heading_level: 3
 <!-- vale off -->
 
 <div className="tag-wrapper">
- <h1>Switch Group (ALPHA)</h1>
+ <h1>Switch Group (PREVIEW)</h1>
 
 <Tags
 tags={[
@@ -21,8 +21,8 @@ tags={[
 
 <!-- vale on -->
 
-:::caution Alpha feature: invite only
-Responsive Widgets are in alpha and available by invitation only on Business and Enterprise plans. Behavior and properties may change. To request access, [open a support ticket](https://support.appsmith.com) and name the feature **Responsive Widgets (ALPHA)**.
+:::caution Preview feature
+Responsive Widgets are in preview and included in every Business and Enterprise plan. Behavior and properties may change. See [Availability](/reference/responsive-widgets#availability).
 :::
 
 The Switch Group widget shows a list of switches under one label. Users can turn any number of them on. Use it for a set of related settings, for example which email alerts to receive.

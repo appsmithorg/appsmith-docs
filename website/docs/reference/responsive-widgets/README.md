@@ -1,5 +1,5 @@
 ---
-title: Responsive Widgets (ALPHA)
+title: Responsive Widgets (PREVIEW)
 sidebar_label: Overview
 hide_title: true
 description: Responsive Widgets build apps that adapt to the screen width. Reference for every widget, grouped by purpose.
@@ -8,7 +8,7 @@ description: Responsive Widgets build apps that adapt to the screen width. Refer
 <!-- vale off -->
 
 <div className="tag-wrapper">
- <h1>Responsive Widgets (ALPHA)</h1>
+ <h1>Responsive Widgets (PREVIEW)</h1>
 
 <Tags
 tags={[
@@ -20,13 +20,21 @@ tags={[
 
 <!-- vale on -->
 
-:::caution Alpha feature: invite only
-Responsive Widgets are in alpha and available by invitation only on Business and Enterprise plans. Behavior and properties may change. To request access, [open a support ticket](https://support.appsmith.com) and name the feature **Responsive Widgets (ALPHA)**.
+:::caution Preview feature
+Responsive Widgets are in preview and included in every Business and Enterprise plan. Behavior and properties may change. See [Availability](/reference/responsive-widgets#availability).
 :::
 
 Responsive Widgets are the widgets you use in a Responsive app. A Responsive app does not use a fixed grid. It arranges widgets in sections, zones, and rows, and adapts the layout to the screen width.
 
 Responsive Widgets are separate from the [classic widgets](/reference/widgets) used in fixed-layout apps. Some have the same name, such as Table or Button, but their properties differ. Use the pages in this section for Responsive apps only.
+
+## Availability
+
+Responsive apps need Appsmith v2.7.3 or later and a Business or Enterprise plan. If you use an earlier version, upgrade Appsmith.
+
+Business trials include Responsive apps. During the trial, the create menu marks **Responsive app** with a **Paid** tag, because you need a paid plan after the trial ends.
+
+Appsmith adds a **Responsive Samples** workspace the next time your instance restarts. You can view and fork the apps in it, but you can't edit them.
 
 ## How a Responsive page is laid out
 

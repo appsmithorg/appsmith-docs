@@ -1,5 +1,5 @@
 ---
-title: Divider (ALPHA)
+title: Divider (PREVIEW)
 sidebar_label: Divider
 hide_title: true
 description: The Divider widget draws a horizontal or vertical line to separate content, with an optional label.
@@ -9,7 +9,7 @@ toc_max_heading_level: 3
 <!-- vale off -->
 
 <div className="tag-wrapper">
- <h1>Divider (ALPHA)</h1>
+ <h1>Divider (PREVIEW)</h1>
 
 <Tags
 tags={[
@@ -21,8 +21,8 @@ tags={[
 
 <!-- vale on -->
 
-:::caution Alpha feature: invite only
-Responsive Widgets are in alpha and available by invitation only on Business and Enterprise plans. Behavior and properties may change. To request access, [open a support ticket](https://support.appsmith.com) and name the feature **Responsive Widgets (ALPHA)**.
+:::caution Preview feature
+Responsive Widgets are in preview and included in every Business and Enterprise plan. Behavior and properties may change. See [Availability](/reference/responsive-widgets#availability).
 :::
 
 The Divider widget draws a line that separates groups of content. A horizontal divider can show a short label in the middle of the line. The divider has no data and no events. Its color and thickness come from the app theme.
