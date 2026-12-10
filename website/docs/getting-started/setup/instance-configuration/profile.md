@@ -47,6 +47,8 @@ This is the email address registered to your Appsmith account. It is used for lo
 
 Click this option to initiate a password reset. A password recovery email will be sent to your registered email address.
 
+If your instance has no email service, no email is sent. See [Reset a Password or Recover an Account](/getting-started/setup/instance-management/recover-account).
+
 </dd>
 
 ### Git Author
