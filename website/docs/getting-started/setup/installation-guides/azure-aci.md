@@ -20,7 +20,7 @@ Before deploying Appsmith, follow the relevant guides to configure the external 
 
 - [Configure external MongoDB](/getting-started/setup/instance-configuration/custom-mongodb-redis).
 - [Configure external Redis](/getting-started/setup/instance-configuration/external-redis).
-- [Configure external PostgreSQL](/getting-started/setup/instance-configuration/external-postgresql-rds) if you plan to use [SAML SSO](/getting-started/setup/instance-configuration/authentication/security-assertion-markup-language-saml) or [Workflows](/workflows/tutorials/create-workflow#before-you-begin).
+- [Configure external PostgreSQL](/getting-started/setup/instance-configuration/external-postgresql-rds) if you use Keycloak-based [SAML SSO](/getting-started/setup/instance-configuration/authentication/security-assertion-markup-language-saml) or workflows that still run on Temporal. The [native workflow engine](/workflows/how-to-guides/native-workflow-engine), available in **v2.5.0 and later**, does not require PostgreSQL. Keep PostgreSQL available until existing Temporal runs finish, or while Keycloak still uses it.
 
 ## Prerequisites​
 

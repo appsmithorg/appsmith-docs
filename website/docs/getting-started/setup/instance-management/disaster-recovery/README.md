@@ -60,7 +60,7 @@ Replication can also copy accidental deletions or corrupted state. Retain recove
 | MongoDB | Recover Appsmith applications, users, permissions, datasource definitions, and other instance state. This is Appsmith's primary data store. |
 | Instance encryption keys | Preserve the source instance's `APPSMITH_ENCRYPTION_PASSWORD` and `APPSMITH_ENCRYPTION_SALT`. Stored datasource credentials require the matching values. |
 | Persistent filesystem | Protect the complete `/appsmith-stacks` filesystem, including configuration, Git data, certificates, and other deployment-specific artifacts. An instance archive covers Appsmith-managed data, not every infrastructure artifact. |
-| Additional data stores | Recover PostgreSQL when your deployed SSO or workflow architecture uses it. Determine whether Redis is used only for cache and sessions or also for [In-Memory Git](/getting-started/setup/instance-configuration/in-memory-git). |
+| Additional data stores | Recover PostgreSQL while Keycloak or Temporal uses it. The [native workflow engine](/workflows/how-to-guides/native-workflow-engine), available in v2.5.0 and later, does not require PostgreSQL; existing Temporal runs still need it until they finish. Determine whether Redis is used only for cache and sessions or also for [In-Memory Git](/getting-started/setup/instance-configuration/in-memory-git). |
 | Deployment configuration | Recover the Appsmith image version, Helm chart or Compose configuration, secret references, and infrastructure manifests needed to rebuild the environment. |
 | Application datasources | Recover the external databases and APIs that your apps use through their own recovery plans, and verify that Appsmith can reach them from the DR site. |
 
