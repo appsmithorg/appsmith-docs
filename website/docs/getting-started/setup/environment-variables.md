@@ -425,6 +425,30 @@ Keycloak data does not move between the two databases. If your Keycloak data is 
     Appsmith uses this variable to establish a link to an external Redis server, which Appsmith uses for session handling and caching operations. The connection string includes the Redis host, port number, and authentication credentials, for example `redis://:<password>@<host>:<port>`. Always include credentials for external or cloud-managed Redis, and use the `rediss://` scheme when encryption in transit is enabled. See [Enable authentication](/getting-started/setup/instance-configuration/external-redis#enable-authentication). MCP Server also uses this Redis instance to share MCP sessions across replicas. See [Run MCP Server on more than one replica](/getting-started/setup/instance-configuration/mcp-server#run-mcp-server-on-more-than-one-replica).
 </dd>
 
+##### `APPSMITH_REDIS_HOST`
+
+<dd>
+    Hostname, IPv4 address, or bracketed IPv6 address of an external Redis server. In v2.7.3 and later, Appsmith builds the Redis URL from this variable and the `APPSMITH_REDIS_PORT`, `APPSMITH_REDIS_PASSWORD`, and `APPSMITH_REDIS_TLS` variables. Set them as container environment variables, not in `docker.env`. An `APPSMITH_REDIS_URL` set as a container environment variable takes precedence. See [Connect with separate host, port, and password](/getting-started/setup/instance-configuration/external-redis#connect-with-separate-host-port-and-password).
+</dd>
+
+##### `APPSMITH_REDIS_PORT`
+
+<dd>
+    Port of the Redis server in [`APPSMITH_REDIS_HOST`](#appsmith_redis_host). Defaults to `6379`. See [Connect with separate host, port, and password](/getting-started/setup/instance-configuration/external-redis#connect-with-separate-host-port-and-password).
+</dd>
+
+##### `APPSMITH_REDIS_PASSWORD`
+
+<dd>
+    Password or AUTH token of the Redis server in [`APPSMITH_REDIS_HOST`](#appsmith_redis_host). Don't URL-encode it; Appsmith does that for you. Set it as a container environment variable. Appsmith doesn't send a password from `docker.env` to an external Redis server set with `APPSMITH_REDIS_HOST`. See [Connect with separate host, port, and password](/getting-started/setup/instance-configuration/external-redis#connect-with-separate-host-port-and-password).
+</dd>
+
+##### `APPSMITH_REDIS_TLS`
+
+<dd>
+    Set to `true`, in lowercase, to connect to the Redis server in [`APPSMITH_REDIS_HOST`](#appsmith_redis_host) with encryption in transit (`rediss://`). `APPSMITH_REDIS_SSL` does the same. See [Connect with separate host, port, and password](/getting-started/setup/instance-configuration/external-redis#connect-with-separate-host-port-and-password).
+</dd>
+
 ### Custom domain
 
 If you prefer to host your Appsmith instance on a personalized domain, you can do so by setting up a custom domain. Appsmith also provisions an SSL certificate through Let’s Encrypt, securing your application with HTTPS.

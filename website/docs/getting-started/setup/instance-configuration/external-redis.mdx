@@ -71,6 +71,101 @@ Follow these steps to connect your Appsmith instance to the external Redis insta
 4. Log in to your Appsmith application and verify that the instance is functioning as expected.  
 5. Confirm that data caching and sessions management is happening by the external Redis instance.
 
+## Connect with separate host, port, and password
+
+In Appsmith v2.7.3 and later, you can provide the Redis host, port, and password as separate environment variables instead of a full `APPSMITH_REDIS_URL`. Use this option when a secret store, such as AWS Secrets Manager, holds these values separately. Appsmith builds the URL when the container starts.
+
+| Variable | Required | Value |
+|---|---|---|
+| `APPSMITH_REDIS_HOST` | Yes | Hostname, IPv4 address, or IPv6 address in brackets, such as `[2001:db8::1]`. With any other form, such as a URL or `host:port`, the container doesn't start. |
+| `APPSMITH_REDIS_PORT` | No | Redis port. Defaults to `6379`. |
+| `APPSMITH_REDIS_PASSWORD` | No | Redis password or AUTH token. Don't URL-encode it; Appsmith does that for you. |
+| `APPSMITH_REDIS_TLS` | No | Set to `true`, in lowercase, when encryption in transit is enabled. Appsmith then connects with `rediss://`. `APPSMITH_REDIS_SSL` does the same. |
+
+An `APPSMITH_REDIS_URL` set as a container environment variable always takes precedence over these variables. In Kubernetes, this includes `applicationConfig` and Secrets.
+
+Use the full URL if you need an ACL username, the `redis-cluster://` scheme, or a database number. The separate variables don't support them.
+
+### Docker
+
+1. Add the variables under `environment` in `docker-compose.yml`:
+
+   ```yaml
+   services:
+     appsmith:
+       environment:
+         APPSMITH_REDIS_HOST: "<host>"
+         APPSMITH_REDIS_PORT: "6379"
+         APPSMITH_REDIS_PASSWORD: "<password>"
+         APPSMITH_REDIS_TLS: "true"
+   ```
+
+   Replace `<host>` and `<password>` with your connection details, and change the port if your instance uses a different one. If the password contains `$`, write it as `$$`. Remove `APPSMITH_REDIS_TLS` if your instance doesn't use encryption in transit. AWS ElastiCache with an AUTH token, Azure Cache for Redis, and GCP Memorystore with in-transit encryption need it.
+
+   :::caution
+   Don't put these variables in `docker.env`. If `APPSMITH_REDIS_HOST` is in `docker.env`, Appsmith ignores the `APPSMITH_REDIS_PASSWORD` and `APPSMITH_REDIS_URL` in that file and connects without a password.
+   :::
+
+2. Recreate the container:
+
+   ```bash
+   docker-compose down && docker-compose up -d
+   ```
+
+3. Check the container log:
+
+   ```bash
+   docker-compose logs appsmith | grep "Composed APPSMITH_REDIS_URL"
+   ```
+
+   The log shows the connection details without the password:
+
+   ```text
+   Composed APPSMITH_REDIS_URL from APPSMITH_REDIS_HOST/PORT/PASSWORD (scheme: rediss, host: <host>, port: 6379)
+   ```
+
+### Kubernetes
+
+1. Store the password in a Kubernetes Secret. The key must be `APPSMITH_REDIS_PASSWORD`:
+
+   ```bash
+   kubectl create secret generic appsmith-redis-credentials \
+     --from-literal=APPSMITH_REDIS_PASSWORD='<password>' \
+     -n appsmith-ee
+   ```
+
+   If your `values.yaml` already sets `secretName`, add the key to that Secret instead.
+
+2. Update `values.yaml`:
+
+   ```yaml
+   redis:
+     enabled: false
+
+   applicationConfig:
+     APPSMITH_REDIS_HOST: "<host>"
+     APPSMITH_REDIS_PORT: "6379"
+     APPSMITH_REDIS_TLS: "true"
+
+   secretName: appsmith-redis-credentials
+   ```
+
+   Keep `redis.enabled` set to `false`. While the bundled Redis is enabled, the chart sets `APPSMITH_REDIS_URL`, so `APPSMITH_REDIS_HOST` has no effect. Remove `APPSMITH_REDIS_URL` from `applicationConfig` if it's there.
+
+   Remove `APPSMITH_REDIS_TLS` if your instance doesn't use encryption in transit. AWS ElastiCache with an AUTH token, Azure Cache for Redis, and GCP Memorystore with in-transit encryption need it.
+
+3. Apply the changes:
+
+   ```bash
+   helm upgrade -i appsmith-ee appsmith-ee/appsmith -n appsmith-ee -f values.yaml
+   ```
+
+4. After the pod restarts, check its log for the same `Composed APPSMITH_REDIS_URL` line:
+
+   ```bash
+   kubectl logs -n appsmith-ee -l app.kubernetes.io/name=appsmith --tail=-1 | grep "Composed APPSMITH_REDIS_URL"
+   ```
+
 ## Enable authentication
 
 :::caution
