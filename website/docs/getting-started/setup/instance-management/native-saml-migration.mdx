@@ -26,7 +26,7 @@ tags={[
 Appsmith signs users in with SAML through one of two engines:
 
 - **Keycloak**: a Keycloak server that runs inside the Appsmith container. Versions before v2.7.0 use only this engine.
-- **Native SAML**: SAML built into the Appsmith server.
+- **Native SAML**: SAML built into the Appsmith server, available from **v2.7.0**. It does not require PostgreSQL.
 
 Appsmith is replacing Keycloak with native SAML. The environment variable `APPSMITH_SAML_ENGINE` selects the engine.
 
@@ -34,9 +34,11 @@ Appsmith is replacing Keycloak with native SAML. The environment variable `APPSM
 |---|---|
 | v2.7.0 to v2.7.2 | Keycloak is the default. Set `APPSMITH_SAML_ENGINE=native` and restart to switch. |
 | v2.7.3 | Keycloak is the default. Set `native` to switch, or `auto` to let Appsmith choose. |
-| v2.8.0 and later | Appsmith chooses by default. It moves sign-in to native SAML by itself once native SAML can serve it, and keeps Keycloak until then. Set `keycloak` to stay on Keycloak. |
+| v2.8.0 and later | Native SAML is the default, with automatic switching once migration checks pass. Appsmith chooses the engine automatically. It moves sign-in to native SAML by itself once native SAML can serve it, and keeps Keycloak until then. Set `keycloak` to stay on Keycloak. |
 
 A later release removes Keycloak. Appsmith copies your SAML configuration from Keycloak every time it starts and after every SAML change in **Admin Settings**, so native SAML uses the same settings.
+
+Native SAML does not use PostgreSQL for sign-in. During the transition, Keycloak still runs for configuration synchronization and rollback. Keep its PostgreSQL database available and backed up while Keycloak uses it, and retain PostgreSQL for any remaining Temporal workflow runs. See [PostgreSQL for Keycloak and Temporal](/getting-started/setup/deployment-architecture#postgresql-for-keycloak-and-temporal-important).
 
 This page covers self-hosted instances where SAML is configured.
 

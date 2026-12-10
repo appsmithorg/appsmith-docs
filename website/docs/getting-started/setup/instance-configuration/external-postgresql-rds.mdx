@@ -1,5 +1,5 @@
 ---
-description: Learn how to set up an external PostgreSQL instance for your Appsmith application to manage session storage and caching effectively.
+description: Set up external PostgreSQL on AWS RDS for Keycloak-based SAML SSO or workflows that still use Temporal.
 toc_max_heading_level: 2
 ---
 
@@ -8,7 +8,11 @@ import TabItem from '@theme/TabItem';
 
 # Configure External PostgreSQL (AWS RDS)
 
-Appsmith relies on MongoDB, PostgreSQL and Redis. It uses PostgreSQL for SSO and workflows. By default in a single server deployment, it runs an embedded instance of each within the container. You can also switch to an external PostgreSQL instance to enable better performance, scalability, and reliability. This page provides steps on how to set up an external PostgreSQL instance on AWS RDS and how to connect it to your Appsmith instance.
+Appsmith uses PostgreSQL for Keycloak-based SAML SSO and for workflows that run on Temporal. Workflows need it before switching to the [native workflow engine](/workflows/how-to-guides/native-workflow-engine), available in **v2.5.0 and later**. The native engine does not require PostgreSQL. Keep PostgreSQL available until all runs already started on Temporal finish, and retain it if Keycloak still uses it.
+
+Native SAML does not require PostgreSQL. It is available from **v2.7.0** and is the default from **v2.8.0**, with automatic switching once migration checks pass. See [native SAML](/getting-started/setup/instance-management/native-saml-migration) for configuration overrides and migration steps. Keep PostgreSQL available while Keycloak still uses it for configuration synchronization or rollback.
+
+In a single-server deployment, Appsmith can run embedded PostgreSQL inside the container. This page explains how to use an external PostgreSQL instance on AWS RDS instead.
 
 ## Prerequisites
 
@@ -59,7 +63,7 @@ Follow these steps to connect your Appsmith instance to the external PostgreSQL 
     ```
 
 :::note
-The `SQL_TLS_DISABLE_HOST_VERIFICATION` environment variable is only used by Temporal, which can have issues connecting to PostgreSQL over TLS on both Azure Database for PostgreSQL and AWS RDS. As an alternative, you can disable `rds.force_ssl` in your RDS parameter group, but this is less secure than disabling host verification.
+The native workflow engine available in **v2.5.0 and later** does not need `SQL_TLS_DISABLE_HOST_VERIFICATION`. This variable is only used by Temporal, which can have issues connecting to PostgreSQL over TLS on both Azure Database for PostgreSQL and AWS RDS. As an alternative, you can disable `rds.force_ssl` in your RDS parameter group, but this is less secure than disabling host verification.
 :::
 
 3. Update the Appsmith server configuration to apply the changes:
@@ -89,7 +93,7 @@ The `SQL_TLS_DISABLE_HOST_VERIFICATION` environment variable is only used by Tem
     ```
 
 :::note
-The `SQL_TLS_DISABLE_HOST_VERIFICATION` environment variable is only used by Temporal, which can have issues connecting to PostgreSQL over TLS on both Azure Database for PostgreSQL and AWS RDS. As an alternative, you can disable `rds.force_ssl` in your RDS parameter group, but this is less secure than disabling host verification.
+The native workflow engine available in **v2.5.0 and later** does not need `SQL_TLS_DISABLE_HOST_VERIFICATION`. This variable is only used by Temporal, which can have issues connecting to PostgreSQL over TLS on both Azure Database for PostgreSQL and AWS RDS. As an alternative, you can disable `rds.force_ssl` in your RDS parameter group, but this is less secure than disabling host verification.
 :::
 
 3. Apply the environment variables:
