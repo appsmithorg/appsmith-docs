@@ -24,7 +24,9 @@ This field expects an identifier for your Snowflake account. This consists of yo
 
 To locate your organization name and account details on the Snowflake dashboard, navigate to the bottom-left corner of the page. Copy the Account URL, and then exclude both the prefix `https://` and the suffix `.snowflakecomputing.com` from the URL. For example: 
 
-Account Name: `gv14678.central-india.azure*`
+Account Name: `gv14678.central-india.azure`
+
+The account name can contain only letters, numbers, periods (`.`), hyphens (`-`), and underscores (`_`). Appsmith refuses any other character when you save the datasource and when it connects, with the error "Account name can contain only letters, numbers, periods, hyphens, and underscores."
 
 
 
@@ -116,6 +118,10 @@ To use the keys:
 ## Query Snowflake
 
 The following section provides examples of creating basic CRUD queries for Snowflake.
+
+:::note
+Appsmith turns off the Snowflake driver's file transfer, so `PUT` and `GET` commands that upload or download files don't work in Snowflake queries.
+:::
 
 ### Fetch data
 

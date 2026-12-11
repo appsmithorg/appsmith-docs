@@ -207,5 +207,18 @@ When enabled, Appsmith automatically formats and escapes JavaScript expressions 
 
 This setting is enabled by default and is available only for MongoDB queries. It helps avoid common syntax issues when constructing dynamic queries, filters, or update commands in MongoDB.
 
+A bound string becomes a MongoDB data type only when the whole value is one literal of that type: `ObjectId(...)`, `ISODate(...)`, `NumberLong(...)`, `NumberDecimal(...)`, or `Timestamp(...)`. Any other bound string is sent as one string value. For example, with this filter:
+
+```js
+{ "_id": {{Input1.text}} }
+```
+
+- If `Input1.text` is `ObjectId("507f1f77bcf86cd799439011")`, MongoDB receives an ObjectId.
+- If `Input1.text` is `id: ObjectId("507f1f77bcf86cd799439011")`, MongoDB receives that exact text as a string.
+
+The same rule applies to each string in a bound array or object, so an array of `ObjectId(...)` literals still becomes an array of ObjectIds. A `Timestamp` literal must have two unsigned integers, each at most 2147483647; otherwise it's sent as a string.
+
+Queries created through [MCP Server](/getting-started/setup/instance-configuration/mcp-server) use strict values, which accept only plain JSON values in bindings.
+
 
 </dd>

@@ -121,6 +121,10 @@ Follow these steps to install Appsmith on Google Cloud Run:
    | **APPSMITH_DISABLE_EMBEDDED_KEYCLOAK** | `1`                                                                                                                                                                                                                                                   |
    | **HOSTNAME**                           | `cloudrun`                                                                                                                                                                                                                                            |
 
+   :::note
+   SAML setup needs Keycloak, which `APPSMITH_DISABLE_EMBEDDED_KEYCLOAK=1` turns off. Before you set up SAML, follow [Configure high availability](/getting-started/setup/installation-guides/google-cloud-run/manage-traffic#configure-high-availability), which removes this variable and gives Keycloak a PostgreSQL database. To run native SAML with Keycloak off afterwards, see [Run native SAML without Keycloak](/getting-started/setup/instance-management/native-saml-migration#run-native-saml-without-keycloak).
+   :::
+
 10. Click the Networking tab.
     - In the VPC Network field, choose the name of the Serverless VPC Access connector you created in the preceding section.
     - Keep the default Route only requests to private IPs through the VPC connector option.

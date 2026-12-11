@@ -134,7 +134,7 @@ tags={[
 
 <!-- vale on -->
 
-The following environment variable selects how Appsmith signs users in with SAML. For setup instructions, see [SAML SSO](/getting-started/setup/instance-configuration/authentication/security-assertion-markup-language-saml).
+The following environment variables control how Appsmith signs users in with SAML. For setup instructions, see [SAML SSO](/getting-started/setup/instance-configuration/authentication/security-assertion-markup-language-saml).
 
 ##### `APPSMITH_SAML_ENGINE`
 
@@ -150,6 +150,10 @@ Selects the SAML engine: the bundled Keycloak broker, or native SAML, built into
 | `keycloak` | Keycloak | Keycloak | Keycloak |
 | Any other value | Keycloak, with a warning in the server log | Keycloak, with a warning in the server log | Keycloak, with a warning in the server log |
 
+:::caution
+On v2.8.0, `native` makes every SAML sign-in fail, because the SAML response from your IdP goes to Keycloak instead of the Appsmith server. Unset, `auto`, and `keycloak` aren't affected. v2.8.1 fixes this. If you set `native`, use v2.8.1 or later. If you can't upgrade from v2.8.0 yet, remove the variable and restart Appsmith. See [Native engine on v2.8.0](/getting-started/setup/instance-management/native-saml-migration#native-engine-on-v280).
+:::
+
 On Helm, chart 3.9.5 and later leave this value empty. Charts 3.9.3 and 3.9.4 set it to `keycloak`, so an instance on those charts stays on Keycloak until you upgrade the chart or change the value.
 
 For the automatic choice, what keeps Keycloak, and rollback, see [Native SAML migration](/getting-started/setup/instance-management/native-saml-migration).
@@ -163,6 +167,20 @@ APPSMITH_SAML_ENGINE=native
 
 # Always use Keycloak
 APPSMITH_SAML_ENGINE=keycloak
+```
+
+</dd>
+
+##### `APPSMITH_DISABLE_EMBEDDED_KEYCLOAK`
+
+<dd>
+
+Set to `1` to keep the bundled Keycloak from starting in the Appsmith container. Only the exact value `1` turns Keycloak off. Restart Appsmith after you change it.
+
+SAML on the Keycloak engine needs Keycloak, and so do SAML setup and SAML changes in **Admin Settings**. From v2.8.1, native SAML can sign users in with Keycloak off, when `APPSMITH_SAML_ENGINE` is `native` and a copy of Keycloak's account links finished while native SAML was serving. See [Run native SAML without Keycloak](/getting-started/setup/instance-management/native-saml-migration#run-native-saml-without-keycloak).
+
+```bash
+APPSMITH_DISABLE_EMBEDDED_KEYCLOAK=1
 ```
 
 </dd>
@@ -423,6 +441,30 @@ Keycloak data does not move between the two databases. If your Keycloak data is 
 
 <dd>
     Appsmith uses this variable to establish a link to an external Redis server, which Appsmith uses for session handling and caching operations. The connection string includes the Redis host, port number, and authentication credentials, for example `redis://:<password>@<host>:<port>`. Always include credentials for external or cloud-managed Redis, and use the `rediss://` scheme when encryption in transit is enabled. See [Enable authentication](/getting-started/setup/instance-configuration/external-redis#enable-authentication). MCP Server also uses this Redis instance to share MCP sessions across replicas. See [Run MCP Server on more than one replica](/getting-started/setup/instance-configuration/mcp-server#run-mcp-server-on-more-than-one-replica).
+</dd>
+
+##### `APPSMITH_REDIS_HOST`
+
+<dd>
+    Hostname, IPv4 address, or bracketed IPv6 address of an external Redis server. In v2.7.3 and later, Appsmith builds the Redis URL from this variable and the `APPSMITH_REDIS_PORT`, `APPSMITH_REDIS_PASSWORD`, and `APPSMITH_REDIS_TLS` variables. Set them as container environment variables, not in `docker.env`. An `APPSMITH_REDIS_URL` set as a container environment variable takes precedence. See [Connect with separate host, port, and password](/getting-started/setup/instance-configuration/external-redis#connect-with-separate-host-port-and-password).
+</dd>
+
+##### `APPSMITH_REDIS_PORT`
+
+<dd>
+    Port of the Redis server in [`APPSMITH_REDIS_HOST`](#appsmith_redis_host). Defaults to `6379`. See [Connect with separate host, port, and password](/getting-started/setup/instance-configuration/external-redis#connect-with-separate-host-port-and-password).
+</dd>
+
+##### `APPSMITH_REDIS_PASSWORD`
+
+<dd>
+    Password or AUTH token of the Redis server in [`APPSMITH_REDIS_HOST`](#appsmith_redis_host). Don't URL-encode it; Appsmith does that for you. Set it as a container environment variable. Appsmith doesn't send a password from `docker.env` to an external Redis server set with `APPSMITH_REDIS_HOST`. See [Connect with separate host, port, and password](/getting-started/setup/instance-configuration/external-redis#connect-with-separate-host-port-and-password).
+</dd>
+
+##### `APPSMITH_REDIS_TLS`
+
+<dd>
+    Set to `true`, in lowercase, to connect to the Redis server in [`APPSMITH_REDIS_HOST`](#appsmith_redis_host) with encryption in transit (`rediss://`). `APPSMITH_REDIS_SSL` does the same. See [Connect with separate host, port, and password](/getting-started/setup/instance-configuration/external-redis#connect-with-separate-host-port-and-password).
 </dd>
 
 ### Custom domain
@@ -759,26 +801,6 @@ Set this to `true` to disable the Intercom app on your self-hosted Appsmith inst
 APPSMITH_INTERCOM_APP_ID=''
 APPSMITH_DISABLE_INTERCOM=true
 ```
-</dd>
-
-### Workflows
-
-Workflows run on Appsmith's native engine. Temporal stays available unless you turn it off.
-
-##### `APPSMITH_TEMPORAL_URL`
-
-<dd>
-
-Set this to `disabled` to turn Temporal off. Appsmith does not start the embedded Temporal process, and workflow services skip Temporal calls. The value is not case-sensitive.
-
-Leave this variable unset to start embedded Temporal. That is the default, except on a fresh air-gapped install, which sets it to `disabled`.
-
-To turn Temporal back on, remove this variable from `docker.env` and restart Appsmith.
-
-```yaml
-APPSMITH_TEMPORAL_URL=disabled
-```
-
 </dd>
 
 ### Help menu

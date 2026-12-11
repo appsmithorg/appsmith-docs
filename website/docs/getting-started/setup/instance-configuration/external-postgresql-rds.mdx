@@ -1,5 +1,5 @@
 ---
-description: Set up external PostgreSQL on AWS RDS for Keycloak-based SAML SSO or workflows that still use Temporal.
+description: Set up external PostgreSQL on AWS RDS for Keycloak-based SAML SSO.
 toc_max_heading_level: 2
 ---
 
@@ -8,7 +8,7 @@ import TabItem from '@theme/TabItem';
 
 # Configure External PostgreSQL (AWS RDS)
 
-Appsmith uses PostgreSQL for Keycloak-based SAML SSO and for workflows that run on Temporal. Workflows need it before switching to the [native workflow engine](/workflows/how-to-guides/native-workflow-engine), available in **v2.5.0 and later**. The native engine does not require PostgreSQL. Keep PostgreSQL available until all runs already started on Temporal finish, and retain it if Keycloak still uses it.
+Appsmith uses PostgreSQL only for Keycloak-based SAML SSO. [Workflows](/workflows/how-to-guides/native-workflow-engine) do not use PostgreSQL.
 
 Native SAML does not require PostgreSQL. It is available from **v2.7.0** and is the default from **v2.8.0**, with automatic switching once migration checks pass. See [native SAML](/getting-started/setup/instance-management/native-saml-migration) for configuration overrides and migration steps. Keep PostgreSQL available while Keycloak still uses it for configuration synchronization or rollback.
 
@@ -44,7 +44,7 @@ Follow these steps to set up a PostgreSQL instance on AWS RDS for Appsmith. If y
 Follow these steps to connect your Appsmith instance to the external PostgreSQL database:
 
 :::note
-**Encrypted connections are required.** PostgreSQL uses TLS (often called SSL); set `sslmode=require` in `APPSMITH_KEYCLOAK_DB_URL` and use the environment variables in the steps below. On AWS RDS, encrypted connections are commonly enforced (for example with the `rds.force_ssl` parameter). Ensure security groups and networking allow Appsmith to reach the database endpoint. If you need details about Temporal and host verification, see the note after the connection variables.
+**Encrypted connections are required.** PostgreSQL uses TLS (often called SSL); set `sslmode=require` in `APPSMITH_KEYCLOAK_DB_URL`, as shown in the steps below. On AWS RDS, encrypted connections are commonly enforced (for example with the `rds.force_ssl` parameter). Ensure security groups and networking allow Appsmith to reach the database endpoint.
 :::
 
 <Tabs queryString="current-command-type">
@@ -57,14 +57,7 @@ Follow these steps to connect your Appsmith instance to the external PostgreSQL 
 
     ```yaml
     APPSMITH_KEYCLOAK_DB_URL: postgresql://<username>:<password>@<hostname>/<database_name>?sslmode=require
-    SQL_TLS_ENABLED: true
-    SQL_TLS_DISABLE_HOST_VERIFICATION: true
-    SQL_TLS: true
     ```
-
-:::note
-The native workflow engine available in **v2.5.0 and later** does not need `SQL_TLS_DISABLE_HOST_VERIFICATION`. This variable is only used by Temporal, which can have issues connecting to PostgreSQL over TLS on both Azure Database for PostgreSQL and AWS RDS. As an alternative, you can disable `rds.force_ssl` in your RDS parameter group, but this is less secure than disabling host verification.
-:::
 
 3. Update the Appsmith server configuration to apply the changes:
 
@@ -87,14 +80,7 @@ The native workflow engine available in **v2.5.0 and later** does not need `SQL_
     applicationConfig:
       APPSMITH_KEYCLOAK_DB_URL: postgresql://<username>:<password>@<hostname>/<database_name>?sslmode=require
       APPSMITH_KEYCLOAK_DB_DRIVER: postgresql
-      SQL_TLS_ENABLED: true
-      SQL_TLS_DISABLE_HOST_VERIFICATION: true
-      SQL_TLS: true
     ```
-
-:::note
-The native workflow engine available in **v2.5.0 and later** does not need `SQL_TLS_DISABLE_HOST_VERIFICATION`. This variable is only used by Temporal, which can have issues connecting to PostgreSQL over TLS on both Azure Database for PostgreSQL and AWS RDS. As an alternative, you can disable `rds.force_ssl` in your RDS parameter group, but this is less secure than disabling host verification.
-:::
 
 3. Apply the environment variables:
 
@@ -121,7 +107,7 @@ If you face connection issues:
 - Double-check the RDS endpoint, port, database name, username, and password.
 - Ensure the RDS instance is accessible from your Appsmith server (check VPC, subnet, and security group settings).
 - Confirm that the PostgreSQL instance is accepting connections from the Appsmith server’s IP address.
-- Verify TLS settings: `sslmode=require` in `APPSMITH_KEYCLOAK_DB_URL` and the TLS-related variables match the steps above.
+- Verify that `APPSMITH_KEYCLOAK_DB_URL` includes `sslmode=require`.
 - Verify that the PostgreSQL user has the necessary privileges.
 
 If you continue facing issues, contact support using the chat widget available in the bottom-right corner of this page.

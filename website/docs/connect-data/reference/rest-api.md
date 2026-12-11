@@ -126,14 +126,14 @@ Be sure to turn off **JSON Smart Substitution** for this query in the [query set
   <ul>
     <li><b>None:</b> Doesn't use any pagination.</li>
     <li><b>Paginate with Table Page No:</b> Use when your API expects an offset or increment value to determine which set of records to return. Follow the instructions that appear on the platform, or see <a href="/build-apps/how-to-guides/Server-side-pagination-in-table">Offset-based pagination</a> for more information.</li>
-    <li><b>Paginate with Response URL:</b> Use when your API returns cursor values to page through data. The <b>Previous URL</b> and <b>Next URL</b> fields expect the cursor values from the query response. For more information, see <a href="/build-apps/how-to-guides/Server-side-pagination-in-table">Cursor-based pagination</a>.</li>
+    <li><b>Paginate with Response URL:</b> Use when your API returns cursor values to page through data. The <b>Previous URL</b> and <b>Next URL</b> fields expect the cursor values from the query response. For more information, see <a href="/build-apps/how-to-guides/Server-side-pagination-in-table">Cursor-based pagination</a>. On an Authenticated API datasource with authentication, headers, query parameters, or the Appsmith signature, the <b>Previous URL</b> and <b>Next URL</b> must keep the scheme, host, and port of the datasource URL. See <a href="/connect-data/reference/authenticated-api#requests-stay-on-the-datasource-url">Requests stay on the datasource URL</a>.</li>
   </ul>
 </dd>
 
 
 #### Authentication
 
-<dd><em>Click the button in this tab to turn this query into a new Authenticated API datasource where you can configure Authentication for your requests.</em></dd>
+<dd><em>Click the button in this tab to turn this query into a new Authenticated API datasource where you can configure Authentication for your requests.</em> The datasource then sends its authentication, headers, and query parameters only to the scheme, host, and port of its URL. See <a href="/connect-data/reference/authenticated-api#requests-stay-on-the-datasource-url">Requests stay on the datasource URL</a>.</dd>
 
 ## Troubleshooting
 

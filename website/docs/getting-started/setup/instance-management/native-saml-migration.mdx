@@ -36,9 +36,13 @@ Appsmith is replacing Keycloak with native SAML. The environment variable `APPSM
 | v2.7.3 | Keycloak is the default. Set `native` to switch, or `auto` to let Appsmith choose. |
 | v2.8.0 and later | Native SAML is the default, with automatic switching once migration checks pass. Appsmith chooses the engine automatically. It moves sign-in to native SAML by itself once native SAML can serve it, and keeps Keycloak until then. Set `keycloak` to stay on Keycloak. |
 
+:::caution
+On v2.8.0, `APPSMITH_SAML_ENGINE=native` makes every SAML sign-in fail. Use v2.8.1 or later. See [Native engine on v2.8.0](#native-engine-on-v280).
+:::
+
 A later release removes Keycloak. Appsmith copies your SAML configuration from Keycloak every time it starts and after every SAML change in **Admin Settings**, so native SAML uses the same settings.
 
-Native SAML does not use PostgreSQL for sign-in. During the transition, Keycloak still runs for configuration synchronization and rollback. Keep its PostgreSQL database available and backed up while Keycloak uses it, and retain PostgreSQL for any remaining Temporal workflow runs. See [PostgreSQL for Keycloak and Temporal](/getting-started/setup/deployment-architecture#postgresql-for-keycloak-and-temporal-important).
+Native SAML does not use PostgreSQL for sign-in. During the transition, Keycloak still runs for configuration synchronization and rollback. Keep its PostgreSQL database available and backed up while Keycloak uses it. See [PostgreSQL for Keycloak](/getting-started/setup/deployment-architecture#postgresql-for-keycloak-important).
 
 This page covers self-hosted instances where SAML is configured.
 
@@ -46,14 +50,20 @@ This page covers self-hosted instances where SAML is configured.
 
 - **The URLs in your identity provider (IdP) stay the same.** The default Assertion Consumer Service (ACS) URL is `https://<your-domain>/auth/realms/appsmith/broker/saml/endpoint`, and the default entity ID is `https://<your-domain>/auth/realms/appsmith`. Keep any custom entity ID already configured for your instance.
 - **The SAML button stays the same.** Native SAML signs users in to their existing Appsmith accounts.
-- **SAML changes in Admin Settings still go to Keycloak first.** Appsmith then copies them, so Keycloak stays current if you roll back.
+- **SAML changes in Admin Settings still go to Keycloak first.** Appsmith then copies them, so Keycloak stays current if you roll back. Keycloak must be on to make a SAML change. See [Run native SAML without Keycloak](#run-native-saml-without-keycloak).
+
+## Native engine on v2.8.0 {#native-engine-on-v280}
+
+On v2.8.0, `APPSMITH_SAML_ENGINE=native` makes every SAML sign-in fail, because the SAML response from your IdP goes to Keycloak instead of the Appsmith server. When `APPSMITH_SAML_ENGINE` is unset, `auto`, or `keycloak`, sign-in isn't affected. v2.8.1 fixes this.
+
+If you set `native`, upgrade to v2.8.1 or later instead of v2.8.0. If you're already on v2.8.0, upgrade to v2.8.1. If you can't upgrade yet, remove `APPSMITH_SAML_ENGINE` and restart Appsmith. Appsmith then chooses the engine, so sign-in can go back to Keycloak until native SAML is ready. See [How Appsmith chooses the engine](#how-appsmith-chooses-the-engine).
 
 ## Before you upgrade to v2.8.0
 
 - **To stay on Keycloak**, set `APPSMITH_SAML_ENGINE=keycloak` before you upgrade. See [Set the SAML engine](#set-the-saml-engine).
 - **If you switched back to Keycloak on v2.7.0 to v2.7.2**, and then changed SAML or disconnected it while still on v2.7.0 to v2.7.2, Appsmith no longer has a record of that choice. Set `keycloak` before you upgrade if you want to stay. A switch back made on v2.7.3 is kept.
 - **If you use Helm charts 3.9.3 or 3.9.4**, the chart sets `keycloak`. The instance stays on Keycloak until you upgrade the chart or change the value. Chart 3.9.5 and later leave the value empty. A value you set in your own values file is kept. Docker's `docker.env` file never set it.
-- **If native SAML already serves** (you set `native` on v2.7.0 to v2.7.3), native SAML keeps serving. If you remove the variable, Appsmith keeps native SAML. After the upgrade, check Admin central for new required actions.
+- **If native SAML already serves** (you set `native` on v2.7.0 to v2.7.3), native SAML keeps serving. If you remove the variable, Appsmith keeps native SAML. After the upgrade, check Admin central for new required actions. Upgrade to v2.8.1 or later, not v2.8.0: on v2.8.0, `native` makes every SAML sign-in fail. See [Native engine on v2.8.0](#native-engine-on-v280).
 - **If native SAML already serves and you added an email importer in Keycloak**: after the upgrade, test a returning user whose email changed at the IdP, and check that they reach the expected account.
 
 ## How Appsmith chooses the engine
@@ -157,6 +167,11 @@ If you disconnect SAML and set it up again, the new setup goes through the same 
 | **Native SAML is on, waiting for a first sign-in** | Native SAML serves, and nobody has signed in with it yet. | Sign in once with SAML. |
 | **Native SAML is verified** | A user signed in with native SAML using the current configuration. | Nothing. |
 | **SAML is back on Keycloak** | SAML went from native SAML back to Keycloak. | See the entry's text for why, and what brings native SAML back. |
+| **Native SAML runs without Keycloak** | From v2.8.1. Keycloak is off, and the last copy failed because Keycloak didn't answer. It shows in place of **Native SAML could not be prepared**, and names the day of the copy that native SAML uses. | Nothing. To change SAML, see [Run native SAML without Keycloak](#run-native-saml-without-keycloak). |
+
+In any other state while native SAML runs without Keycloak, the entry keeps its title and adds a line that starts "The embedded Keycloak is off", with the day of the last copy.
+
+When Keycloak is off but native SAML can't run without it, the entry adds a warning that names what's missing. See [Run native SAML without Keycloak](#run-native-saml-without-keycloak).
 
 The entry also shows details, such as when the configuration was copied, how many Keycloak account links were copied, how many Keycloak users are disabled, and the last native sign-in that was refused. It never shows configuration values. Depending on the state, it offers these buttons:
 
@@ -231,6 +246,10 @@ Changes on the IdP side, such as a new IdP signing certificate, don't require a 
 
 Set the value and restart Appsmith.
 
+:::caution
+On v2.8.0, `native` makes every SAML sign-in fail. Use v2.8.1 or later. See [Native engine on v2.8.0](#native-engine-on-v280).
+:::
+
 <Tabs groupId="appsmithplatforms" queryString="current-platform">
 
 <TabItem label="Docker" value="docker">
@@ -303,6 +322,35 @@ After native SAML starts serving, wait for the account-link copy to finish, then
 The first successful native sign-in changes the Admin central entry to **Native SAML is verified**. This confirms that sign-in worked for that user and the current configuration. It doesn't confirm every user or IdP configuration.
 
 If sign-in fails, see [Sign-in errors](#sign-in-errors), or [roll back](#roll-back-to-keycloak).
+
+### Run native SAML without Keycloak
+
+From v2.8.1, native SAML can sign users in while the bundled Keycloak is turned off with [`APPSMITH_DISABLE_EMBEDDED_KEYCLOAK=1`](/getting-started/setup/environment-variables#appsmith_disable_embedded_keycloak). All of these must hold:
+
+- `APPSMITH_DISABLE_EMBEDDED_KEYCLOAK` is `1`.
+- `APPSMITH_SAML_ENGINE` is `native`. When Appsmith chooses the engine, it needs Keycloak to choose.
+- A copy of the Keycloak account links finished while native SAML was serving. Keycloak links a user only when it signs them in, so that copy holds every link Keycloak made.
+
+If any of them is missing, Appsmith keeps copying from Keycloak, and every copy fails. The native SAML entry in [Admin central](#check-status-in-admin-central) shows a warning that names what to do: set `APPSMITH_SAML_ENGINE=native`, start Appsmith once with Keycloak on, or both.
+
+To turn Keycloak off:
+
+1. Run v2.8.1 or later with `APPSMITH_SAML_ENGINE=native` and Keycloak on. Wait until the **Keycloak account links copied** row in Admin central shows a time after the restart.
+2. Set `APPSMITH_DISABLE_EMBEDDED_KEYCLOAK=1` and restart Appsmith. The native SAML entry in Admin central says that the embedded Keycloak is off, and names the day of the copy that native SAML uses. If the last copy failed because Keycloak didn't answer, the entry's title is **Native SAML runs without Keycloak**.
+3. To change SAML settings later, remove the variable and restart Appsmith, make the change, and wait until Admin central shows the new copy. Then set the variable and restart again.
+
+While Keycloak is off:
+
+- Native SAML signs users in with the configuration and account links it copied last. Appsmith doesn't copy from Keycloak, at startup or later.
+- Setting up SAML, editing the identity provider, and turning on Keycloak's signature check are refused, with a message that says to start Appsmith with Keycloak on. Nothing is changed, and native sign-in isn't paused.
+- **Retry copy** and **Turn on signature check** aren't offered. Where Admin central says to click **Retry copy** or restart Appsmith, start Appsmith with Keycloak on instead.
+- Disconnecting SAML still turns SAML off and clears the copy and the account links, but answers with an error. Keycloak keeps the SAML configuration in its data until you disconnect again with Keycloak on.
+- The SAML settings page can't show the settings, because it reads them from Keycloak.
+- A session timeout change isn't written to Keycloak. Native SAML doesn't read it, so nothing needs doing.
+- You can't disable users in Keycloak's admin console. Block users at the IdP instead. See [Users disabled in Keycloak](#users-disabled-in-keycloak).
+- If a SAML save on an earlier version left **Native sign-in paused**, the pause stays until Appsmith starts once with Keycloak on and a copy completes. Admin central shows a warning that says so.
+
+Keep Keycloak's data. A SAML change, or a [rollback to Keycloak](#roll-back-to-keycloak), needs Keycloak on.
 
 ## Roll back to Keycloak
 
@@ -445,6 +493,8 @@ After you disable a user in Keycloak, or enable one again, click [Retry copy](#r
 
 To block a user under both engines, now and after Keycloak is removed, block them at the IdP instead. Before Keycloak is removed, block each disabled Keycloak user at the IdP, turn **Enabled** back on for them in Keycloak, and click **Retry copy**.
 
+While native SAML runs without Keycloak, you can't change a user's **Enabled** setting in Keycloak, so block users at the IdP. To change it, start Appsmith with Keycloak on. See [Run native SAML without Keycloak](#run-native-saml-without-keycloak).
+
 ## SAML license
 
 SAML sign-in and SAML setup need a license that includes SAML. From v2.7.1, without one, native SAML sends users to the sign-in page with `saml_license_required`. Keycloak answers with HTTP 400. Appsmith keeps the SAML settings and the copy, so when a license with SAML is applied again, sign-in works with no new setup.
@@ -507,6 +557,8 @@ Appsmith also retries a failed copy by itself:
 - **v2.7.0**: never. Click **Retry copy**, or restart Appsmith.
 
 A change you make in Keycloak's admin console starts no copy. Click **Retry copy** after it. The button shows only while Appsmith expects a new copy to change the result. If it isn't there, restart Appsmith to copy again.
+
+While native SAML runs without Keycloak, **Retry copy** isn't offered, and a restart doesn't copy. To copy again, start Appsmith with Keycloak on. See [Run native SAML without Keycloak](#run-native-saml-without-keycloak).
 
 ## Differences from Keycloak
 

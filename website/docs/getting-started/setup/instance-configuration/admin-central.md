@@ -1,12 +1,17 @@
 ---
-description: Review notices from Appsmith about changes in upcoming releases that require instance administrator attention.
+description: See the instance version and release notes, review notices that need administrator attention, and complete upgrade checkpoints.
 ---
 
 # Admin central
 
-Use Admin central to review notices from Appsmith about changes in upcoming releases. Each notice shows whether the change applies to your instance and whether you need to take action before you upgrade.
+Admin central shows important information about your Appsmith instance in one place:
 
-Most notices are informational and do not change how the instance runs. Pending upgrade checkpoints are the exception: you must confirm or skip a checkpoint here before you can upgrade past it. For more information, see [Upgrade checkpoints](/getting-started/setup/instance-management/upgrade-checkpoints).
+- The current version of the instance
+- The release notes
+- Notices from Appsmith about changes that need administrator attention
+- Upgrade checkpoints that you must complete before you upgrade past a release
+
+The Community edition (`appsmith-ce` image) shows the version and the release notes. Notices and checkpoints appear only on the Commercial edition (`appsmith-ee` image).
 
 Only users with Instance Administrator privileges can access Admin central. On self-hosted instances, it appears under **Instance** in **Admin Settings**. It is not available on Appsmith Cloud or on deployments with multiple organizations enabled.
 
@@ -16,19 +21,13 @@ Only users with Instance Administrator privileges can access Admin central. On s
 2. Open **Admin Settings**.
 3. Under **Instance**, select **Admin central**.
 
-<ZoomImage
-  src="/img/admin-central-location.png"
-  alt="Admin central in the Instance section of Admin Settings"
-  caption=""
-/>
+## Version and release notes
 
-## What you see
+The top of the page shows the **Current version** of the instance.
 
-<ZoomImage
-  src="/img/admin-central-entries.png"
-  alt="Admin central notices with summary details and affected items"
-  caption=""
-/>
+Below it, the **Release notes** callout opens the release notes. Air-gapped instances do not show this callout. For more information, see [Air-gapped edition](/getting-started/setup/installation-guides/air-gapped).
+
+## Notices
 
 Appsmith adds a notice when a change in a current or upcoming release requires administrator attention. A notice can include:
 
@@ -38,28 +37,28 @@ Appsmith adds a notice when a change in a current or upcoming release requires a
 - An expandable list of affected items, when more details are available
 - A **Learn more** link to the documentation for that change
 
-If a notice says you must complete work on this instance before you upgrade, follow that notice’s documentation first. For pending upgrade checkpoints, see [Upgrade checkpoints](/getting-started/setup/instance-management/upgrade-checkpoints). For workflow notices, see [Native workflow engine](/workflows/how-to-guides/native-workflow-engine).
+If a notice says you must complete work on this instance before you upgrade, follow that notice's documentation first. When no notice applies to your instance, this section does not appear.
 
-## v2.5.2 upgrade checkpoint
+## Checkpoints
 
-Before upgrading a self-hosted instance to **v2.6 or later**, install **v2.5.2**. In Admin central, review the **Workflow Engine Transition** checkpoint and acknowledge it once the required work is complete. See [v2.5.2 workflow engine transition](/getting-started/setup/instance-management/upgrade-checkpoint-v2.5.0-temporal) for details, including what to do with in-progress workflow runs.
+The **Checkpoints** section lists the upgrade checkpoints for your instance. You must complete or override a pending checkpoint before you can upgrade past it. Click **How checkpoints work** to read [Upgrade checkpoints](/getting-started/setup/instance-management/upgrade-checkpoints).
 
-## When no action is required
+- **Collected** lists the checkpoints this instance has completed, with the version, the checkpoint name, the outcome, who completed it, and when.
+- **Pending** lists the checkpoints that still need attention. While a checkpoint is pending, the section shows **Upgrade blocked**.
 
-If nothing requires your attention, Admin central displays:
+When no checkpoint is pending, **Pending** shows:
 
-> There is no action required for this instance.
+> No checkpoint pending. Nothing blocks your next upgrade.
 
-This is the expected state when no notices apply to your instance. A notice appears when a change requires attention and disappears after the required work is complete.
+For the checkpoint required before v2.6, see [v2.5.2 workflow engine transition](/getting-started/setup/instance-management/upgrade-checkpoint-v2.5.0-temporal).
 
 ## If the page does not load
 
-If Appsmith cannot load instance information, refresh the page. Make sure you are still signed in as an instance administrator.
+If Appsmith cannot load instance information, refresh the page. Make sure you are still signed in as an instance administrator. If a checkpoint section shows an error, click **Retry**.
 
 ## Related
 
 - [Admin Settings](/getting-started/setup/instance-configuration/admin-settings)
 - [Instance Settings](/getting-started/setup/instance-configuration/instance-settings)
-- [Native workflow engine](/workflows/how-to-guides/native-workflow-engine)
 - [Upgrade checkpoints](/getting-started/setup/instance-management/upgrade-checkpoints)
 - [Update Appsmith](/getting-started/setup/instance-management/update-appsmith)

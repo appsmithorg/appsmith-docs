@@ -27,7 +27,7 @@ When using the airgapped edition, these features will be unavailable or have lim
 
 ## Workflows
 
-A fresh air-gapped install sets `APPSMITH_TEMPORAL_URL=disabled`. Workflows run on the native engine, and the embedded Temporal process does not start. To change this, see [Environment variables](/getting-started/setup/environment-variables).
+Workflows run on the [native workflow engine](/workflows/how-to-guides/native-workflow-engine), inside Appsmith. They need no extra service.
 
 ## Prepare a Kubernetes installation
 
