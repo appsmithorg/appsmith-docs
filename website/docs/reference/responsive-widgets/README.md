@@ -53,9 +53,13 @@ An administrator can set one theme for every Responsive app in the organization.
 - **Customize** switches the app to its own theme. The app keeps the values it shows, and you can then change them.
 - **Reset to organization theme** shows when the app uses its own theme and the organization theme is on. It replaces the app's own theme with the organization theme. Appsmith asks you to confirm, and you cannot undo it.
 
-Use **Font** to pick **System font** or one of the fonts bundled with Appsmith: Inter, Roboto, Open Sans, Montserrat, Nunito, Raleway, Work Sans, DM Sans, Source Sans 3, or Plus Jakarta Sans.
+<ZoomImage
+  src="/img/responsive-app-theme-app-settings.png"
+  alt="Theme in App Settings of a Responsive app, showing the This app uses the organization theme banner, the Customize button, and read-only theme controls"
+  caption="An app that follows the organization theme"
+/>
 
-<!-- TODO(screenshot): App settings > Theme in a Responsive app, showing the "This app uses the organization theme" banner and the Customize button -->
+Use **Font** to pick **System font** or one of the fonts bundled with Appsmith: Inter, Roboto, Open Sans, Montserrat, Nunito, Raleway, Work Sans, DM Sans, Source Sans 3, or Plus Jakarta Sans.
 
 ### Adjust app width and spacing
 
