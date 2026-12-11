@@ -134,7 +134,7 @@ tags={[
 
 <!-- vale on -->
 
-The following environment variable selects how Appsmith signs users in with SAML. For setup instructions, see [SAML SSO](/getting-started/setup/instance-configuration/authentication/security-assertion-markup-language-saml).
+The following environment variables control how Appsmith signs users in with SAML. For setup instructions, see [SAML SSO](/getting-started/setup/instance-configuration/authentication/security-assertion-markup-language-saml).
 
 ##### `APPSMITH_SAML_ENGINE`
 
@@ -167,6 +167,20 @@ APPSMITH_SAML_ENGINE=native
 
 # Always use Keycloak
 APPSMITH_SAML_ENGINE=keycloak
+```
+
+</dd>
+
+##### `APPSMITH_DISABLE_EMBEDDED_KEYCLOAK`
+
+<dd>
+
+Set to `1` to keep the bundled Keycloak from starting in the Appsmith container. Only the exact value `1` turns Keycloak off. Restart Appsmith after you change it.
+
+SAML on the Keycloak engine needs Keycloak, and so do SAML setup and SAML changes in **Admin Settings**. From v2.8.1, native SAML can sign users in with Keycloak off, when `APPSMITH_SAML_ENGINE` is `native` and native SAML has copied Keycloak's account links. See [Run native SAML without Keycloak](/getting-started/setup/instance-management/native-saml-migration#run-native-saml-without-keycloak).
+
+```bash
+APPSMITH_DISABLE_EMBEDDED_KEYCLOAK=1
 ```
 
 </dd>
