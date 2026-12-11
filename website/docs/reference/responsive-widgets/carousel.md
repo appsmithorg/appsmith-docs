@@ -1,5 +1,5 @@
 ---
-title: Carousel (ALPHA)
+title: Carousel (PREVIEW)
 sidebar_label: Carousel
 hide_title: true
 description: The Carousel widget shows a set of images as a slideshow or as a static gallery grid.
@@ -9,7 +9,7 @@ toc_max_heading_level: 3
 <!-- vale off -->
 
 <div className="tag-wrapper">
- <h1>Carousel (ALPHA)</h1>
+ <h1>Carousel (PREVIEW)</h1>
 
 <Tags
 tags={[
@@ -21,8 +21,8 @@ tags={[
 
 <!-- vale on -->
 
-:::caution Alpha feature: invite only
-Responsive Widgets are in alpha and available by invitation only on Business and Enterprise plans. Behavior and properties may change. To request access, [open a support ticket](https://support.appsmith.com) and name the feature **Responsive Widgets (ALPHA)**.
+:::caution Preview feature
+Responsive Widgets are in preview and included in every Business and Enterprise plan. Behavior and properties may change. See [Availability](/reference/responsive-widgets#availability).
 :::
 
 The Carousel widget shows a list of images with optional captions. In **Carousel** appearance, it shows one slide at a time with arrows, dots, and optional auto-advance. In **Gallery** appearance, it shows all images at once in a grid. Use it for product photos, banners, or image results from a query.

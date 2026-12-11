@@ -1,5 +1,5 @@
 ---
-title: KeyValue (ALPHA)
+title: KeyValue (PREVIEW)
 sidebar_label: KeyValue
 hide_title: true
 description: The KeyValue widget shows a label and a read-only value, such as a field on a details page.
@@ -9,7 +9,7 @@ toc_max_heading_level: 3
 <!-- vale off -->
 
 <div className="tag-wrapper">
- <h1>KeyValue (ALPHA)</h1>
+ <h1>KeyValue (PREVIEW)</h1>
 
 <Tags
 tags={[
@@ -21,8 +21,8 @@ tags={[
 
 <!-- vale on -->
 
-:::caution Alpha feature: invite only
-Responsive Widgets are in alpha and available by invitation only on Business and Enterprise plans. Behavior and properties may change. To request access, [open a support ticket](https://support.appsmith.com) and name the feature **Responsive Widgets (ALPHA)**.
+:::caution Preview feature
+Responsive Widgets are in preview and included in every Business and Enterprise plan. Behavior and properties may change. See [Availability](/reference/responsive-widgets#availability).
 :::
 
 The KeyValue widget shows a label with a value under it. Users can select the value but cannot change it. Use it to show record details, such as a customer's email or an order total.

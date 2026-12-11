@@ -1,5 +1,5 @@
 ---
-title: DatePicker (ALPHA)
+title: DatePicker (PREVIEW)
 sidebar_label: DatePicker
 hide_title: true
 description: The DatePicker widget lets users pick a date, and optionally a time, from a calendar.
@@ -9,7 +9,7 @@ toc_max_heading_level: 3
 <!-- vale off -->
 
 <div className="tag-wrapper">
- <h1>DatePicker (ALPHA)</h1>
+ <h1>DatePicker (PREVIEW)</h1>
 
 <Tags
 tags={[
@@ -21,8 +21,8 @@ tags={[
 
 <!-- vale on -->
 
-:::caution Alpha feature: invite only
-Responsive Widgets are in alpha and available by invitation only on Business and Enterprise plans. Behavior and properties may change. To request access, [open a support ticket](https://support.appsmith.com) and name the feature **Responsive Widgets (ALPHA)**.
+:::caution Preview feature
+Responsive Widgets are in preview and included in every Business and Enterprise plan. Behavior and properties may change. See [Availability](/reference/responsive-widgets#availability).
 :::
 
 The DatePicker widget lets users pick a date from a calendar or type it in. You can also let users pick a time, down to the second. Use it for dates such as a due date, a booking date, or a date of birth. To pick a start and end date, use the [DateRangePicker](/reference/responsive-widgets/date-range-picker) widget.

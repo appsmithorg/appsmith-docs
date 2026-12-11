@@ -1,5 +1,5 @@
 ---
-title: Card (ALPHA)
+title: Card (PREVIEW)
 sidebar_label: Card
 hide_title: true
 description: The Card widget holds other widgets on a card surface, with an optional media header, title row, and footer actions.
@@ -9,7 +9,7 @@ toc_max_heading_level: 3
 <!-- vale off -->
 
 <div className="tag-wrapper">
- <h1>Card (ALPHA)</h1>
+ <h1>Card (PREVIEW)</h1>
 
 <Tags
 tags={[
@@ -21,8 +21,8 @@ tags={[
 
 <!-- vale on -->
 
-:::caution Alpha feature: invite only
-Responsive Widgets are in alpha and available by invitation only on Business and Enterprise plans. Behavior and properties may change. To request access, [open a support ticket](https://support.appsmith.com) and name the feature **Responsive Widgets (ALPHA)**.
+:::caution Preview feature
+Responsive Widgets are in preview and included in every Business and Enterprise plan. Behavior and properties may change. See [Availability](/reference/responsive-widgets#availability).
 :::
 
 The Card widget is a container. You drop other widgets into its body. It can also show an image at the top, a header row with an avatar, title, and subtitle, and a footer with up to two action buttons. Use it to group content about one item, such as a customer, product, or task.

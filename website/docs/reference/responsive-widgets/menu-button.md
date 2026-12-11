@@ -1,5 +1,5 @@
 ---
-title: Menu Button (ALPHA)
+title: Menu Button (PREVIEW)
 sidebar_label: Menu Button
 hide_title: true
 description: The Menu Button widget opens a menu of actions when users click it.
@@ -9,7 +9,7 @@ toc_max_heading_level: 3
 <!-- vale off -->
 
 <div className="tag-wrapper">
- <h1>Menu Button (ALPHA)</h1>
+ <h1>Menu Button (PREVIEW)</h1>
 
 <Tags
 tags={[
@@ -21,8 +21,8 @@ tags={[
 
 <!-- vale on -->
 
-:::caution Alpha feature: invite only
-Responsive Widgets are in alpha and available by invitation only on Business and Enterprise plans. Behavior and properties may change. To request access, [open a support ticket](https://support.appsmith.com) and name the feature **Responsive Widgets (ALPHA)**.
+:::caution Preview feature
+Responsive Widgets are in preview and included in every Business and Enterprise plan. Behavior and properties may change. See [Availability](/reference/responsive-widgets#availability).
 :::
 
 The Menu Button widget shows a button that opens a menu. Each menu item runs its own action. Use it to group related actions in one place. You can add menu items by hand or build them from data, for example a query result.

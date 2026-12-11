@@ -1,5 +1,5 @@
 ---
-title: Tree Select (ALPHA)
+title: Tree Select (PREVIEW)
 sidebar_label: Tree Select
 hide_title: true
 description: The Tree Select widget lets users pick one or more options from a nested dropdown list.
@@ -9,7 +9,7 @@ toc_max_heading_level: 3
 <!-- vale off -->
 
 <div className="tag-wrapper">
- <h1>Tree Select (ALPHA)</h1>
+ <h1>Tree Select (PREVIEW)</h1>
 
 <Tags
 tags={[
@@ -21,8 +21,8 @@ tags={[
 
 <!-- vale on -->
 
-:::caution Alpha feature: invite only
-Responsive Widgets are in alpha and available by invitation only on Business and Enterprise plans. Behavior and properties may change. To request access, [open a support ticket](https://support.appsmith.com) and name the feature **Responsive Widgets (ALPHA)**.
+:::caution Preview feature
+Responsive Widgets are in preview and included in every Business and Enterprise plan. Behavior and properties may change. See [Availability](/reference/responsive-widgets#availability).
 :::
 
 The Tree Select widget shows a dropdown with nested options, such as categories and sub-categories. In **Single** mode, users pick one option. In **Multi** mode, users check several options. Use it when your options form a hierarchy, for example departments and teams.

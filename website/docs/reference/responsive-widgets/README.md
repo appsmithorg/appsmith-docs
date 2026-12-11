@@ -1,5 +1,5 @@
 ---
-title: Responsive Widgets (ALPHA)
+title: Responsive Widgets (PREVIEW)
 sidebar_label: Overview
 hide_title: true
 description: Responsive Widgets build apps that adapt to the screen width. Reference for every widget, grouped by purpose.
@@ -8,7 +8,7 @@ description: Responsive Widgets build apps that adapt to the screen width. Refer
 <!-- vale off -->
 
 <div className="tag-wrapper">
- <h1>Responsive Widgets (ALPHA)</h1>
+ <h1>Responsive Widgets (PREVIEW)</h1>
 
 <Tags
 tags={[
@@ -20,13 +20,21 @@ tags={[
 
 <!-- vale on -->
 
-:::caution Alpha feature: invite only
-Responsive Widgets are in alpha and available by invitation only on Business and Enterprise plans. Behavior and properties may change. To request access, [open a support ticket](https://support.appsmith.com) and name the feature **Responsive Widgets (ALPHA)**.
+:::caution Preview feature
+Responsive Widgets are in preview and included in every Business and Enterprise plan. Behavior and properties may change. See [Availability](/reference/responsive-widgets#availability).
 :::
 
 Responsive Widgets are the widgets you use in a Responsive app. A Responsive app does not use a fixed grid. It arranges widgets in sections, zones, and rows, and adapts the layout to the screen width.
 
 Responsive Widgets are separate from the [classic widgets](/reference/widgets) used in fixed-layout apps. Some have the same name, such as Table or Button, but their properties differ. Use the pages in this section for Responsive apps only.
+
+## Availability
+
+Responsive apps need Appsmith v2.7.3 or later and a Business or Enterprise plan. If you use an earlier version, upgrade Appsmith.
+
+Business trials include Responsive apps. During the trial, the create menu marks **Responsive application** with a **Paid** tag, because you need a paid plan after the trial ends.
+
+Appsmith adds a **Responsive Samples** workspace the next time your instance restarts. You can view and fork the apps in it, but you can't edit them.
 
 ## How a Responsive page is laid out
 
@@ -38,7 +46,20 @@ Responsive Widgets are separate from the [classic widgets](/reference/widgets) u
 
 ## Theme
 
-An instance administrator can set one theme for every Responsive app in the organization. To learn which apps follow it and which values it accepts, see [Organization Theme](/reference/responsive-widgets/organization-theme).
+Set a Responsive app's colors, dimensions, font, maximum width, and background in **App settings > Theme**.
+
+An administrator can set one theme for every Responsive app in the organization. To set it, see [Responsive App Theme](/getting-started/setup/instance-configuration/responsive-app-theme). To learn which apps follow it and which values it accepts, see [Organization Theme](/reference/responsive-widgets/organization-theme). When an app follows that theme, the **Theme** settings show the banner **This app uses the organization theme**, and the theme controls are read-only.
+
+- **Customize** switches the app to its own theme. The app keeps the values it shows, and you can then change them.
+- **Reset to organization theme** shows when the app uses its own theme and the organization theme is on. It replaces the app's own theme with the organization theme. Appsmith asks you to confirm, and you cannot undo it.
+
+<ZoomImage
+  src="/img/responsive-app-theme-app-settings.png"
+  alt="Theme in App Settings of a Responsive app, showing the This app uses the organization theme banner, the Customize button, and read-only theme controls"
+  caption="An app that follows the organization theme"
+/>
+
+Use **Font** to pick **System font** or one of the fonts bundled with Appsmith: Inter, Roboto, Open Sans, Montserrat, Nunito, Raleway, Work Sans, DM Sans, Source Sans 3, or Plus Jakarta Sans.
 
 ### Adjust app width and spacing
 

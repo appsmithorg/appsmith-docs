@@ -1,5 +1,5 @@
 ---
-title: Inline Buttons (ALPHA)
+title: Inline Buttons (PREVIEW)
 sidebar_label: Inline Buttons
 hide_title: true
 description: The Inline Buttons widget shows a row of buttons, or a tab strip, where each button runs its own action.
@@ -9,7 +9,7 @@ toc_max_heading_level: 3
 <!-- vale off -->
 
 <div className="tag-wrapper">
- <h1>Inline Buttons (ALPHA)</h1>
+ <h1>Inline Buttons (PREVIEW)</h1>
 
 <Tags
 tags={[
@@ -21,8 +21,8 @@ tags={[
 
 <!-- vale on -->
 
-:::caution Alpha feature: invite only
-Responsive Widgets are in alpha and available by invitation only on Business and Enterprise plans. Behavior and properties may change. To request access, [open a support ticket](https://support.appsmith.com) and name the feature **Responsive Widgets (ALPHA)**.
+:::caution Preview feature
+Responsive Widgets are in preview and included in every Business and Enterprise plan. Behavior and properties may change. See [Availability](/reference/responsive-widgets#availability).
 :::
 
 The Inline Buttons widget shows a group of buttons in one row. Each button runs its own action. Use it for form footers and action bars, for example **Cancel** and **Save Changes**. You can also show the buttons as a tab strip.

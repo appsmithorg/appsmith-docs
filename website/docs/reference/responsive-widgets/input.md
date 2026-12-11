@@ -1,5 +1,5 @@
 ---
-title: Input (ALPHA)
+title: Input (PREVIEW)
 sidebar_label: Input
 hide_title: true
 description: The Input widget lets users enter a single line of text.
@@ -9,7 +9,7 @@ toc_max_heading_level: 3
 <!-- vale off -->
 
 <div className="tag-wrapper">
- <h1>Input (ALPHA)</h1>
+ <h1>Input (PREVIEW)</h1>
 
 <Tags
 tags={[
@@ -21,8 +21,8 @@ tags={[
 
 <!-- vale on -->
 
-:::caution Alpha feature: invite only
-Responsive Widgets are in alpha and available by invitation only on Business and Enterprise plans. Behavior and properties may change. To request access, [open a support ticket](https://support.appsmith.com) and name the feature **Responsive Widgets (ALPHA)**.
+:::caution Preview feature
+Responsive Widgets are in preview and included in every Business and Enterprise plan. Behavior and properties may change. See [Availability](/reference/responsive-widgets#availability).
 :::
 
 The Input widget is a text field for one line of text, such as a name or a title. You can mark it as required, check it with a regular expression, and run actions when the text changes or the user presses Enter.

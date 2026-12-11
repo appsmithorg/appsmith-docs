@@ -1,5 +1,5 @@
 ---
-title: Markdown (ALPHA)
+title: Markdown (PREVIEW)
 sidebar_label: Markdown
 hide_title: true
 description: The Markdown widget turns a Markdown string into formatted text with headings, lists, links, tables, and code.
@@ -9,7 +9,7 @@ toc_max_heading_level: 3
 <!-- vale off -->
 
 <div className="tag-wrapper">
- <h1>Markdown (ALPHA)</h1>
+ <h1>Markdown (PREVIEW)</h1>
 
 <Tags
 tags={[
@@ -21,8 +21,8 @@ tags={[
 
 <!-- vale on -->
 
-:::caution Alpha feature: invite only
-Responsive Widgets are in alpha and available by invitation only on Business and Enterprise plans. Behavior and properties may change. To request access, [open a support ticket](https://support.appsmith.com) and name the feature **Responsive Widgets (ALPHA)**.
+:::caution Preview feature
+Responsive Widgets are in preview and included in every Business and Enterprise plan. Behavior and properties may change. See [Availability](/reference/responsive-widgets#availability).
 :::
 
 The Markdown widget shows formatted text from a Markdown string. Use it for help content, release notes, or text that comes from a query or an AI response. For plain text, use the [Paragraph](/reference/responsive-widgets/paragraph) widget.

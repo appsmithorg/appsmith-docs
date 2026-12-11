@@ -228,6 +228,7 @@ const sidebars = {
                 'getting-started/setup/instance-configuration/ai-assistant',      // AI Assistant
                 'getting-started/setup/instance-configuration/mcp-server',        // MCP Server (BETA)
                 'getting-started/setup/instance-configuration/approved-analytics', // Approved Analytics (GA4)
+                'getting-started/setup/instance-configuration/responsive-app-theme', // Responsive App Theme
   ],
 },
 
@@ -622,7 +623,7 @@ const sidebars = {
             },
             {
               type: 'category',
-              label: 'Responsive Widgets (ALPHA)',
+              label: 'Responsive Widgets (PREVIEW)',
               link: { type: 'doc', id: 'reference/responsive-widgets/README' },
               items: [
                 'reference/responsive-widgets/custom-styling',

@@ -1,5 +1,5 @@
 ---
-title: Custom (ALPHA)
+title: Custom (PREVIEW)
 sidebar_label: Custom
 hide_title: true
 description: The Custom widget runs your own HTML, CSS, and JavaScript inside a Responsive app.
@@ -9,7 +9,7 @@ toc_max_heading_level: 3
 <!-- vale off -->
 
 <div className="tag-wrapper">
- <h1>Custom (ALPHA)</h1>
+ <h1>Custom (PREVIEW)</h1>
 
 <Tags
 tags={[
@@ -21,8 +21,8 @@ tags={[
 
 <!-- vale on -->
 
-:::caution Alpha feature: invite only
-Responsive Widgets are in alpha and available by invitation only on Business and Enterprise plans. Behavior and properties may change. To request access, [open a support ticket](https://support.appsmith.com) and name the feature **Responsive Widgets (ALPHA)**.
+:::caution Preview feature
+Responsive Widgets are in preview and included in every Business and Enterprise plan. Behavior and properties may change. See [Availability](/reference/responsive-widgets#availability).
 :::
 
 The Custom widget lets you build a widget with your own HTML, CSS, and JavaScript. You pass app data to it through a model, and it can trigger events that run Appsmith actions. Use it when no built-in widget fits your need.

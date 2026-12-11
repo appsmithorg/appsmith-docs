@@ -1,5 +1,5 @@
 ---
-title: Zone (ALPHA)
+title: Zone (PREVIEW)
 sidebar_label: Zone
 hide_title: true
 description: A Zone is a layout container inside a Section that stacks widgets in rows and can act as a form.
@@ -9,7 +9,7 @@ toc_max_heading_level: 3
 <!-- vale off -->
 
 <div className="tag-wrapper">
- <h1>Zone (ALPHA)</h1>
+ <h1>Zone (PREVIEW)</h1>
 
 <Tags
 tags={[
@@ -21,8 +21,8 @@ tags={[
 
 <!-- vale on -->
 
-:::caution Alpha feature: invite only
-Responsive Widgets are in alpha and available by invitation only on Business and Enterprise plans. Behavior and properties may change. To request access, [open a support ticket](https://support.appsmith.com) and name the feature **Responsive Widgets (ALPHA)**.
+:::caution Preview feature
+Responsive Widgets are in preview and included in every Business and Enterprise plan. Behavior and properties may change. See [Availability](/reference/responsive-widgets#availability).
 :::
 
 A Zone is a layout container that lives inside a [Section](/reference/responsive-widgets/section). It holds your widgets and stacks them in rows. Use Zones to group related widgets, such as the fields of a form or a set of stats. Turn on **Use as a form** to collect the values of the input widgets inside the Zone.

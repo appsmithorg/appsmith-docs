@@ -1,5 +1,5 @@
 ---
-title: Chat (ALPHA)
+title: Chat (PREVIEW)
 sidebar_label: Chat
 hide_title: true
 description: The Chat widget shows a conversation from your data and runs your query or JS Object when users send a message.
@@ -9,7 +9,7 @@ toc_max_heading_level: 3
 <!-- vale off -->
 
 <div className="tag-wrapper">
- <h1>Chat (ALPHA)</h1>
+ <h1>Chat (PREVIEW)</h1>
 
 <Tags
 tags={[
@@ -21,8 +21,8 @@ tags={[
 
 <!-- vale on -->
 
-:::caution Alpha feature: invite only
-Responsive Widgets are in alpha and available by invitation only on Business and Enterprise plans. Behavior and properties may change. To request access, [open a support ticket](https://support.appsmith.com) and name the feature **Responsive Widgets (ALPHA)**.
+:::caution Preview feature
+Responsive Widgets are in preview and included in every Business and Enterprise plan. Behavior and properties may change. See [Availability](/reference/responsive-widgets#availability).
 :::
 
 The Chat widget shows a conversation and a message box. You control the conversation: bind the messages to your own data, and run your own AI query or JS Object when users send a message. Show the chat inline on the page, or as a floating chat bubble in a corner of the page.

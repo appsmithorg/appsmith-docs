@@ -1,5 +1,5 @@
 ---
-title: Tabs (ALPHA)
+title: Tabs (PREVIEW)
 sidebar_label: Tabs
 hide_title: true
 description: The Tabs widget groups widgets into panels and lets users switch between them with a tab strip.
@@ -9,7 +9,7 @@ toc_max_heading_level: 3
 <!-- vale off -->
 
 <div className="tag-wrapper">
- <h1>Tabs (ALPHA)</h1>
+ <h1>Tabs (PREVIEW)</h1>
 
 <Tags
 tags={[
@@ -21,8 +21,8 @@ tags={[
 
 <!-- vale on -->
 
-:::caution Alpha feature: invite only
-Responsive Widgets are in alpha and available by invitation only on Business and Enterprise plans. Behavior and properties may change. To request access, [open a support ticket](https://support.appsmith.com) and name the feature **Responsive Widgets (ALPHA)**.
+:::caution Preview feature
+Responsive Widgets are in preview and included in every Business and Enterprise plan. Behavior and properties may change. See [Availability](/reference/responsive-widgets#availability).
 :::
 
 The Tabs widget groups widgets into panels. Each tab has its own panel, and users switch panels with the tab strip. Use it to split a long page into sections, for example **Details**, **Orders**, and **Settings**.

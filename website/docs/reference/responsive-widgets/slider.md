@@ -1,5 +1,5 @@
 ---
-title: Slider (ALPHA)
+title: Slider (PREVIEW)
 sidebar_label: Slider
 hide_title: true
 description: The Slider widget lets users pick a number, a range, or a category by dragging a thumb along a track.
@@ -9,7 +9,7 @@ toc_max_heading_level: 3
 <!-- vale off -->
 
 <div className="tag-wrapper">
- <h1>Slider (ALPHA)</h1>
+ <h1>Slider (PREVIEW)</h1>
 
 <Tags
 tags={[
@@ -21,8 +21,8 @@ tags={[
 
 <!-- vale on -->
 
-:::caution Alpha feature: invite only
-Responsive Widgets are in alpha and available by invitation only on Business and Enterprise plans. Behavior and properties may change. To request access, [open a support ticket](https://support.appsmith.com) and name the feature **Responsive Widgets (ALPHA)**.
+:::caution Preview feature
+Responsive Widgets are in preview and included in every Business and Enterprise plan. Behavior and properties may change. See [Availability](/reference/responsive-widgets#availability).
 :::
 
 The Slider widget lets users drag a thumb along a track to set a value. It has three modes. **Number** picks one number, **Range** picks a start and an end number, and **Category** picks one item from a list, for example a size.

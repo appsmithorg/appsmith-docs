@@ -1,5 +1,5 @@
 ---
-title: Number Input (ALPHA)
+title: Number Input (PREVIEW)
 sidebar_label: Number Input
 hide_title: true
 description: The Number Input widget lets users enter a number, with optional minimum and maximum values.
@@ -9,7 +9,7 @@ toc_max_heading_level: 3
 <!-- vale off -->
 
 <div className="tag-wrapper">
- <h1>Number Input (ALPHA)</h1>
+ <h1>Number Input (PREVIEW)</h1>
 
 <Tags
 tags={[
@@ -21,8 +21,8 @@ tags={[
 
 <!-- vale on -->
 
-:::caution Alpha feature: invite only
-Responsive Widgets are in alpha and available by invitation only on Business and Enterprise plans. Behavior and properties may change. To request access, [open a support ticket](https://support.appsmith.com) and name the feature **Responsive Widgets (ALPHA)**.
+:::caution Preview feature
+Responsive Widgets are in preview and included in every Business and Enterprise plan. Behavior and properties may change. See [Availability](/reference/responsive-widgets#availability).
 :::
 
 The Number Input widget is a field for numbers, such as a quantity or an age. You can set the lowest and highest values allowed.

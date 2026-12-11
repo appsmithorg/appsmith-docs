@@ -1,5 +1,5 @@
 ---
-title: Email Input (ALPHA)
+title: Email Input (PREVIEW)
 sidebar_label: Email Input
 hide_title: true
 description: The Email Input widget lets users enter an email address and checks its format.
@@ -9,7 +9,7 @@ toc_max_heading_level: 3
 <!-- vale off -->
 
 <div className="tag-wrapper">
- <h1>Email Input (ALPHA)</h1>
+ <h1>Email Input (PREVIEW)</h1>
 
 <Tags
 tags={[
@@ -21,8 +21,8 @@ tags={[
 
 <!-- vale on -->
 
-:::caution Alpha feature: invite only
-Responsive Widgets are in alpha and available by invitation only on Business and Enterprise plans. Behavior and properties may change. To request access, [open a support ticket](https://support.appsmith.com) and name the feature **Responsive Widgets (ALPHA)**.
+:::caution Preview feature
+Responsive Widgets are in preview and included in every Business and Enterprise plan. Behavior and properties may change. See [Availability](/reference/responsive-widgets#availability).
 :::
 
 The Email Input widget is a text field for an email address. It checks that the value looks like an email address. You can add your own regular expression on top of that check.
