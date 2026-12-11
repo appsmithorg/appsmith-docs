@@ -60,7 +60,12 @@ From **v2.7.3**, the Appsmith image no longer includes Temporal. Workflows run o
 - Runs that ran on Temporal do not appear in **Run History**.
 - Appsmith ignores `APPSMITH_WORKFLOW_NATIVE_ENGINE` and every `APPSMITH_TEMPORAL_*` variable, such as `APPSMITH_TEMPORAL_URL` and `APPSMITH_TEMPORAL_PASSWORD`. You can delete them from `docker.env` or your Helm values.
 
-The upgrade leaves Temporal's data in PostgreSQL: the `temporal` and `temporal_visibility` schemas and the `temporal` database role. Appsmith no longer uses them. You can drop them to free space. Before you do, [back up PostgreSQL](/getting-started/setup/instance-management/backup-and-restore/backup-instance), and drop them only if you won't roll back to an earlier version. An earlier version starts Temporal again and needs this data.
+The upgrade leaves Temporal's data in PostgreSQL. Appsmith no longer uses it. What is left depends on your setup:
+
+- **Embedded PostgreSQL:** the `temporal` and `temporal_visibility` schemas and the `temporal` database role.
+- **External PostgreSQL** (`APPSMITH_KEYCLOAK_DB_URL` is set): the `temporal` and `temporal_visibility` schemas only. They belong to the Keycloak database user. Keep that user, because Keycloak still uses it.
+
+You can drop this data to free space. Drop it only if you won't roll back to an earlier version, because an earlier version starts Temporal again and needs this data. Before you drop anything, back up PostgreSQL separately: `appsmithctl backup` does not include it. See [PostgreSQL for Keycloak](/getting-started/setup/deployment-architecture#postgresql-for-keycloak-important).
 
 ## If the server does not start
 
