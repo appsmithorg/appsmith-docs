@@ -167,7 +167,9 @@ If you disconnect SAML and set it up again, the new setup goes through the same 
 | **Native SAML is on, waiting for a first sign-in** | Native SAML serves, and nobody has signed in with it yet. | Sign in once with SAML. |
 | **Native SAML is verified** | A user signed in with native SAML using the current configuration. | Nothing. |
 | **SAML is back on Keycloak** | SAML went from native SAML back to Keycloak. | See the entry's text for why, and what brings native SAML back. |
-| **Native SAML runs without Keycloak** | From v2.8.1. Keycloak is off, and native SAML signs users in with the configuration it copied last. The entry names the day of that copy. | Nothing. To change SAML, see [Run native SAML without Keycloak](#run-native-saml-without-keycloak). |
+| **Native SAML runs without Keycloak** | From v2.8.1. Keycloak is off, and the last copy failed because Keycloak didn't answer. It shows in place of **Native SAML could not be prepared**, and names the day of the copy that native SAML uses. | Nothing. To change SAML, see [Run native SAML without Keycloak](#run-native-saml-without-keycloak). |
+
+In any other state while native SAML runs without Keycloak, the entry keeps its title and adds a line that starts "The embedded Keycloak is off", with the day of the last copy.
 
 When Keycloak is off but native SAML can't run without it, the entry adds a warning that names what's missing. See [Run native SAML without Keycloak](#run-native-saml-without-keycloak).
 
@@ -334,7 +336,7 @@ If any of them is missing, Appsmith keeps copying from Keycloak, and every copy 
 To turn Keycloak off:
 
 1. Run v2.8.1 or later with `APPSMITH_SAML_ENGINE=native` and Keycloak on. Wait until the **Keycloak account links copied** row in Admin central shows a time after the restart.
-2. Set `APPSMITH_DISABLE_EMBEDDED_KEYCLOAK=1` and restart Appsmith. Admin central shows **Native SAML runs without Keycloak**.
+2. Set `APPSMITH_DISABLE_EMBEDDED_KEYCLOAK=1` and restart Appsmith. The native SAML entry in Admin central says that the embedded Keycloak is off, and names the day of the copy that native SAML uses. If the last copy failed because Keycloak didn't answer, the entry's title is **Native SAML runs without Keycloak**.
 3. To change SAML settings later, remove the variable and restart Appsmith, make the change, and wait until Admin central shows the new copy. Then set the variable and restart again.
 
 While Keycloak is off:
@@ -346,7 +348,7 @@ While Keycloak is off:
 - The SAML settings page can't show the settings, because it reads them from Keycloak.
 - A session timeout change isn't written to Keycloak. Native SAML doesn't read it, so nothing needs doing.
 - You can't disable users in Keycloak's admin console. Block users at the IdP instead. See [Users disabled in Keycloak](#users-disabled-in-keycloak).
-- If a SAML save on an earlier version left **Native sign-in paused**, the pause stays until Appsmith starts once with Keycloak on. Admin central shows a warning that says so.
+- If a SAML save on an earlier version left **Native sign-in paused**, the pause stays until Appsmith starts once with Keycloak on and a copy completes. Admin central shows a warning that says so.
 
 Keep Keycloak's data. A SAML change, or a [rollback to Keycloak](#roll-back-to-keycloak), needs Keycloak on.
 

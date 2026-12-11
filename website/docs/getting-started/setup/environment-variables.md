@@ -177,7 +177,7 @@ APPSMITH_SAML_ENGINE=keycloak
 
 Set to `1` to keep the bundled Keycloak from starting in the Appsmith container. Only the exact value `1` turns Keycloak off. Restart Appsmith after you change it.
 
-SAML on the Keycloak engine needs Keycloak, and so do SAML setup and SAML changes in **Admin Settings**. From v2.8.1, native SAML can sign users in with Keycloak off, when `APPSMITH_SAML_ENGINE` is `native` and native SAML has copied Keycloak's account links. See [Run native SAML without Keycloak](/getting-started/setup/instance-management/native-saml-migration#run-native-saml-without-keycloak).
+SAML on the Keycloak engine needs Keycloak, and so do SAML setup and SAML changes in **Admin Settings**. From v2.8.1, native SAML can sign users in with Keycloak off, when `APPSMITH_SAML_ENGINE` is `native` and a copy of Keycloak's account links finished while native SAML was serving. See [Run native SAML without Keycloak](/getting-started/setup/instance-management/native-saml-migration#run-native-saml-without-keycloak).
 
 ```bash
 APPSMITH_DISABLE_EMBEDDED_KEYCLOAK=1
