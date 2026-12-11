@@ -245,7 +245,7 @@ You can't bind this property to a value. With **Show rows as cards**:
 
 - The card title is the first column with readable text and a value. Columns that hold a URL, an image, a checkbox, a switch, or a button can't be the title. A card with no such value is titled **Row N**, where N is its row number.
 - Cards are read-only. To let phone users edit, use a row action or a form bound to the selected row.
-- Cards have no header, so a bar above them holds **Select all rows on page** and a **Sort by** control.
+- Cards have no header, so a bar above them holds a **Sort by** control. With [**Enable multi-row selection**](#enable-multi-row-selection-boolean) and [**Row selection checkboxes**](#row-selection-checkboxes-boolean) on, it also holds **Select all rows on page**.
 - The card titles are one tab stop. Use the Up and Down arrow keys, Home, and End to move between them.
 - The table switches back to columns at 536px, so a table that is close to 520px wide doesn't keep switching.
 
