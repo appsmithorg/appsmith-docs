@@ -10,7 +10,7 @@ This page provides information for connecting your application to a GraphQL API 
 
 Authenticated GraphQL API datasources share configuration fields with the Authenticated API datasource. For a reference guide of the fields for configuring your Authenticated GraphQL API, see [Authenticated API](/connect-data/reference/authenticated-api).
 
-When the datasource has authentication, headers, query parameters, or the Appsmith signature, Appsmith sends them only to the scheme, host, and port of the datasource URL. A query whose path or pagination URL points elsewhere fails, and a redirect elsewhere is followed without them. See [Requests stay on the datasource URL](/connect-data/reference/authenticated-api#requests-stay-on-the-datasource-url).
+When the datasource has authentication, headers, query parameters, or the Appsmith signature, Appsmith sends them only to the scheme, host, and port of the datasource URL. A query whose URL or path points elsewhere fails, and a redirect elsewhere is followed without them. See [Requests stay on the datasource URL](/connect-data/reference/authenticated-api#requests-stay-on-the-datasource-url).
 
 <ZoomImage
   src="/img/graphql-datasource-config.png" 

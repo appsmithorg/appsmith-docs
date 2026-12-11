@@ -54,7 +54,7 @@ This page covers self-hosted instances where SAML is configured.
 
 ## Native engine on v2.8.0 {#native-engine-on-v280}
 
-On v2.8.0, `APPSMITH_SAML_ENGINE=native` makes every SAML sign-in fail, because the SAML response from your IdP goes to Keycloak instead of the Appsmith server. When `APPSMITH_SAML_ENGINE` is unset or `keycloak`, sign-in isn't affected. v2.8.1 fixes this.
+On v2.8.0, `APPSMITH_SAML_ENGINE=native` makes every SAML sign-in fail, because the SAML response from your IdP goes to Keycloak instead of the Appsmith server. When `APPSMITH_SAML_ENGINE` is unset, `auto`, or `keycloak`, sign-in isn't affected. v2.8.1 fixes this.
 
 If you set `native`, upgrade to v2.8.1 or later instead of v2.8.0. If you're already on v2.8.0, upgrade to v2.8.1. If you can't upgrade yet, remove `APPSMITH_SAML_ENGINE` and restart Appsmith. Appsmith then chooses the engine, so sign-in can go back to Keycloak until native SAML is ready. See [How Appsmith chooses the engine](#how-appsmith-chooses-the-engine).
 
