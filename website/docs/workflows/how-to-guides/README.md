@@ -32,6 +32,6 @@ After changing workflow code or queries, select **Deploy** before testing an app
 | --- | --- |
 | Test inputs and diagnose failed queries during development. | [Debug Workflows](/workflows/how-to-guides/debug-workflow) |
 | Inspect deployed runs, review activity logs, or stop a run. | [Run History](/workflows/reference/run-history) |
-| Understand execution engine changes and remaining Temporal runs. | [Native workflow engine](/workflows/how-to-guides/native-workflow-engine) |
+| Learn how workflows run and what to check when you upgrade from v2.5.x. | [Native workflow engine](/workflows/how-to-guides/native-workflow-engine) |
 
 For trigger configuration and API details, see [Workflow Triggers](/workflows/reference/workflow-triggers), [Workflow Queries](/workflows/reference/workflow-queries), and [Workflow Functions](/workflows/reference/workflow-functions).

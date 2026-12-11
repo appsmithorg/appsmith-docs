@@ -38,7 +38,7 @@ Appsmith is replacing Keycloak with native SAML. The environment variable `APPSM
 
 A later release removes Keycloak. Appsmith copies your SAML configuration from Keycloak every time it starts and after every SAML change in **Admin Settings**, so native SAML uses the same settings.
 
-Native SAML does not use PostgreSQL for sign-in. During the transition, Keycloak still runs for configuration synchronization and rollback. Keep its PostgreSQL database available and backed up while Keycloak uses it, and retain PostgreSQL for any remaining Temporal workflow runs. See [PostgreSQL for Keycloak and Temporal](/getting-started/setup/deployment-architecture#postgresql-for-keycloak-and-temporal-important).
+Native SAML does not use PostgreSQL for sign-in. During the transition, Keycloak still runs for configuration synchronization and rollback. Keep its PostgreSQL database available and backed up while Keycloak uses it. See [PostgreSQL for Keycloak](/getting-started/setup/deployment-architecture#postgresql-for-keycloak-important).
 
 This page covers self-hosted instances where SAML is configured.
 

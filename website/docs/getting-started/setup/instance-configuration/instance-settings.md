@@ -4,7 +4,7 @@ The Instance Settings section allows administrators to configure core properties
 
 Use this section to personalize the instance, control administrative access, and ensure environment-level configurations are consistent across deployments. These settings are accessible only to users with Instance Administrator privileges.
 
-For upcoming release communications that need administrator attention, see [Admin central](/getting-started/setup/instance-configuration/admin-central). That page is informational and is listed under **Instance** in Admin Settings.
+To see the instance version and release notes, review notices that need administrator attention, or complete upgrade checkpoints, see [Admin central](/getting-started/setup/instance-configuration/admin-central). It is listed under **Instance** in Admin Settings.
 
 <ZoomImage
   src="/img/instace-settings.png" 

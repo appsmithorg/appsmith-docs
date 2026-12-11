@@ -92,7 +92,7 @@ For runs on the [native workflow engine](/workflows/how-to-guides/native-workflo
 
 ## Terminate a run
 
-You can stop a workflow run that is still in progress, including a run that is waiting for an approval. This works for deployed runs and for test runs, whether the run is on the [native workflow engine](/workflows/how-to-guides/native-workflow-engine) or on Temporal.
+You can stop a workflow run that is still in progress, including a run that is waiting for an approval. This works for deployed runs and for test runs.
 
 1. Open the run details. For a deployed run, open **Run History** and select the run. For a test run, the run details appear after you click **Run**, as described in [Debug Workflows](/workflows/how-to-guides/debug-workflow).
 2. In the run details, on the **Workflow is executing, fetching logs...** row, click **Terminate run**. The button appears only while the run is in progress.
@@ -109,7 +109,7 @@ If Appsmith can't stop the run, for example because the run finished before you 
 
 ### Delete a workflow with active runs
 
-When you delete a workflow, Appsmith first tries to terminate its runs that are still in progress or waiting for an approval, on both the native workflow engine and Temporal. It then removes the workflow's approval requests, both pending and resolved.
+When you delete a workflow, Appsmith first tries to terminate its runs that are still in progress or waiting for an approval. It then removes the workflow's approval requests, both pending and resolved.
 
 If Appsmith can't stop the runs, or stopping them takes longer than about 15 seconds, the workflow is still deleted. Because of this step, deleting a workflow can take up to about 15 seconds longer to finish.
 

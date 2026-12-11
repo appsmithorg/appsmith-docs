@@ -6,9 +6,7 @@ description: Complete the v2.5.2 workflow engine checkpoint before upgrading to 
 
 Starting with **v2.5.0**, new workflow runs use Appsmith's native workflow engine. Runs that started before v2.5.0 continue on **Temporal**, and every **v2.5.x** release keeps Temporal running so those runs can complete. Install **v2.5.2** and complete this checkpoint before you upgrade to **v2.6**. If previous-engine approval runs are still open, v2.6 stops during startup.
 
-The native workflow engine does not require PostgreSQL. Keep PostgreSQL available until all runs already started on Temporal finish. Retain it if Keycloak still uses it.
-
-Set `APPSMITH_TEMPORAL_URL` to `disabled` to turn Temporal off. When that variable is unset, v2.6 starts Temporal. See [Environment variables](/getting-started/setup/environment-variables).
+The native workflow engine does not require PostgreSQL. While you run v2.5.x, keep PostgreSQL available until all runs already started on Temporal finish. Retain it if Keycloak still uses it.
 
 This page applies only to self-hosted instances. Appsmith Cloud does not use upgrade checkpoints.
 
@@ -53,6 +51,16 @@ Admin central moves the checkpoint to **Collected**. The entry shows the version
 />
 
 Under **Pending**, Admin central displays **No checkpoint pending. Nothing blocks your next upgrade.** You can now upgrade to v2.6.
+
+## After you upgrade to v2.7.3 or later
+
+From **v2.7.3**, the Appsmith image no longer includes Temporal. Workflows run only on the native workflow engine.
+
+- Runs that were still on Temporal do not continue.
+- Runs that ran on Temporal do not appear in **Run History**.
+- Appsmith ignores `APPSMITH_WORKFLOW_NATIVE_ENGINE` and every `APPSMITH_TEMPORAL_*` variable, such as `APPSMITH_TEMPORAL_URL` and `APPSMITH_TEMPORAL_PASSWORD`. You can delete them from `docker.env` or your Helm values.
+
+The upgrade leaves Temporal's data in PostgreSQL: the `temporal` and `temporal_visibility` schemas and the `temporal` database role. Appsmith no longer uses them. You can drop them to free space. Before you do, [back up PostgreSQL](/getting-started/setup/instance-management/backup-and-restore/backup-instance), and drop them only if you won't roll back to an earlier version. An earlier version starts Temporal again and needs this data.
 
 ## If the server does not start
 
