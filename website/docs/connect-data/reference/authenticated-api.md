@@ -24,6 +24,18 @@ The datasource configuration fields do not accept JavaScript code or bindings us
 
 The uniform resource locator (URL) specifies the address of the service or endpoint to which the requests will be made. This is typically the base URL of the REST API you are connecting to. If you wish to connect to a local database or API, see the [Connect Local Datasource](/connect-data/how-to-guides/how-to-work-with-local-apis-on-appsmith) guide.
 
+#### Requests stay on the datasource URL
+
+When the datasource has an authentication type other than **None**, a header, a query parameter, or **Send Appsmith signature header** turned on, Appsmith sends these settings only to the scheme, host, and port of the datasource URL:
+
+- The URL must give a fixed scheme, host, and port. If it doesn't, every query on the datasource fails with: "This datasource has authentication, headers, or query parameters, and its URL does not give a fixed scheme, host, and port."
+- A query whose path or pagination URL points to another scheme, host, or port fails before Appsmith sends it, with: "This datasource sends its authentication, headers, and query parameters only to the scheme, host, and port of the datasource URL." Change the path or the pagination URL so that the request stays on the datasource URL.
+- If the API redirects to another scheme, host, or port, Appsmith follows the redirect without the datasource authentication, headers, and signature.
+
+A URL without a scheme counts as `http`. If the API redirects `http` to `https`, the redirected request has no credentials. Enter the `https` URL, for example `https://api.example.com`.
+
+A datasource with none of these settings sends requests to any URL, as before.
+
 </dd>
 
 

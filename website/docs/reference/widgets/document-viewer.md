@@ -27,6 +27,14 @@ This property allows you to include a URL or base64-encoded content to view vari
 
 Additionally, you can populate the document by retrieving data from a source such as an API or Datasource Query. 
 
+The widget accepts `http` and `https` links, and base64 documents as `data:` URLs that contain `;base64,`. It doesn't load any other value, such as another URL scheme or a `data:` URL that isn't base64. The same applies to a URL set with `setURL()`. For such a value, the widget shows this error:
+
+```
+Only http and https document URLs are supported
+```
+
+The property pane marks the value with `Provided URL / Base64 is invalid.`
+
 :::info
 When using base64-encoded files larger than 1.5MB, the Document Viewer may encounter rendering issues. It is recommended to use direct URLs or reduce the file size for optimal performance.
 :::
@@ -102,7 +110,7 @@ Updates the URL of the document to be displayed in the Document Viewer widget.
 *Example*:
 
 ```js
-DocumentViewer1.setURL('<https://example.com/file.txt>')
+DocumentViewer1.setURL('https://example.com/file.txt')
 ```
 
 </dd>

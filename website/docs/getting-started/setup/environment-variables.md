@@ -150,6 +150,10 @@ Selects the SAML engine: the bundled Keycloak broker, or native SAML, built into
 | `keycloak` | Keycloak | Keycloak | Keycloak |
 | Any other value | Keycloak, with a warning in the server log | Keycloak, with a warning in the server log | Keycloak, with a warning in the server log |
 
+:::caution
+On v2.8.0, `native` makes every SAML sign-in fail, because the SAML response from your IdP goes to Keycloak instead of the Appsmith server. v2.8.1 fixes this. If you set `native`, use v2.8.1 or later. If you can't upgrade from v2.8.0 yet, remove the variable and restart Appsmith. See [Native engine on v2.8.0](/getting-started/setup/instance-management/native-saml-migration#native-engine-on-v280).
+:::
+
 On Helm, chart 3.9.5 and later leave this value empty. Charts 3.9.3 and 3.9.4 set it to `keycloak`, so an instance on those charts stays on Keycloak until you upgrade the chart or change the value.
 
 For the automatic choice, what keeps Keycloak, and rollback, see [Native SAML migration](/getting-started/setup/instance-management/native-saml-migration).

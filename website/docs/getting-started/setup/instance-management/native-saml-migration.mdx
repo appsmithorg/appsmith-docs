@@ -36,6 +36,10 @@ Appsmith is replacing Keycloak with native SAML. The environment variable `APPSM
 | v2.7.3 | Keycloak is the default. Set `native` to switch, or `auto` to let Appsmith choose. |
 | v2.8.0 and later | Native SAML is the default, with automatic switching once migration checks pass. Appsmith chooses the engine automatically. It moves sign-in to native SAML by itself once native SAML can serve it, and keeps Keycloak until then. Set `keycloak` to stay on Keycloak. |
 
+:::caution
+On v2.8.0, `APPSMITH_SAML_ENGINE=native` makes every SAML sign-in fail. Use v2.8.1 or later. See [Native engine on v2.8.0](#native-engine-on-v280).
+:::
+
 A later release removes Keycloak. Appsmith copies your SAML configuration from Keycloak every time it starts and after every SAML change in **Admin Settings**, so native SAML uses the same settings.
 
 Native SAML does not use PostgreSQL for sign-in. During the transition, Keycloak still runs for configuration synchronization and rollback. Keep its PostgreSQL database available and backed up while Keycloak uses it. See [PostgreSQL for Keycloak](/getting-started/setup/deployment-architecture#postgresql-for-keycloak-important).
@@ -48,12 +52,18 @@ This page covers self-hosted instances where SAML is configured.
 - **The SAML button stays the same.** Native SAML signs users in to their existing Appsmith accounts.
 - **SAML changes in Admin Settings still go to Keycloak first.** Appsmith then copies them, so Keycloak stays current if you roll back.
 
+## Native engine on v2.8.0 {#native-engine-on-v280}
+
+On v2.8.0, `APPSMITH_SAML_ENGINE=native` makes every SAML sign-in fail, because the SAML response from your IdP goes to Keycloak instead of the Appsmith server. When `APPSMITH_SAML_ENGINE` is unset or `keycloak`, sign-in isn't affected. v2.8.1 fixes this.
+
+If you set `native`, upgrade to v2.8.1 or later instead of v2.8.0. If you're already on v2.8.0, upgrade to v2.8.1. If you can't upgrade yet, remove `APPSMITH_SAML_ENGINE` and restart Appsmith. Appsmith then chooses the engine, so sign-in can go back to Keycloak until native SAML is ready. See [How Appsmith chooses the engine](#how-appsmith-chooses-the-engine).
+
 ## Before you upgrade to v2.8.0
 
 - **To stay on Keycloak**, set `APPSMITH_SAML_ENGINE=keycloak` before you upgrade. See [Set the SAML engine](#set-the-saml-engine).
 - **If you switched back to Keycloak on v2.7.0 to v2.7.2**, and then changed SAML or disconnected it while still on v2.7.0 to v2.7.2, Appsmith no longer has a record of that choice. Set `keycloak` before you upgrade if you want to stay. A switch back made on v2.7.3 is kept.
 - **If you use Helm charts 3.9.3 or 3.9.4**, the chart sets `keycloak`. The instance stays on Keycloak until you upgrade the chart or change the value. Chart 3.9.5 and later leave the value empty. A value you set in your own values file is kept. Docker's `docker.env` file never set it.
-- **If native SAML already serves** (you set `native` on v2.7.0 to v2.7.3), native SAML keeps serving. If you remove the variable, Appsmith keeps native SAML. After the upgrade, check Admin central for new required actions.
+- **If native SAML already serves** (you set `native` on v2.7.0 to v2.7.3), native SAML keeps serving. If you remove the variable, Appsmith keeps native SAML. After the upgrade, check Admin central for new required actions. Upgrade to v2.8.1 or later, not v2.8.0: on v2.8.0, `native` makes every SAML sign-in fail. See [Native engine on v2.8.0](#native-engine-on-v280).
 - **If native SAML already serves and you added an email importer in Keycloak**: after the upgrade, test a returning user whose email changed at the IdP, and check that they reach the expected account.
 
 ## How Appsmith chooses the engine
@@ -230,6 +240,10 @@ Changes on the IdP side, such as a new IdP signing certificate, don't require a 
 | Use Keycloak | `keycloak` | `keycloak`, or remove the variable | `keycloak`, or remove the variable |
 
 Set the value and restart Appsmith.
+
+:::caution
+On v2.8.0, `native` makes every SAML sign-in fail. Use v2.8.1 or later. See [Native engine on v2.8.0](#native-engine-on-v280).
+:::
 
 <Tabs groupId="appsmithplatforms" queryString="current-platform">
 

@@ -35,7 +35,7 @@ The name of the page or URL you want to navigate to. For widget events, you can 
 * For App Page: `{{navigateTo('NewPage', {}, 'SAME_WINDOW');}}`
 * For External URL: `{{navigateTo('www.appsmith.com', {}, 'SAME_WINDOW');}}`
 
-
+An external URL without a scheme opens with `https://`. `navigateTo()` opens an external URL only when its scheme is `http`, `https`, `mailto`, `tel`, `sms`, or `ftp`. Any other scheme, such as `javascript:` or a desktop app link like `slack://`, fails with the error "Enter a valid URL or page name". Navigation to a page of the app is unchanged.
 
 </dd>
 

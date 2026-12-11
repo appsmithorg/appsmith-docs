@@ -11,6 +11,8 @@ The Raw command allows you to write custom queries using the MongoDB database co
 The syntax for MongoDB database commands differs slightly from the MongoDB collection methods you may be familiar with. For more information, see [Query and Write Operation Commands](https://docs.mongodb.com/manual/reference/command/nav-crud/) available on the official MongoDB documentation.
 :::
 
+When you bind values with `{{ }}`, [Smart BSON substitution](/connect-data/reference/query-settings#smart-bson-substitution) decides how each value is sent. A bound string becomes a MongoDB data type such as `ObjectId` only when the whole value is one literal of that type, for example `ObjectId("507f1f77bcf86cd799439011")`.
+
 ### Basic raw query
 
 ```bash
