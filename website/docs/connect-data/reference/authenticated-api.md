@@ -34,7 +34,7 @@ When the datasource has an authentication type other than **None**, a header, a 
 
 A URL without a scheme counts as `http`. If the API redirects `http` to `https`, the redirected request has no credentials. Enter the `https` URL, for example `https://api.example.com`.
 
-A datasource with none of these settings sends requests to any URL, as before.
+A datasource with none of these settings sends requests to any URL.
 
 </dd>
 

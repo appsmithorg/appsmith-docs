@@ -24,4 +24,4 @@ You do not need to change your workflow code or the way you trigger workflows.
 
 ## Upgrade from v2.5.x or earlier
 
-From **v2.7.3**, Appsmith no longer includes Temporal, the engine that ran workflows before v2.5.0. If you upgrade from v2.5.x or earlier, first complete the [v2.5.2 workflow engine transition](/getting-started/setup/instance-management/upgrade-checkpoint-v2.5.0-temporal) checkpoint. That page also covers runs that started on Temporal and the PostgreSQL data Temporal left behind.
+From **v2.7.3**, Appsmith no longer includes Temporal, the engine that ran workflows before v2.5.0. If you upgrade from v2.5.x or earlier, first complete the [v2.5.2 workflow engine transition](/getting-started/setup/instance-management/upgrade-checkpoint-v2.5.0-temporal) checkpoint. That page also covers runs that started on Temporal, turning Temporal off on v2.6 to v2.7.2, and the PostgreSQL data Temporal left behind.

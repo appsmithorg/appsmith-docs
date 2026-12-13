@@ -103,7 +103,7 @@ Use the full URL if you need an ACL username, the `redis-cluster://` scheme, or 
    Replace `<host>` and `<password>` with your connection details, and change the port if your instance uses a different one. If the password contains `$`, write it as `$$`. Remove `APPSMITH_REDIS_TLS` if your instance doesn't use encryption in transit. AWS ElastiCache with an AUTH token, Azure Cache for Redis, and GCP Memorystore with in-transit encryption need it.
 
    :::caution
-   Don't put these variables in `docker.env`. If `APPSMITH_REDIS_HOST` is in `docker.env`, Appsmith ignores the `APPSMITH_REDIS_PASSWORD` and `APPSMITH_REDIS_URL` in that file and connects without a password.
+   Don't put these variables in `docker.env`. When `APPSMITH_REDIS_HOST` is set, wherever you set it, Appsmith ignores any `APPSMITH_REDIS_PASSWORD` and `APPSMITH_REDIS_URL` in `docker.env`. If the password is only in `docker.env`, Appsmith connects without one. Set `APPSMITH_REDIS_PASSWORD` under `environment`, as shown above.
    :::
 
 2. Recreate the container:

@@ -88,7 +88,7 @@ For high availability and scalability, Appsmith configures certain components as
 
 #### PostgresDB Appsmith database
 
-PostgreSQL stores data for **Keycloak** only when Keycloak is in use. Keycloak uses it for user and session data for SAML SSO before switching to native SAML. Native SAML is available from **v2.7.0**, is the default from **v2.8.0** once migration checks pass, and does not require PostgreSQL. Workflows do not use PostgreSQL.
+PostgreSQL stores data for **Keycloak** when Keycloak is in use. Keycloak uses it for user and session data for SAML SSO before switching to native SAML. Native SAML is available from **v2.7.0**, is the default from **v2.8.0** once migration checks pass, and does not require PostgreSQL. From **v2.7.3**, workflows do not use PostgreSQL. On earlier versions, the embedded Temporal process also stores workflow data in it, unless Temporal is turned off. See [v2.5.2 workflow engine transition](/getting-started/setup/instance-management/upgrade-checkpoint-v2.5.0-temporal).
 
 ### Application Load Balancer (ALB)
 
@@ -123,7 +123,7 @@ Persistent volumes (for example AWS EFS or other attached storage) hold configur
 
 ### PostgreSQL for Keycloak (important)
 
-PostgreSQL is **not** Appsmith’s primary application database (MongoDB is). Appsmith uses this PostgreSQL instance only for **Keycloak-based SAML SSO**. Keycloak stores authentication and session data in PostgreSQL before switching to [native SAML](/getting-started/setup/instance-management/native-saml-migration). Native SAML does not require PostgreSQL. It is available from **v2.7.0** and is the default from **v2.8.0**, with automatic switching once migration checks pass. Keep PostgreSQL available while Keycloak still uses it for configuration synchronization or rollback.
+PostgreSQL is **not** Appsmith’s primary application database (MongoDB is). From **v2.7.3**, Appsmith uses this PostgreSQL instance only for **Keycloak-based SAML SSO**. Before v2.7.3, the embedded Temporal process also stores workflow data in it, unless Temporal is turned off. Keycloak stores authentication and session data in PostgreSQL before switching to [native SAML](/getting-started/setup/instance-management/native-saml-migration). Native SAML does not require PostgreSQL. It is available from **v2.7.0** and is the default from **v2.8.0**, with automatic switching once migration checks pass. Keep PostgreSQL available while Keycloak still uses it for configuration synchronization or rollback.
 
 If you use **Keycloak**, losing PostgreSQL can disrupt SSO. Plan backups while Keycloak depends on this database.
 

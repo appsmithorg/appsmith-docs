@@ -52,6 +52,12 @@ Admin central moves the checkpoint to **Collected**. The entry shows the version
 
 Under **Pending**, Admin central displays **No checkpoint pending. Nothing blocks your next upgrade.** You can now upgrade to v2.6.
 
+## Turn Temporal off on v2.6 to v2.7.2 {#turn-temporal-off}
+
+On v2.6 to v2.7.2, Appsmith starts the embedded Temporal process unless you turn it off. A fresh air-gapped install turns it off for you. Leave Temporal on while any run that started on Temporal is still in progress. While Temporal is on, keep PostgreSQL available, because Temporal stores its data there.
+
+To turn Temporal off, set `APPSMITH_TEMPORAL_URL` to `disabled` in `docker.env` or your Helm values, and restart Appsmith. The value is not case-sensitive. To turn Temporal back on, remove the variable and restart Appsmith.
+
 ## After you upgrade to v2.7.3 or later
 
 From **v2.7.3**, the Appsmith image no longer includes Temporal. Workflows run only on the native workflow engine.

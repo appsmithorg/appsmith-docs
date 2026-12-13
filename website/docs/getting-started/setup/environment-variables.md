@@ -803,6 +803,20 @@ APPSMITH_DISABLE_INTERCOM=true
 ```
 </dd>
 
+### Workflows
+
+##### `APPSMITH_TEMPORAL_URL`
+
+<dd>
+
+On v2.6 to v2.7.2, set this to `disabled` to keep the embedded Temporal process from starting. The value is not case-sensitive. From v2.7.3, Appsmith doesn't include Temporal and ignores this variable. See [Turn Temporal off on v2.6 to v2.7.2](/getting-started/setup/instance-management/upgrade-checkpoint-v2.5.0-temporal#turn-temporal-off).
+
+```yaml
+APPSMITH_TEMPORAL_URL=disabled
+```
+
+</dd>
+
 ### Help menu
 
 Use the following environment variables to control the Help (?) icon and its menu items. Each variable applies only to the instance where you set it, so you can hide the Help icon on a production instance and keep it on development or test instances. When `APPSMITH_DISABLE_HELP_ICON` is `true`, the whole Help menu is hidden, including the items the other two variables control. To also turn off in-app chat and support-info recording elsewhere in Appsmith, set those variables as well.

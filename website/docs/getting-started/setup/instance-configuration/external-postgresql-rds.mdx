@@ -8,7 +8,7 @@ import TabItem from '@theme/TabItem';
 
 # Configure External PostgreSQL (AWS RDS)
 
-Appsmith uses PostgreSQL only for Keycloak-based SAML SSO. [Workflows](/workflows/how-to-guides/native-workflow-engine) do not use PostgreSQL.
+From **v2.7.3**, Appsmith uses PostgreSQL only for Keycloak-based SAML SSO, and [workflows](/workflows/how-to-guides/native-workflow-engine) do not use it. On earlier versions, the embedded Temporal process also uses this database, unless Temporal is turned off. See [Turn Temporal off on v2.6 to v2.7.2](/getting-started/setup/instance-management/upgrade-checkpoint-v2.5.0-temporal#turn-temporal-off).
 
 Native SAML does not require PostgreSQL. It is available from **v2.7.0** and is the default from **v2.8.0**, with automatic switching once migration checks pass. See [native SAML](/getting-started/setup/instance-management/native-saml-migration) for configuration overrides and migration steps. Keep PostgreSQL available while Keycloak still uses it for configuration synchronization or rollback.
 
