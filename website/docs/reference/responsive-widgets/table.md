@@ -207,6 +207,8 @@ Shows the **Columns** menu in the table toolbar. Users can change the row spacin
 
 Shows the saved views menu. Default: on.
 
+Views are kept in the viewer's browser for each app, page, and table. So a copy of the app, such as a fork or an import, and another page with the same table keep their own views. Views saved by an earlier version of the table carry over once.
+
 </dd>
 
 #### Fullscreen button `boolean`
@@ -225,6 +227,33 @@ Sets how the table height works. Options:
 
 - **Fixed (scroll inside)** (default): the table keeps its height and scrolls inside.
 - **Auto (grow with content)**: the table grows with its rows.
+
+</dd>
+
+#### When the table is narrow `string`
+
+<dd>
+
+Sets what the table shows when it is less than 520px wide. Options:
+
+- **Collapse columns** (default): the table keeps as many columns as fit and moves the rest into each row's details. For details, see [Narrow tables](#narrow-tables).
+- **Show rows as cards**: each row shows as a card with a title, then the label and full value of each other visible column.
+
+<!-- TODO(screenshot): a table below 520px wide with When the table is narrow set to Show rows as cards, showing the select-all and Sort by bar and two cards with made-up data -->
+
+You can't bind this property to a value. With **Show rows as cards**:
+
+- The card title is the first column with readable text and a value. Columns that hold a URL, an image, a checkbox, a switch, or a button can't be the title. A card with no such value is titled **Row N**, where N is its row number.
+- Cards are read-only. To let phone users edit, use a row action or a form bound to the selected row.
+- Cards have no header, so a bar above them holds a **Sort by** control. With [**Enable multi-row selection**](#enable-multi-row-selection-boolean) and [**Row selection checkboxes**](#row-selection-checkboxes-boolean) on, it also holds **Select all rows on page**.
+- The card titles are one tab stop. Use the Up and Down arrow keys, Home, and End to move between them.
+- The table switches back to columns at 536px, so a table that is close to 520px wide doesn't keep switching.
+
+The table keeps columns, even with **Show rows as cards**, in these cases:
+
+- It is grouped or is a tree table.
+- A row is being added.
+- It renders only the rows on screen. With [**Virtualized rows**](#virtualized-rows-string) set to **Always**, that is every table with rows. With **Auto (past 100 rows)**, it is a table with more than 100 rows on a page, so turn on pagination or lower the page size to use cards.
 
 </dd>
 
@@ -311,6 +340,32 @@ You cannot turn off export, and hiding it would not restrict access to the data.
 :::
 
 </dd>
+
+### Column widths
+
+Drag the edge of a column header to resize the column. A column is never narrower than 60px or wider than 2000px.
+
+- In the editor, including preview, the new width becomes the app's width, so every viewer starts with it. Undo (Cmd/Ctrl+Z) reverts a resize.
+- In a published app, the width is kept for that viewer in their browser, for that app and page, so it stays after a reload. It doesn't change the app, and it doesn't follow the viewer to another device.
+
+To resize with the keyboard, open the column's menu with the **⋯** button in its header, then choose **Make column wider** or **Make column narrower**. Each changes the width by 40px. The menu stays open, so you can choose again, and a screen reader reads the new width. The same editor and published-app rules apply as for dragging. At 60px or 2000px, the item stays in the menu but is unavailable.
+
+The width is a minimum. When the table has spare width, a column can look wider than its set width, so a step can look smaller than 40px.
+
+In a published app, viewers can return to the app's widths:
+
+- **Reset column width** in a column's menu resets that column. It shows once the viewer has changed that column's width.
+- **Reset column widths** in the **Columns** menu resets every column. It shows once the viewer has changed a width.
+
+A selected saved view applies its own widths. Resizing a column then replaces the view's width for that column and keeps the viewer's other widths.
+
+### Narrow tables
+
+The table fits its width and doesn't scroll sideways. It keeps the first column, then goes through pinned columns and then the others in order, and keeps each one that still fits. A column that doesn't fit moves into the row's details, and a narrower column after it can still show. So column order decides what a phone shows: put first a short column that tells rows apart. If a column you widen no longer fits, it moves into the row's details.
+
+Below 520px wide, long values wrap onto more lines so they can be read in full. A table that renders only the rows on screen cuts long values off instead, because those rows must all have the same height. So in a narrow table like this, each row gets a **Show details for row N** button. The details list every column in view, then the columns moved into the row's details, each with its full value. Hidden columns aren't listed, and child rows of a tree table have no button.
+
+To show each row's values in full as a card instead, see [When the table is narrow](#when-the-table-is-narrow-string).
 
 ### Grouping
 
@@ -553,7 +608,11 @@ Adds plain CSS to this table. Rules apply only inside the table, and `&` is the 
 - `.anvil-table__row`
 - `.anvil-table__row--alt`
 - `.anvil-table__cell`
-- `.anvil-table__card`
+- `.anvil-table__cards`: the card list, when the table shows rows as cards
+- `.anvil-table__cards-toolbar`: the select-all and sort bar above the cards
+- `.anvil-table__card`: a card, which also has `.anvil-table__row`
+- `.anvil-table__card-title`: a card's title
+- `.anvil-table__card-field`: one label and value on a card
 - `.anvil-table__toolbar`
 - `.anvil-table__footer`
 

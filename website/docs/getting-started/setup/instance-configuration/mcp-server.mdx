@@ -417,7 +417,7 @@ A client can prefill a widget with the signed-in user's name, email, or username
 
 ### Tables, validation, and events
 
-- **Table columns:** a client can add columns to an existing table or update them. A button or icon button column can open a modal or run an action for the row that was clicked, for example to open an edit form for that row.
+- **Table columns:** a client can add columns to an existing table or update them. A button or icon button column can open a modal or run an action for the row that was clicked, for example to open an edit form for that row. When a client sets columns, Appsmith suggests a width for each one by its type: 120px for a number column, 140px for a date column, and 220px for a URL column or a text column whose key contains `email`, `url`, `link`, or `website`. Other columns keep the 150px default. A width already on the table, such as one a builder set by dragging, is kept. A client can't set a column width itself. A client can also set `narrowLayout: "cards"` to show each row as a card when the table is narrow. For details, see [When the table is narrow](/reference/responsive-widgets/table#when-the-table-is-narrow-string).
 - **Input validation:** in addition to the existing formats, an input can accept letters only, letters and numbers only, or initials (2 to 4 letters). These formats accept only the letters A to Z, so a value with an accented letter, such as "José", is invalid. An input can also require a minimum or maximum length. An input uses either a named format or a length rule, not both.
 - **Events:** a client can run actions when the selection changes in a radio group or checkbox group, and when the selected options change in a multiselect.
 
