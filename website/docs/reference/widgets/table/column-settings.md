@@ -130,9 +130,9 @@ This property defines the maximum number of decimal places permitted. You can se
 
 This property determines how the currency is displayed. It offers two options:
 
-- **Standard**: Displays the full currency value (e.g., $1,000.00).
+- **Standard**: Displays the full currency value (for example, $1,000.00).
 
-- **Compact**: Displays the currency in a shorter format (e.g., $1K for 1,000).
+- **Compact**: Displays the currency in a shorter format (for example, $1K for 1,000).
 
 This setting is applicable only when the column type is set to Currency.
 

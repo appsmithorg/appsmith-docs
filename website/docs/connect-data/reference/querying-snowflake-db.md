@@ -26,7 +26,7 @@ To locate your organization name and account details on the Snowflake dashboard,
 
 Account Name: `gv14678.central-india.azure`
 
-The account name can contain only letters, numbers, periods (`.`), hyphens (`-`), and underscores (`_`). Appsmith refuses any other character when you save the datasource and when it connects, with the error "Account name can contain only letters, numbers, periods, hyphens, and underscores."
+This value can contain only letters, numbers, periods (`.`), hyphens (`-`), and underscores (`_`). Appsmith refuses any other character when you save the datasource and when it connects, with the error "Account name can contain only letters, numbers, periods, hyphens, and underscores."
 
 
 

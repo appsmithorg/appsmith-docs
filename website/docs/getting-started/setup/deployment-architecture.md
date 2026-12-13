@@ -63,7 +63,7 @@ The **Node.js Backend** is a lightweight server that handles several key feature
 #### Caddy
 
 **Caddy** acts as a web server and reverse proxy for Appsmith:
-  - Caddy routes requests to appropriate backend services, whether for static assets (e.g., JavaScript, CSS, images) or dynamic content.
+  - Caddy routes requests to appropriate backend services, whether for static assets (for example, JavaScript, CSS, images) or dynamic content.
   - It handles SSL termination, ensuring secure communication between the user and the backend services.
   - For path-unidentified requests, Caddy serves the `index.html` page, allowing the React frontend to handle routing in a typical single-page application (SPA) fashion.
 
