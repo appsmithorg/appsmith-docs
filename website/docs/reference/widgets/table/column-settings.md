@@ -36,7 +36,7 @@ This property allows you to select the appropriate column type for your Table da
 
 - **Switch**: A toggle feature that allows you to turn an item on or off, representing binary values. This column type supports inline editing, allowing direct text updates when the Editable property is enabled.
 
-- **URL**: Treats the cell value as a hyperlink, allowing clicks on the cell to open the corresponding URL in a new browser tab. Ensure to include both the domain and suffix of the URL for proper functionality.
+- **URL**: Treats the cell value as a hyperlink, allowing clicks on the cell to open the corresponding URL in a new browser tab. Ensure to include both the domain and suffix of the URL for proper functionality. The cell links `http`, `https`, `mailto`, `tel`, `sms`, and `ftp` URLs, and relative URLs. A value with any other scheme, such as `javascript:` or a desktop app link like `slack://`, shows as plain text.
 
 - **Video**: Displays videos directly within the Table. You can add videos by providing a source file path or URL from supported platforms like YouTube, Facebook, Twitch, and others, enhancing multimedia engagement.
 
@@ -130,9 +130,9 @@ This property defines the maximum number of decimal places permitted. You can se
 
 This property determines how the currency is displayed. It offers two options:
 
-- **Standard**: Displays the full currency value (e.g., $1,000.00).
+- **Standard**: Displays the full currency value (for example, $1,000.00).
 
-- **Compact**: Displays the currency in a shorter format (e.g., $1K for 1,000).
+- **Compact**: Displays the currency in a shorter format (for example, $1K for 1,000).
 
 This setting is applicable only when the column type is set to Currency.
 

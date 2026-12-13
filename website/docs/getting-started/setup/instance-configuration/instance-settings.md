@@ -4,7 +4,7 @@ The Instance Settings section allows administrators to configure core properties
 
 Use this section to personalize the instance, control administrative access, and ensure environment-level configurations are consistent across deployments. These settings are accessible only to users with Instance Administrator privileges.
 
-For upcoming release communications that need administrator attention, see [Admin central](/getting-started/setup/instance-configuration/admin-central). That page is informational and is listed under **Instance** in Admin Settings.
+To see the instance version and release notes, review notices that need administrator attention, or complete upgrade checkpoints, see [Admin central](/getting-started/setup/instance-configuration/admin-central). It is listed under **Instance** in Admin Settings.
 
 <ZoomImage
   src="/img/instace-settings.png" 
@@ -21,7 +21,7 @@ For upcoming release communications that need administrator attention, see [Admi
 <dd>
 
 The Instance name is the display name of your Appsmith deployment and appears in various places across the UI, including the login page and application headers.
-This helps users recognize which environment they’re working in—especially helpful when managing multiple deployments (e.g., staging vs production).
+This helps users recognize which environment they’re working in—especially helpful when managing multiple deployments (for example, staging vs production).
 
 </dd>
 
@@ -55,7 +55,7 @@ For setup instructions, refer to the [Google Maps Setup](/getting-started/setup/
 
 <dd>
 
-Use the Custom Domain setting to configure a personalized URL for your self-hosted Appsmith instance. This replaces the default Appsmith-generated domain (e.g., `app.appsmith.com`) with a branded domain of your choice (e.g., `internal.techcorp.com`).
+Use the Custom Domain setting to configure a personalized URL for your self-hosted Appsmith instance. This replaces the default Appsmith-generated domain (for example, `app.appsmith.com`) with a branded domain of your choice (for example, `internal.techcorp.com`).
 
 Configuring a custom domain improves trust, ensures a consistent user experience, and is especially important in enterprise environments where teams access internal tools via known URLs.
 
@@ -79,7 +79,7 @@ For complete steps and DNS configuration guidance, refer to the [Custom Domain S
 
 <dd>
 
-Enable Atomic Pushes to ensure that Git operations from Appsmith are performed as single, all-or-nothing transactions. When enabled, any updates made to your Appsmith application (e.g., changes to queries, UI, or logic) are pushed to the connected Git repository as a unified commit.
+Enable Atomic Pushes to ensure that Git operations from Appsmith are performed as single, all-or-nothing transactions. When enabled, any updates made to your Appsmith application (for example, changes to queries, UI, or logic) are pushed to the connected Git repository as a unified commit.
 
 This ensures consistency by preventing partial updates—either all changes are applied successfully, or none are. Atomic pushes reduce the risk of broken states, especially in collaborative or automated workflows.
 
@@ -137,15 +137,15 @@ For more details on configuring an external Redis instance, see the [Custom Redi
 
 The Connection Pool Size controls how many concurrent database connections Appsmith can open per datasource. This value directly affects how efficiently Appsmith interacts with your databases, especially under high load.
 
-When Appsmith runs queries, it opens connections to your backend databases (e.g., PostgreSQL, MySQL, MongoDB). These connections are managed in a pool. The connection pool ensures that connections are reused efficiently rather than opening and closing them for every query.
+When Appsmith runs queries, it opens connections to your backend databases (for example, PostgreSQL, MySQL, MongoDB). These connections are managed in a pool. The connection pool ensures that connections are reused efficiently rather than opening and closing them for every query.
 
 - **Range**: 5 to 50 connections
 
 *Recommendations:*
 
-- **Lower values** (e.g., 5–10): Suitable for small teams or development environments. Setting this too low can cause queries to wait or time out if the pool is exhausted.
+- **Lower values** (for example, 5 to 10): Suitable for small teams or development environments. Setting this too low can cause queries to wait or time out if the pool is exhausted.
 
-- **Higher values** (e.g., 30–50): Useful for large teams or production apps with multiple parallel data operations. Setting this too high without sufficient backend resources (e.g., database limits, memory) may result in connection errors or degraded performance.
+- **Higher values** (for example, 30 to 50): Useful for large teams or production apps with multiple parallel data operations. Setting this too high without sufficient backend resources (for example, database limits, memory) may result in connection errors or degraded performance.
 
 - Match the pool size to your database's max connections and application concurrency needs.
 

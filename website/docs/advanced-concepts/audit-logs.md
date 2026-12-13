@@ -57,6 +57,7 @@ Each logged item has several data points that describe that event, including ref
 | **instanceSettings** | Names of the instance settings that changed. Set on `instance_setting.updated` events. | List of setting names, such as `anvilTheme` |
 | **anvilTheme** | The [organization theme for Responsive apps](/reference/responsive-widgets/organization-theme) before and after the change. Set only on `instance_setting.updated` events that change the theme, including a restore of the previous theme. An empty object means there was no theme. | `oldValue`, `newValue` |
 | **allowCustomCss** | Whether builders can add custom CSS to Responsive widgets, before and after the change. Set only on `instance_setting.updated` events that change this setting. A setting that was never changed counts as `true`. | `oldValue`, `newValue` |
+| **supportDiagnostics** | The sections included in a [support diagnostics](/product/support#download-instance-diagnostics) download, and whether the ZIP was protected with a password. Set only on `support_diagnostics.exported` events. | `sectionIds`, `encrypted` |
 | **metadata**  | Platform details, such as the Appsmith version.                                  | `appsmithVersion`, `createdAt`            |
 
 An example of a log item is given below:
@@ -195,6 +196,7 @@ The following table shows the events that appear in Appsmith's audit logs. In an
 | **group.remove_users**       | Logged when users are removed from a user group.                                                                                                                   |
 | **approved_analytics_policy.updated** | Logged when an administrator changes the [approved analytics](/getting-started/setup/instance-configuration/approved-analytics) switch or the list of approved measurement IDs. |
 | **approved_analytics_settings.updated** | Logged when an app author changes an app's or a page's [approved analytics](/getting-started/setup/instance-configuration/approved-analytics) settings. |
+| **support_diagnostics.exported** | Logged when an administrator downloads the diagnostics ZIP from the [Support page](/product/support#download-instance-diagnostics). Records the IDs of the included sections in `sectionIds`, and in `encrypted` whether the ZIP was protected with a password. The browser reports the download, so the entry is an activity record. Viewing sections on the Support page without downloading doesn't log this event. |
 
 ## Change audit log retention
 

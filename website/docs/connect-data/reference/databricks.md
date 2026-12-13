@@ -50,6 +50,8 @@ jdbc:databricks://<server-hostname>:443;httpPath=<http-path>[;<setting1>=<value1
 
 * `[;<setting1>=<value1>;<setting2>=<value2>;<settingN>=<valueN>]`: Additional optional settings and their corresponding values. These settings can include authentication details, catalog, schema, etc.
 
+Appsmith refuses a JDBC URL that sets `StagingAllowedLocalPaths`, in any letter case, with the error "The JDBC URL cannot set StagingAllowedLocalPaths. Remove it from the URL." It also refuses a URL that the Databricks driver can't read, with the error "The JDBC URL could not be read. Check that it follows the Databricks JDBC URL format." Appsmith checks the URL when you save the datasource and when it connects.
+
 Learn more about [JDBC URL](https://docs.databricks.com/en/integrations/jdbc/authentication.html)
 
 </dd>
@@ -72,6 +74,8 @@ Learn more about [Personal access tokens](https://docs.databricks.com/en/dev-too
 <dd>
 
 This property specifies the server hostname or IP address of your Databricks workspace. Example, `dbc-dbtest-ea55.cloud.databricks.com`
+
+The host can't contain semicolons (`;`), equals signs (`=`), or control characters. Appsmith refuses such a host with the error "Host cannot contain semicolons, equals signs, or control characters."
 
 </dd>
 
