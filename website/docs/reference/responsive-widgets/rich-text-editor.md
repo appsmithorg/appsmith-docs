@@ -103,6 +103,8 @@ Stops users from editing the content. Default: off. Hidden when **Read only** is
 
 Lets users select and copy the content, but not edit it. **Read only** takes priority over **Disabled**. Default: off.
 
+Read only changes only what users can do in the widget. It does not protect your data, so keep validating changes in your queries.
+
 </dd>
 
 #### Animate loading `boolean`
@@ -237,6 +239,20 @@ Shows whether the widget is disabled.
 
 </dd>
 
+#### isReadOnly `boolean`
+
+<dd>
+
+Shows whether the widget is read only.
+
+*Example:*
+
+```js
+{{RichTextEditor1.isReadOnly}}
+```
+
+</dd>
+
 ## Methods
 
 Methods let you change the widget's properties from code, for example in a JS Object.
@@ -267,6 +283,20 @@ Turns editing on or off.
 
 ```js
 RichTextEditor1.setDisabled(true)
+```
+
+</dd>
+
+#### setReadOnly (param: boolean): Promise
+
+<dd>
+
+Turns **Read only** on or off.
+
+*Example:*
+
+```js
+RichTextEditor1.setReadOnly(true)
 ```
 
 </dd>

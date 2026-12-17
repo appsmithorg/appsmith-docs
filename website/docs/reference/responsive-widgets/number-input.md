@@ -90,7 +90,7 @@ The label shown above the field. Default: `Label`.
 
 ### Validation
 
-This section shows only when **Readonly** is off.
+This section shows only when **Read only** is off.
 
 #### Required `boolean`
 
@@ -160,7 +160,7 @@ The message shown when the **Regex** or **Valid** check fails.
 
 Adds a help icon next to the label. Users see this text when they open the help icon.
 
-This property shows only when **Readonly** is off.
+This property shows only when **Read only** is off.
 
 </dd>
 
@@ -170,7 +170,7 @@ This property shows only when **Readonly** is off.
 
 Text shown inside the field when it is empty.
 
-This property shows only when **Readonly** is off.
+This property shows only when **Read only** is off.
 
 </dd>
 
@@ -188,17 +188,21 @@ Controls whether the widget shows in the app. On by default.
 
 Stops users from typing in the field. Off by default.
 
-This property shows only when **Readonly** is off.
+This property shows only when **Read only** is off.
 
 </dd>
 
-#### Readonly `boolean`
+#### Read only `boolean`
 
 <dd>
 
-Lets users select the value but not change it. Readonly takes priority over **Disabled**. Off by default.
+Lets users select the value but not change it. **Read only** takes priority over **Disabled**. Off by default.
 
 When you turn this switch on in the property pane, the widget changes into a KeyValue widget that shows the value as read-only text. When you turn it off, the widget changes back to the type set in **Data type**.
+
+A read-only field shows no custom background and no custom border. It uses the custom **Text color** only when **Background** is empty, and the theme text color otherwise. To pick its color, set **Read-only text color** in [Custom styling](/reference/responsive-widgets/custom-styling).
+
+Read only changes only what users can do in the widget. It does not protect your data, so keep validating changes in your queries.
 
 </dd>
 
@@ -216,7 +220,7 @@ Shows a loading animation while the widget loads. On by default.
 
 Puts the cursor in the field when the page loads. Off by default.
 
-This property shows only when **Readonly** is off.
+This property shows only when **Read only** is off.
 
 </dd>
 
@@ -269,6 +273,22 @@ Sets the background of the input field box. Takes a theme color or a custom colo
 <dd>
 
 Sets the text color of the input field box. Takes a theme color or a custom color. When it is empty and **Background** is set, the widget picks a readable text color.
+
+</dd>
+
+#### Disabled text color `string`
+
+<dd>
+
+Sets the text color of the input field box while the widget is disabled. Takes a theme color or a custom color. When it is empty, the widget uses **Text color**, or the theme color.
+
+</dd>
+
+#### Read-only text color `string`
+
+<dd>
+
+Sets the text color of the input field box while the widget is read only. Takes a theme color or a custom color. When it is empty, the widget uses **Text color** if **Background** is empty, and the theme color otherwise.
 
 </dd>
 
@@ -428,7 +448,7 @@ NumberInput1.setDisabled(false)
 
 <dd>
 
-Turns **Readonly** on or off.
+Turns **Read only** on or off.
 
 *Example:*
 
@@ -468,7 +488,7 @@ NumberInput1.setValue("10")
 
 ## Events
 
-The **Events** section shows only when **Readonly** is off.
+The **Events** section shows only when **Read only** is off.
 
 #### onTextChanged
 

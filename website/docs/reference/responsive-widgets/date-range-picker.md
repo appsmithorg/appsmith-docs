@@ -147,7 +147,11 @@ Stops users from changing the range. Default: off.
 
 <dd>
 
-Stops users from editing the dates, but they can still select the text to copy it. Default: off.
+Stops users from editing the dates, but they can still select the text to copy it. The field has no border and no calendar button. Default: off.
+
+A read-only field shows no custom background and no custom border. It uses the custom **Text color** only when **Background** is empty, and the theme text color otherwise. To pick its color, set **Read-only text color** in [Custom styling](/reference/responsive-widgets/custom-styling).
+
+Read only changes only what users can do in the widget. It does not protect your data, so keep validating changes in your queries.
 
 </dd>
 
@@ -188,6 +192,22 @@ Sets the background of the input field box. Takes a theme color or a custom colo
 <dd>
 
 Sets the text color of the input field box. Takes a theme color or a custom color. When it is empty and **Background** is set, the widget picks a readable text color.
+
+</dd>
+
+#### Disabled text color `string`
+
+<dd>
+
+Sets the text color of the input field box while the widget is disabled. Takes a theme color or a custom color. When it is empty, the widget uses **Text color**, or the theme color.
+
+</dd>
+
+#### Read-only text color `string`
+
+<dd>
+
+Sets the text color of the input field box while the widget is read only. Takes a theme color or a custom color. When it is empty, the widget uses **Text color** if **Background** is empty, and the theme color otherwise.
 
 </dd>
 
@@ -311,6 +331,20 @@ Shows whether the widget is disabled.
 
 </dd>
 
+#### isReadOnly `boolean`
+
+<dd>
+
+Shows whether the widget is read only.
+
+*Example:*
+
+```js
+{{DateRangePicker1.isReadOnly}}
+```
+
+</dd>
+
 ## Methods
 
 Methods let you change the widget's properties from code, for example in a JS Object.
@@ -339,6 +373,20 @@ Turns the disabled state on or off.
 
 ```js
 DateRangePicker1.setDisabled(false)
+```
+
+</dd>
+
+#### setReadOnly (param: boolean): Promise
+
+<dd>
+
+Turns **Read only** on or off.
+
+*Example:*
+
+```js
+DateRangePicker1.setReadOnly(true)
 ```
 
 </dd>

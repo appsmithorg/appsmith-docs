@@ -189,6 +189,18 @@ Stops users from moving the slider. Default: off.
 
 </dd>
 
+#### Read only `boolean`
+
+<dd>
+
+Shows the value but stops users from moving the slider. The slider is not dimmed, as it is when disabled. The value bubble shows all the time, unless **Show value** is **Never**. Default: off.
+
+Keyboard users cannot reach a read-only slider.
+
+Read only changes only what users can do in the widget. It does not protect your data, so keep validating changes in your queries.
+
+</dd>
+
 #### Animate loading `boolean`
 
 <dd>
@@ -235,6 +247,20 @@ Shows whether the widget is visible.
 
 ```js
 {{Slider1.isVisible}}
+```
+
+</dd>
+
+#### isReadOnly `boolean`
+
+<dd>
+
+Shows whether the widget is read only.
+
+*Example:*
+
+```js
+{{Slider1.isReadOnly}}
 ```
 
 </dd>
@@ -309,6 +335,20 @@ Turns the disabled state on or off.
 
 ```js
 Slider1.setDisabled(false)
+```
+
+</dd>
+
+#### setReadOnly (param: boolean): Promise
+
+<dd>
+
+Turns **Read only** on or off.
+
+*Example:*
+
+```js
+Slider1.setReadOnly(true)
 ```
 
 </dd>

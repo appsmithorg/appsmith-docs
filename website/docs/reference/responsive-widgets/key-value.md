@@ -27,7 +27,7 @@ Responsive Widgets are in preview and included in every Business and Enterprise 
 
 The KeyValue widget shows a label with a value under it. Users can select the value but cannot change it. Use it to show record details, such as a customer's email or an order total.
 
-The KeyValue widget is a read-only Input widget. It starts with **Readonly** turned on. If you turn **Readonly** off in the property pane, the widget turns into an editable input widget of the matching data type.
+The KeyValue widget is a read-only Input widget. It starts with **Read only** turned on. If you turn **Read only** off in the property pane, the widget turns into an editable input widget of the matching data type.
 
 Widget type: `WDS_KEY_VALUE_WIDGET`
 
@@ -41,7 +41,7 @@ Widget type: `WDS_KEY_VALUE_WIDGET`
 
 ## Content properties
 
-These properties appear in the **Content** tab of the property pane. The list below shows the properties you see while **Readonly** is on.
+These properties appear in the **Content** tab of the property pane. The list below shows the properties you see while **Read only** is on.
 
 ### Type
 
@@ -95,13 +95,15 @@ Controls whether the widget is visible. Default: on.
 
 </dd>
 
-#### Readonly `boolean`
+#### Read only `boolean`
 
 <dd>
 
 Lets users select the value but not change it. Default: on.
 
 If you turn it off in the property pane, the widget turns into an editable input widget of the matching data type. That widget has more properties, such as validation and events.
+
+Read only changes only what users can do in the widget. It does not protect your data, so keep validating changes in your queries.
 
 </dd>
 
@@ -299,7 +301,7 @@ KeyValue1.setValue("jane@example.com")
 
 <dd>
 
-Sets whether the value is read-only.
+Turns **Read only** on or off.
 
 *Example:*
 

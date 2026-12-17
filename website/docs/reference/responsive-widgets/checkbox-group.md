@@ -128,6 +128,16 @@ Stops users from changing the checked options. Default: off.
 
 </dd>
 
+#### Read only `boolean`
+
+<dd>
+
+Shows the checked options but stops users from changing them, including through **Select all**. Users can still focus the options with the keyboard. Default: off.
+
+Read only changes only what users can do in the widget. It does not protect your data, so keep validating changes in your queries.
+
+</dd>
+
 #### Animate loading `boolean`
 
 <dd>
@@ -196,6 +206,20 @@ Shows whether the widget is disabled.
 
 ```js
 {{CheckboxGroup1.isDisabled}}
+```
+
+</dd>
+
+#### isReadOnly `boolean`
+
+<dd>
+
+Shows whether the widget is read only.
+
+*Example:*
+
+```js
+{{CheckboxGroup1.isReadOnly}}
 ```
 
 </dd>
@@ -270,6 +294,20 @@ Turns the disabled state on or off.
 
 ```js
 CheckboxGroup1.setDisabled(false)
+```
+
+</dd>
+
+#### setReadOnly (param: boolean): Promise
+
+<dd>
+
+Turns **Read only** on or off.
+
+*Example:*
+
+```js
+CheckboxGroup1.setReadOnly(true)
 ```
 
 </dd>

@@ -84,6 +84,16 @@ Stops users from turning the switch on or off. Default: off.
 
 </dd>
 
+#### Read only `boolean`
+
+<dd>
+
+Shows whether the switch is on but stops users from changing it. Users can still focus the switch with the keyboard. Default: off.
+
+Read only changes only what users can do in the widget. It does not protect your data, so keep validating changes in your queries.
+
+</dd>
+
 #### Animate loading `boolean`
 
 <dd>
@@ -162,6 +172,20 @@ Shows whether the widget is disabled.
 
 </dd>
 
+#### isReadOnly `boolean`
+
+<dd>
+
+Shows whether the widget is read only.
+
+*Example:*
+
+```js
+{{Switch1.isReadOnly}}
+```
+
+</dd>
+
 ## Methods
 
 Methods let you change the widget's properties from code, for example in a JS Object.
@@ -190,6 +214,20 @@ Turns the disabled state on or off.
 
 ```js
 Switch1.setDisabled(false)
+```
+
+</dd>
+
+#### setReadOnly (param: boolean): Promise
+
+<dd>
+
+Turns **Read only** on or off.
+
+*Example:*
+
+```js
+Switch1.setReadOnly(true)
 ```
 
 </dd>

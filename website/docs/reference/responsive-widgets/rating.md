@@ -101,6 +101,8 @@ Stops users from changing the rating. Default: off.
 
 Shows the rating but stops users from changing it. Default: off.
 
+Read only changes only what users can do in the widget. It does not protect your data, so keep validating changes in your queries.
+
 </dd>
 
 #### Animate loading `boolean`
@@ -199,6 +201,20 @@ Holds the current rating.
 
 </dd>
 
+#### isReadOnly `boolean`
+
+<dd>
+
+Shows whether the widget is read only.
+
+*Example:*
+
+```js
+{{Rating1.isReadOnly}}
+```
+
+</dd>
+
 ## Methods
 
 Methods let you change the widget's properties from code, for example in a JS Object.
@@ -227,6 +243,20 @@ Turns the disabled state on or off.
 
 ```js
 Rating1.setDisabled(false)
+```
+
+</dd>
+
+#### setReadOnly (param: boolean): Promise
+
+<dd>
+
+Turns **Read only** on or off.
+
+*Example:*
+
+```js
+Rating1.setReadOnly(true)
 ```
 
 </dd>
