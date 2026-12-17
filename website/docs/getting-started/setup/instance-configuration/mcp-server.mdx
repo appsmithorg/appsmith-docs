@@ -1,16 +1,12 @@
 ---
-description: Enable Appsmith's MCP Server (BETA), create a personal key, run it on more than one replica, connect AI clients such as Cursor, VS Code, Claude Code, Claude.ai, Claude Desktop, Codex, the ChatGPT desktop app, and Windsurf, build conditional forms, calculated values in responsive apps, SQL report queries, and email queries from the client, and copy queries between apps.
+description: Enable Appsmith's MCP Server, create a personal key, run it on more than one replica, connect AI clients such as Cursor, VS Code, Claude Code, Claude.ai, Claude Desktop, Codex, the ChatGPT desktop app, and Windsurf, build conditional forms, calculated values in responsive apps, SQL report queries, and email queries from the client, copy queries between apps, and turn workflow schedules on or off.
 toc_max_heading_level: 2
 ---
 
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 
-# MCP Server (BETA)
-
-:::caution Beta feature
-MCP Server is in beta. Its behavior, available tools, and client configuration may change. If you find an issue or have a suggestion, [submit a support ticket](https://support.appsmith.com) and identify the feature as **MCP Server (BETA)**. Never include an MCP key in a support ticket.
-:::
+# MCP Server
 
 Appsmith's Model Context Protocol (MCP) server lets compatible AI clients connect to Appsmith through a structured API. An MCP client can use the Appsmith capabilities available to the user who created its key, including working with apps and their resources.
 
@@ -33,12 +29,12 @@ MCP Server is off by default. The location of the setting depends on your Appsmi
 To enable MCP Server for a Business Cloud organization:
 
 1. Open **Admin Settings**.
-2. Under **Organisation**, select **MCP Server (BETA)**.
-3. Turn on **Enable MCP server**, and save the setting.
+2. Under **Organisation**, select **MCP Server**.
+3. Turn on **Enable MCP server**, and click **Save & Refresh**. The page reloads, and **MCP keys** appears under **Profile**.
 
 <ZoomImage
   src="/img/mcp-enable-business-cloud.png"
-  alt="MCP Server beta setting under Organisation in Business Cloud"
+  alt="MCP Server setting under Organisation in Business Cloud"
   caption="Enable MCP Server for a Business Cloud organization"
 />
 
@@ -47,13 +43,13 @@ To enable MCP Server for a Business Cloud organization:
 To enable MCP Server for a self-hosted Enterprise instance:
 
 1. Open **Admin Settings**.
-2. Under **Instance**, select **MCP Server (BETA)**.
+2. Under **Instance**, select **MCP Server**.
 3. Turn on **Enable MCP server**.
 4. Click **Save & Restart** to apply the setting.
 
 <ZoomImage
   src="/img/mcp-enable-self-hosted.png"
-  alt="MCP Server beta setting under Instance settings in a self-hosted Enterprise instance"
+  alt="MCP Server setting under Instance settings in a self-hosted Enterprise instance"
   caption="Enable MCP Server for a self-hosted Enterprise instance"
 />
 
@@ -377,7 +373,7 @@ Every Appsmith MCP tool describes itself to the client with standard MCP tool an
 
 - Read operations, such as listing workspaces or reading a page, run without a prompt. This includes running an action that Appsmith has verified as read-only against your datasource.
 - Non-destructive edits, such as building an app, adding a query, or hiding a page, run without a prompt. These changes are revision-checked and recorded, and they apply to the unpublished version of an existing app. `build_application` also deploys the first version of the new app it creates so that its viewer URL works; every later deploy goes through the `prepare_publish` and `confirm_publish` flow.
-- Destructive operations always use a two-step flow: a `prepare_*` tool that describes what is about to happen, followed by a `confirm_*` tool. The confirm step is the one the client asks you to approve. Deleting a page, query, API, or JS object; replacing the code of a JS object written in the editor; removing widgets from a page; deploying an app; rolling back a change; committing to Git; and running an action that can modify data all follow this flow. When replacing a JS object's code, the client cannot remove a function that the page still calls unless it explicitly acknowledges the broken calls. Replacing editor-written JS code requires MCP JS objects and MCP governance; if the client reports that these tools are unavailable, ask your Appsmith administrator to enable MCP JS objects and configure MCP governance.
+- Destructive operations always use a two-step flow: a `prepare_*` tool that describes what is about to happen, followed by a `confirm_*` tool. The confirm step is the one the client asks you to approve. Deleting a page, query, API, or JS object; replacing the code of a JS object written in the editor; removing widgets from a page; deploying an app; rolling back a change; committing to Git; running an action that can modify data; and turning a workflow schedule on or off all follow this flow. When replacing a JS object's code, the client cannot remove a function that the page still calls unless it explicitly acknowledges the broken calls. Replacing editor-written JS code requires MCP JS objects and MCP governance; if the client reports that these tools are unavailable, ask your Appsmith administrator to enable MCP JS objects and configure MCP governance.
 - Creating a Git branch and committing to Git push to your Git remote, so clients treat them as operations that reach outside Appsmith and ask for approval.
 
 To remove widgets, the client calls `prepare_remove_widgets` and then `confirm_remove_widgets`. The prepare step lists every widget that will be removed, including everything inside a container, so you can review the full extent of the removal before you approve it. One removal can name up to 20 widgets, and each named widget is removed with everything inside it. `patch_widgets` does not remove widgets: it refuses a remove operation and directs the client to `prepare_remove_widgets`. Widgets on a page built from sections and zones can't be removed with `prepare_remove_widgets` and `confirm_remove_widgets`.
@@ -655,16 +651,18 @@ An MCP client can create and edit [Appsmith Workflows](/workflows) and connect t
 
 | Tool | What it does |
 | --- | --- |
-| `list_workflows` | Lists the workflows in a workspace, with each workflow's ID, name, and whether it has been deployed. |
-| `read_workflow` | Reads a workflow's name, deploy state, logic, and queries. Logic written in the editor comes back as its source, and each query's SQL text, or REST method, path, query parameters, and body, comes back as written, including any secret typed into it. It never returns query headers or datasource configuration. |
+| `list_workflows` | Lists the workflows in a workspace, with each workflow's ID, name, whether it has been deployed, and `activeSchedules`, the number of its schedules that are on. It does not report the webhook trigger. |
+| `read_workflow` | Reads a workflow's name, deploy state, logic, and queries. Logic written in the editor comes back as its source, and each query's SQL text, or REST method, path, query parameters, and body, comes back as written, including any secret typed into it. It never returns query headers or datasource configuration. It also returns the workflow's `triggers`: each schedule's ID, name, state (`on`, `off`, or `unknown`), cron expressions, and time zone, for up to 50 schedules, and whether the webhook trigger is on. It never returns a schedule's trigger data or the webhook token. |
 | `create_workflow` | Creates a workflow in a workspace, optionally with its logic. |
 | `rename_workflow` | Renames a workflow. |
 | `update_workflow_logic` | Replaces the workflow's logic, its `Main` JS object. The logic must define `executeWorkflow(data)`, where `data` is the trigger data. Any code written in the editor is replaced. |
 | `create_workflow_query` | Adds a SQL query to a workflow, on a datasource in the workflow's workspace. The query reads one table, with no joins, CASE, or WITH. |
 | `create_workflow_rest_api` | Adds a REST API call to a workflow, on a REST datasource in the workflow's workspace. |
 | `create_workflow_trigger` | Adds a query to an app page that starts a workflow when an app event runs it. See [Start a workflow from an app](#start-a-workflow-from-an-app). |
+| `prepare_set_workflow_schedule_state` | Describes turning one existing schedule of a workflow on or off. It changes nothing. See [Turn a schedule on or off](#turn-a-schedule-on-or-off). |
+| `confirm_set_workflow_schedule_state` | Turns the schedule on or off after you approve the change. |
 
-An MCP client can't run, test, deploy, schedule, or delete a workflow, and it can't set up webhook triggers or approvals. A workflow built through MCP goes live only after someone deploys it in the Appsmith editor.
+An MCP client can't run, test, deploy, or delete a workflow, and it can't set up approvals. It can turn an existing schedule on or off, but it can't create, edit, or delete a schedule. It also can't turn the webhook trigger on or off: turning it off deletes its API key, and turning it on issues a new token, which would break the webhook's callers. A workflow built through MCP goes live only after someone deploys it in the Appsmith editor.
 
 Logic that a client writes can log a value with `console.log`. In a workflow, the value goes to the [run history](/workflows/reference/run-history). In an app's JS object, it goes to the viewer's browser console. Never log secrets, tokens, or personal data.
 
@@ -682,6 +680,16 @@ Logic that a client writes can log a value with `console.log`. In a workflow, th
 :::caution Validate the trigger data
 Anyone who can run the app can start the workflow and change the payload that the query sends. Write the workflow so that it checks every value it receives before it acts on it.
 :::
+
+### Turn a schedule on or off
+
+An MCP client can turn an existing [scheduled trigger](/workflows/reference/workflow-triggers#scheduled-trigger) of a workflow on or off, for example to stop a workflow that posts a report every evening. The client reads the schedule IDs with `read_workflow`, then uses the [two-step approval flow](#how-clients-ask-for-approval): `prepare_set_workflow_schedule_state` and then `confirm_set_workflow_schedule_state`.
+
+- **Requirements.** These tools require MCP governance. Without it, the client can read a workflow's triggers but can't change them. If the client reports that the tools are unavailable, ask your Appsmith administrator to configure MCP governance. You also need permission to edit the workflow.
+- **No deploy.** The change takes effect at once. A schedule runs the workflow's deployed version, so deploy the workflow in the editor before you turn a schedule on.
+- **Approval.** The prompt names the schedule, its cron expression, and the workflow, and states the new state. If you turn a schedule on and the workflow has never been deployed, the prompt says so.
+- **Refusals.** The change is refused if the schedule changed in the editor after the client prepared it, or while the approval prompt was open; the client must prepare it again. It is also refused if the schedule is already in the requested state, or if the workflow has no schedule with that ID.
+- **Unconfirmed result.** If Appsmith doesn't report the new state after the change, the client is told to read the workflow again before it retries, because the schedule may have changed.
 
 ## Manage MCP keys
 
@@ -722,6 +730,11 @@ If an administrator disables a user's Appsmith account, requests made with that 
 | The client reports "…holds a computed value, and a widget that holds a computed value cannot be read by another widget's setting" | The change binds a setting to a widget that holds a calculated value. Calculate the value in the query and bind both widgets to the query, or repeat the calculation on the second widget, if that setting accepts one. See [Calculated values](#calculated-values). |
 | The client reports "…cannot take a computed value" | The setting doesn't accept a calculated value, or the table has a column that can't show calculated rows. Use one of the settings listed in [Calculated values](#calculated-values), or change the column or bind the table directly to a query. |
 | A workflow tool reports that Workflows are not available on your plan | Your plan doesn't include Workflows. Contact sales@appsmith.com to enable them. |
+| `prepare_set_workflow_schedule_state` or `confirm_set_workflow_schedule_state` is not available | MCP governance is not configured. Ask your Appsmith administrator to configure MCP governance. See [Turn a schedule on or off](#turn-a-schedule-on-or-off). |
+| The client reports that a workflow has no schedule with that ID | The schedule was deleted, or the ID is wrong. Ask the client to read the workflow again with `read_workflow` and use an ID from its triggers. |
+| The client reports that a schedule is already on or off | The schedule is already in the requested state. Nothing was changed. |
+| The client reports a `revision_conflict` error when it turns a schedule on or off | The schedule changed in the editor after the client prepared the change. Ask the client to prepare the change again. |
+| The client reports `operation_failed` after it turns a schedule on or off | Appsmith didn't confirm the new state. Ask the client to read the workflow with `read_workflow` to check the schedule's state before it tries again. |
 | `create_workflow_trigger` reports that the workflow is not in the application's workspace | An app can start only a workflow in its own workspace. Move the workflow into the app's workspace, or create the workflow there. |
 | `create_workflow_trigger` reports that you cannot run the workflow | Your Appsmith user can't run the workflow. Ask a workspace administrator for permission to run it. |
 | `create_workflow_trigger` reports that a widget is not on the page | A payload value names a widget that isn't on the page. Check the widget name, or add the widget to the page first. |
@@ -730,4 +743,4 @@ If an administrator disables a user's Appsmith account, requests made with that 
 | The client reports "this email has attachments set in the editor" | A client can't rewrite an email that has attachments, because that would remove them. Change the email in the editor. |
 | The client reports that an email query "could not be pinned to manual run behaviour" | The query may still be in the app and may run on page load. In the editor, set its run behavior to **Manual** or delete it, and then ask the client to retry. |
 
-Because MCP Server is in beta, please [open a ticket in the Appsmith Support Portal](https://support.appsmith.com) for connection problems, unexpected behavior, or feature suggestions. Include your Appsmith version, deployment type, AI client name and version, and steps to reproduce the issue. Redact keys and other secrets from screenshots, logs, and configuration files. For more information, see [Support at Appsmith](/product/support).
+[Open a ticket in the Appsmith Support Portal](https://support.appsmith.com) for connection problems, unexpected behavior, or feature suggestions. Include your Appsmith version, deployment type, AI client name and version, and steps to reproduce the issue. Never include an MCP key in a support ticket, and redact keys and other secrets from screenshots, logs, and configuration files. For more information, see [Support at Appsmith](/product/support).

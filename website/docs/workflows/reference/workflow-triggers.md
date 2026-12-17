@@ -121,6 +121,8 @@ After configuring the schedule, click the **Save Schedule** button to confirm yo
 
 Once you have saved the schedule, toggle the **Schedule Trigger** switch to enable it. Verify that the workflow is deployed before enabling its schedule. After later code or query edits, deploy again; saving a schedule does not publish those edits.
 
+An AI client connected through MCP Server can also turn an existing schedule on or off after you approve the change. See [Turn a schedule on or off](/getting-started/setup/instance-configuration/mcp-server#turn-a-schedule-on-or-off).
+
 ## See also
 
 - [Debug workflow](/workflows/how-to-guides/debug-workflow) - Learn to debug workflows during development.
