@@ -56,16 +56,28 @@ If the ID doesn't meet these rules, Appsmith shows an **Invalid Database ID** er
 
 <dd>
 
-Service account credentials are used to authenticate your queries to Firestore. To obtain them:
+The JSON key of a Google service account, used to authenticate your queries to Firestore. This field accepts only a service account key, which has `"type": "service_account"` and includes `client_email`, `private_key`, and `private_key_id`. To obtain one:
 
-1. In the Firebase console, navigate to **Project Settings** > **Service accounts**, and click Generate new private key to download the JSON file.
+1. Create a key in either of these places:
+    - In the Google Cloud console, go to **IAM & Admin** > **Service accounts**, select the service account, open **Keys**, and add a JSON key.
+    - In the Firebase console, go to **Project Settings** > **Service accounts**, and click **Generate new private key**.
 
 2. Open the downloaded JSON file and copy its contents.
 
-3. Paste the copied credentials into the **Service account credentials** field in your Appsmith datasource configuration.
+3. Paste the copied key into the **Service account credentials** field in your Appsmith datasource configuration.
 
+Paste the key exactly as Google provides it. If the key has a `token_uri`, it must be one of Google's token endpoints, such as `https://oauth2.googleapis.com/token`. If it has a `universe_domain`, it must be `googleapis.com`.
 
 </dd>
+
+:::caution
+The **Service account credentials** field doesn't accept other Google credential types, such as user credentials, workload identity federation, or service account impersonation, or a key edited to point at other endpoints. A datasource that holds one of these fails when you test it, save it, or run a query, with one of these messages:
+
+- "Use a service account key. The Service account credentials field accepts only the JSON key file of a Google service account..." when the credential isn't a service account key.
+- "The service account key has a token_uri or universe_domain outside Google Cloud's public endpoints..." when the key's `token_uri` or `universe_domain` isn't Google's.
+
+To fix it, create a service account key as described above, paste it into **Service account credentials**, and save the datasource.
+:::
 
 :::note
 If you change **Database URL**, **Project ID**, or **Database ID** on a saved datasource, enter the **Service account credentials** again before you test or save it. Otherwise, Appsmith shows the error "The datasource connection settings changed. Re-enter the credentials and try again."
@@ -123,7 +135,7 @@ Sorts query results by a column value. Expects a JSON array containing a single 
 
 <dd>
 
-Sets a record that acts as a starting cursor for pagination in Firestore. Expects an object that is a whole document, i.e. a document that was returned from a prior query. For example, you can pass the last record from the most recent execution of a query:
+Sets a record that acts as a starting cursor for pagination in Firestore. Expects an object that is a whole document, that is, a document returned by a prior query. For example, you can pass the last record from the most recent execution of a query:
 
 *Example:* 
 
@@ -143,7 +155,7 @@ Each time the query is run, it fetches the next set of results that come after t
 
 <dd>
 
-Sets a record that acts as an ending cursor for pagination. Expects an object that is a whole document, i.e. a document that was returned from a prior query. For example, you can pass the first record from the most recent execution of a query:
+Sets a record that acts as an ending cursor for pagination. Expects an object that is a whole document, that is, a document returned by a prior query. For example, you can pass the first record from the most recent execution of a query:
 
 ```javascript
 {{ user_Table.tableData[0] }}

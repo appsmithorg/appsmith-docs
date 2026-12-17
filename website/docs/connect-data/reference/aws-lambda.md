@@ -23,18 +23,23 @@ Authentication Type refers to the method used to verify the identity of users or
 
 *Options:*
 
-* **AWS access key:** AWS Access Key is a set of credentials, comprising an Access Key ID and a Secret Access Key, used to authenticate AWS service 
+* **AWS access key:** AWS Access Key is a set of credentials, comprising an Access Key ID and a Secret Access Key, used to authenticate AWS service. Both **Access key** and **Secret key** are required.
 
-* **Instance role:**  Instance Role is an IAM role assigned to an EC2 instance, determining the permissions the instance has when making requests to AWS services.
+* **Instance role:**  Instance Role is an IAM role assigned to an EC2 instance, determining the permissions the instance has when making requests to AWS services. Available only on self-hosted instances. On Appsmith Cloud, the datasource shows "Instance role is not supported for cloud hosting. Please choose a different authentication type."
 
+Appsmith accepts only these two options. A datasource with any other authentication type, or with **AWS access key** and an empty key, is reported as invalid when you save it, and its connection test and queries fail.
 
 </dd>
+
+:::caution
+If an AWS Lambda query or datasource shows "Invalid authentication mechanism provided. Please choose valid authentication type.", open the datasource and select the **Authentication type** again, even if it already shows **AWS access key**. Then fill in its fields and save the datasource.
+:::
 
 #### Access key
 
 <dd>
 
-Access keys are long-term credentials for an IAM user or the AWS account root user (e.g., `AKIAIOSFODNN7EXAMPL`). You can find and manage access keys in the AWS Management Console under the IAM section. 
+Access keys are long-term credentials for an IAM user or the AWS account root user, for example `AKIAIOSFODNN7EXAMPL`. You can find and manage access keys in the AWS Management Console under the IAM section. 
 
 For more information, refer to [Signing AWS API requests](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_aws-signing.html).
 

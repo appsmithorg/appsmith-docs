@@ -32,15 +32,28 @@ The following section is a reference guide that provides a complete description 
 
 #### Host Address
 
-<dd>The network location of your Redshift database. This can be a domain name or an IP address.</dd>
+<dd>
+
+The host name of your Redshift database, for example `myapp.abcde.redshift.net`. It can contain only letters, digits, dots, hyphens, and underscores. Don't include a protocol, port, or path; enter the port in [Port](#port). Otherwise, Appsmith shows "Invalid Redshift hostname. Use only letters, digits, dots, hyphens and underscores. Do not include a protocol, port or path."
+
+Appsmith connects to Redshift over TLS with certificate checks, so the host must present a trusted certificate. Use a host name that the server certificate covers. When you connect through an IP address, a DNS alias, or a tunnel whose name isn't on the certificate, the connection still succeeds but the driver logs a warning. A later Redshift JDBC driver release is expected to refuse these connections.
+
+</dd>
 
 #### Port
 
-<dd>The port number to connect to on the server. Appsmith connects to port <code>5439</code> by default if you do not specify one.</dd>
+<dd>The port number to connect to on the server, between <code>1</code> and <code>65535</code>. Appsmith connects to port <code>5439</code> by default if you do not specify one.</dd>
 
 #### Database name
 
-<dd>Name of the database you'd like to connect to.</dd>
+<dd>
+
+The exact name of the database you'd like to connect to. Appsmith sends the whole value as the database name, so don't add connection options or URL encoding:
+
+- Enter `dev`, not `dev?ssl=false`.
+- Enter `East Coast`, not `East%20Coast`.
+
+</dd>
 
 #### Username
 
