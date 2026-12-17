@@ -39,7 +39,7 @@ If an AWS Lambda query or datasource shows "Invalid authentication mechanism pro
 
 <dd>
 
-Access keys are long-term credentials for an IAM user or the AWS account root user (e.g., `AKIAIOSFODNN7EXAMPL`). You can find and manage access keys in the AWS Management Console under the IAM section. 
+Access keys are long-term credentials for an IAM user or the AWS account root user, for example `AKIAIOSFODNN7EXAMPL`. You can find and manage access keys in the AWS Management Console under the IAM section. 
 
 For more information, refer to [Signing AWS API requests](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_aws-signing.html).
 

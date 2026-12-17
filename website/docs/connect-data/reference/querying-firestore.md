@@ -135,7 +135,7 @@ Sorts query results by a column value. Expects a JSON array containing a single 
 
 <dd>
 
-Sets a record that acts as a starting cursor for pagination in Firestore. Expects an object that is a whole document, i.e. a document that was returned from a prior query. For example, you can pass the last record from the most recent execution of a query:
+Sets a record that acts as a starting cursor for pagination in Firestore. Expects an object that is a whole document, that is, a document returned by a prior query. For example, you can pass the last record from the most recent execution of a query:
 
 *Example:* 
 
@@ -155,7 +155,7 @@ Each time the query is run, it fetches the next set of results that come after t
 
 <dd>
 
-Sets a record that acts as an ending cursor for pagination. Expects an object that is a whole document, i.e. a document that was returned from a prior query. For example, you can pass the first record from the most recent execution of a query:
+Sets a record that acts as an ending cursor for pagination. Expects an object that is a whole document, that is, a document returned by a prior query. For example, you can pass the first record from the most recent execution of a query:
 
 ```javascript
 {{ user_Table.tableData[0] }}
