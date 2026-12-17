@@ -31,9 +31,7 @@ The section is the last one in the **Style** tab of the property pane. It starts
 
 Each widget has only the settings that fit it. The settings change one part of the widget, called the styled part. For example, on an Input they change the input field box, and on a Chart they change the outer card, not the chart. See [Settings by widget](#settings-by-widget).
 
-<ZoomImage src="/img/responsive-widgets/custom-styling.png" alt="Style tab of an Input widget with the Custom styling section open, showing Accent color, Background, Text color, Border color, Border width, Corners, and Custom CSS" caption="Custom styling section of an Input widget" />
-
-<!-- TODO(screenshot): refresh custom-styling.png to show Disabled text color and Read-only text color, then add both to the alt text -->
+<ZoomImage src="/img/responsive-widgets/custom-styling.png" alt="Style tab of an Input widget with the Custom styling section open, showing Accent color, Background, Text color, Disabled text color, Read-only text color, Border color, Border width, Corners, and Custom CSS" caption="Custom styling section of an Input widget" />
 
 ## How values work
 
