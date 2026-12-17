@@ -147,6 +147,8 @@ Shows help text or details next to the label.
 
 Sets the text shown when no option is selected. Default: `Select an item`.
 
+Hidden when **Read only** is on.
+
 </dd>
 
 #### Visible `boolean`
@@ -162,6 +164,18 @@ Controls whether the widget is visible when the app runs. Default: on.
 <dd>
 
 Stops users from changing the selection. Default: off.
+
+</dd>
+
+#### Read only `boolean`
+
+<dd>
+
+Shows the selected labels as plain text, separated by commas, like a read-only Input. Users cannot open the list or change the value. An empty field shows a dash. Default: off.
+
+A required field that is empty stays invalid while it is read only, but it shows no error.
+
+Read only changes only what users can do in the widget. It does not protect your data, so keep validating changes in your queries.
 
 </dd>
 
@@ -210,6 +224,22 @@ Sets the background of the input field box. Takes a theme color or a custom colo
 <dd>
 
 Sets the text color of the input field box. Takes a theme color or a custom color. When it is empty and **Background** is set, the widget picks a readable text color.
+
+</dd>
+
+#### Disabled text color `string`
+
+<dd>
+
+Sets the text color of the input field box while the widget is disabled. Takes a theme color or a custom color. When it is empty, the widget uses **Text color**, or the theme color.
+
+</dd>
+
+#### Read-only text color `string`
+
+<dd>
+
+Sets the text color of the input field box while the widget is read only. Takes a theme color or a custom color. When it is empty, the widget uses **Text color** if **Background** is empty, and the theme color otherwise.
 
 </dd>
 
@@ -301,6 +331,20 @@ Shows whether the widget is disabled.
 
 ```js
 {{MultiSelect1.isDisabled}}
+```
+
+</dd>
+
+#### isReadOnly `boolean`
+
+<dd>
+
+Shows whether the widget is read only.
+
+*Example:*
+
+```js
+{{MultiSelect1.isReadOnly}}
 ```
 
 </dd>
@@ -403,6 +447,20 @@ Turns the disabled state on or off.
 
 ```js
 MultiSelect1.setDisabled(false)
+```
+
+</dd>
+
+#### setReadOnly (param: boolean): Promise
+
+<dd>
+
+Turns **Read only** on or off.
+
+*Example:*
+
+```js
+MultiSelect1.setReadOnly(true)
 ```
 
 </dd>

@@ -165,6 +165,18 @@ Stops users from using the chips and the **+** button. Default: off.
 
 </dd>
 
+#### Read only `boolean`
+
+<dd>
+
+Stops users from changing the chips. **Filter** chips keep their selection. **Input** chips have no remove button and no **+** button. Default: off.
+
+This property shows only when **Variant** is **Filter** or **Input**.
+
+Read only changes only what users can do in the widget. It does not protect your data, so keep validating changes in your queries.
+
+</dd>
+
 #### Animate loading `boolean`
 
 <dd>
@@ -313,6 +325,20 @@ Shows whether the widget is visible.
 
 </dd>
 
+#### isReadOnly `boolean`
+
+<dd>
+
+Shows whether the widget is read only.
+
+*Example:*
+
+```js
+{{ChipGroup1.isReadOnly}}
+```
+
+</dd>
+
 ## Methods
 
 Methods let you change the widget's properties from code, for example in a JS Object.
@@ -341,6 +367,20 @@ Turns the chips on or off.
 
 ```js
 ChipGroup1.setDisabled(true)
+```
+
+</dd>
+
+#### setReadOnly (param: boolean): Promise
+
+<dd>
+
+Turns **Read only** on or off.
+
+*Example:*
+
+```js
+ChipGroup1.setReadOnly(true)
 ```
 
 </dd>

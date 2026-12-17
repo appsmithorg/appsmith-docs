@@ -31,7 +31,7 @@ The section is the last one in the **Style** tab of the property pane. It starts
 
 Each widget has only the settings that fit it. The settings change one part of the widget, called the styled part. For example, on an Input they change the input field box, and on a Chart they change the outer card, not the chart. See [Settings by widget](#settings-by-widget).
 
-<ZoomImage src="/img/responsive-widgets/custom-styling.png" alt="Style tab of an Input widget with the Custom styling section open, showing Accent color, Background, Text color, Border color, Border width, Corners, and Custom CSS" caption="Custom styling section of an Input widget" />
+<ZoomImage src="/img/responsive-widgets/custom-styling.png" alt="Style tab of an Input widget with the Custom styling section open, showing Accent color, Background, Text color, Disabled text color, Read-only text color, Border color, Border width, Corners, and Custom CSS" caption="Custom styling section of an Input widget" />
 
 ## How values work
 
@@ -49,7 +49,7 @@ In code, write a theme color as `token:` plus its value for code, for example `t
 | Accent color | Positive, Negative, Warning, Neutral | `token:positive`, `token:negative`, `token:warning`, `token:neutral` |
 | Background | Accent, Accent, subtle, Neutral, subtle | `token:accent`, `token:accent-subtle`, `token:neutral-subtle` |
 | Background | Surface 1, Surface 2, Surface 3 | `token:elevation-1`, `token:elevation-2`, `token:elevation-3` |
-| Text color | Default, Accent, Neutral, Positive, Negative, Warning | `token:default`, `token:accent`, `token:neutral`, `token:positive`, `token:negative`, `token:warning` |
+| Text color, Disabled text color, Read-only text color | Default, Accent, Neutral, Positive, Negative, Warning | `token:default`, `token:accent`, `token:neutral`, `token:positive`, `token:negative`, `token:warning` |
 | Border color, Line color | Accent, Neutral, Surface | `token:accent`, `token:neutral`, `token:elevation-1` |
 
 A custom color can be a hex value (`#553de9`), `rgb()`, `rgba()`, `hsl()`, `hsla()`, `hsv()`, `hsva()`, a color name, or `transparent`. URLs, CSS variables, and keywords such as `inherit` or `currentColor` are not valid.
@@ -119,6 +119,36 @@ Low contrast: <ratio>:1. Text needs at least 4.5:1 against the background.
 
 </dd>
 
+#### Disabled text color `string`
+
+<dd>
+
+Sets the text color of the input field box while the widget is disabled. Only widgets whose styled part is the input field box have this setting. See [Settings by widget](#settings-by-widget).
+
+Theme colors: the same as **Text color**.
+
+When it is empty, the widget uses **Text color**, or the theme color when **Text color** is empty too. A custom color does not change in dark mode.
+
+When a field is both disabled and read only, **Disabled text color** wins over **Read-only text color**.
+
+</dd>
+
+#### Read-only text color `string`
+
+<dd>
+
+Sets the text color of the input field box while the widget is read only. Only widgets whose styled part is the input field box have this setting.
+
+Theme colors: the same as **Text color**.
+
+A read-only field shows no custom background and no custom border, so it does not look editable. Pick a color that is readable on the page, not on the **Background**.
+
+When it is empty, the widget uses **Text color** if **Background** is empty. When **Background** is set, it uses the theme color, because a text color picked for the background can be hard to read on the page. A custom color does not change in dark mode.
+
+Read only changes only what users can do in the widget. It does not protect your data, so keep validating changes in your queries.
+
+</dd>
+
 #### Border color `string`
 
 <dd>
@@ -163,6 +193,8 @@ This table lists the settings each widget has, and the part of the widget they c
 - **Custom color only**: the setting does not offer theme colors.
 - **Box around the widget**: the widget has **Custom CSS**, and `&` is the box around the widget, not the styled part. On every other widget with **Custom CSS**, `&` is the styled part.
 - **—**: the widget does not have the setting.
+
+Every widget whose styled part is **Input field box** also has **Disabled text color** and **Read-only text color**, after **Text color**.
 
 | Widget | Accent color | Background | Text color | Border | Corners | Custom CSS | Styled part |
 |---|---|---|---|---|---|---|---|

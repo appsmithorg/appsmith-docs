@@ -97,6 +97,16 @@ Stops users from drawing on the pad. Default: off.
 
 </dd>
 
+#### Read only `boolean`
+
+<dd>
+
+Shows the signature but stops users from drawing. The clear button is hidden. Default: off.
+
+Read only changes only what users can do in the widget. It does not protect your data, so keep validating changes in your queries.
+
+</dd>
+
 #### Animate loading `boolean`
 
 <dd>
@@ -191,6 +201,20 @@ Shows whether the widget is disabled.
 
 </dd>
 
+#### isReadOnly `boolean`
+
+<dd>
+
+Shows whether the widget is read only.
+
+*Example:*
+
+```js
+{{Signature1.isReadOnly}}
+```
+
+</dd>
+
 ## Methods
 
 Methods let you change the widget's properties from code, for example in a JS Object.
@@ -221,6 +245,20 @@ Turns the widget on or off.
 
 ```js
 Signature1.setDisabled(true)
+```
+
+</dd>
+
+#### setReadOnly (param: boolean): Promise
+
+<dd>
+
+Turns **Read only** on or off.
+
+*Example:*
+
+```js
+Signature1.setReadOnly(true)
 ```
 
 </dd>

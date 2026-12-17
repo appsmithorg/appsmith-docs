@@ -137,6 +137,16 @@ Stops users from picking files. Default: off.
 
 </dd>
 
+#### Read only `boolean`
+
+<dd>
+
+Shows the list of selected files but stops users from adding or removing files. The upload button, the drop zone, and the rejected-file messages are hidden. When there are no files, the widget shows `No files`. Default: off.
+
+Read only changes only what users can do in the widget. It does not protect your data, so keep validating changes in your queries.
+
+</dd>
+
 #### Animate loading `boolean`
 
 <dd>
@@ -265,6 +275,20 @@ Shows whether the widget is disabled.
 
 </dd>
 
+#### isReadOnly `boolean`
+
+<dd>
+
+Shows whether the widget is read only.
+
+*Example:*
+
+```js
+{{FileUpload1.isReadOnly}}
+```
+
+</dd>
+
 ## Methods
 
 Methods let you change the widget's properties from code, for example in a JS Object.
@@ -295,6 +319,20 @@ Turns the widget on or off.
 
 ```js
 FileUpload1.setDisabled(true)
+```
+
+</dd>
+
+#### setReadOnly (param: boolean): Promise
+
+<dd>
+
+Turns **Read only** on or off.
+
+*Example:*
+
+```js
+FileUpload1.setReadOnly(true)
 ```
 
 </dd>
