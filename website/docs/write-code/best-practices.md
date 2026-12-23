@@ -45,16 +45,19 @@ In this example, the third parameter `persist` in the [storeValue()](/reference/
 
 ```jsx
 export default {
-	fetch_name () {
-		storeValue('name', 'sam', true);
-		return appsmith.store.name;
-	},
+	// Setter: writes the value to the store
 	update_name () {
 		storeValue('name', 'ben', true);
 		return appsmith.store.name;
 	},
+	// Getter: reads the stored value, and does not change it
+	fetch_name () {
+		return appsmith.store.name;
+	},
 }
 ```
+Keep the getter read-only. A getter that calls `storeValue()` writes to the store every time it runs, so it overwrites whatever the value has become since, and re-runs every binding that depends on the store. Call the setter once, from an event such as a button's **onClick**, and let the getter only read.
+
 You can then refer to the stored computed value in widgets.
 
 Example:
