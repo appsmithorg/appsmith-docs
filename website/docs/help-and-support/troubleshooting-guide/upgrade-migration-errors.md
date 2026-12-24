@@ -106,7 +106,7 @@ Appsmith migrations are designed to run only once. If you upgrade and then downg
 #### Solution
 
 - Do not downgrade by only changing the image tag. The supported way to roll back is to restore the backup you took before upgrading. See [Restore instance](/getting-started/setup/instance-management/backup-and-restore/restore-instance).
-- If you use SAML and go back from v2.9.0, use only v2.8.4 or a later v2.8.x release. See [Roll back from v2.9.0](/getting-started/setup/instance-management/native-saml-migration#roll-back-from-v290).
+- Going back from v2.9.0 is different: start v2.8.4 or a later v2.8.x release with your current data, and don't use an older version. See [Roll back from v2.9.0](/getting-started/setup/instance-management/native-saml-migration#roll-back-from-v290).
 - If you have already downgraded without restoring a backup and are seeing errors, the recommended path is to upgrade back to the latest version and address the original issue there, with support's help. A migration that already ran once will not repeat automatically, so contact support via the chat widget if the instance remains in a broken state.
 
 ### "Unable to invoke Cipher due to bad padding" after restoring a backup

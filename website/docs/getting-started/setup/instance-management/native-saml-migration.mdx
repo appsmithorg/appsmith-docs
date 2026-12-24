@@ -158,12 +158,13 @@ If you used SAML before and it is off now, v2.9.0 can refuse to start until v2.8
 3. If Admin central shows a **Keycloak users disabled** row, decide now who may sign in. See [Users disabled in Keycloak](#users-disabled-in-keycloak-on-v28x).
 4. Back up your instance and Keycloak's database again.
 5. Don't change your SAML settings, `APPSMITH_ENCRYPTION_PASSWORD`, or `APPSMITH_ENCRYPTION_SALT` until every server or pod runs v2.9.0.
-6. If several Appsmith servers share one database outside Kubernetes, for example on several Docker hosts, ECS, or Cloud Run, plan a short downtime. Stop every v2.8.x server before you start the first v2.9.0 server. For Docker hosts, see [Upgrades](/getting-started/setup/installation-guides/docker/multiple-docker-hosts#upgrades).
+6. If several Appsmith servers share one database outside Kubernetes, for example on several Docker hosts or on ECS, plan a short downtime. Stop every v2.8.x server before you start the first v2.9.0 server. For Docker hosts, see [Upgrades](/getting-started/setup/installation-guides/docker/multiple-docker-hosts#upgrades).
+7. On Cloud Run, the new revision starts while the old one still runs. Upgrade at a quiet time, and send all traffic to the new revision. Don't change your SAML settings until the old revision has stopped. A SAML sign-in during that time can fail once. The user signs in again.
 
 ### Roll back from v2.8.4
 
 - **To v2.8.3:** you don't need to restore Keycloak's database. Both versions use the same Keycloak version.
-- **To v2.8.0 or earlier:** first [restore Keycloak's database](#restore-keycloaks-database) from a backup made before you first ran v2.8.1 or later.
+- **To v2.8.0 or earlier:** first [restore Keycloak's database](#restore-keycloaks-database) from a backup that you made on the version you go back to.
 - **After you have installed v2.9.0:** don't go below v2.8.4.
 
 After a rollback, test SAML sign-in. Contact Appsmith support if it fails.
@@ -207,7 +208,7 @@ upgrade checkpoint v2.8.4 not completed
 
 v2.9.0 stops before it changes your SAML settings or your users. To recover:
 
-1. Set the Appsmith image tag to exactly `v2.8.4`, not to the latest version, and start it with your current data. Don't restore an older backup. For the steps on your platform, see [Upgrade Appsmith versions](/getting-started/setup/instance-management/update-appsmith). On Helm, keep the chart version you have now: use the command with `--version` on that page.
+1. Set the Appsmith image tag to exactly `v2.8.4`, not to the latest version, and start it with your current data. Don't restore an older backup. For the steps on your platform, see [Upgrade Appsmith versions](/getting-started/setup/instance-management/update-appsmith). On Helm, keep the chart version you have now: use the command with `--version` on that page. If your values contain `_image.tag`, set that one to `v2.8.4` instead of `image.tag`. After the start, [check the running version](/getting-started/setup/instance-management/update-appsmith#check-the-running-version).
 2. Wait until the sign-in page opens.
     - **SAML is on:** follow [Get SAML ready on v2.8.4](#get-saml-ready-on-v284) from step 4.
     - **SAML is off:** follow [If SAML is off now](#if-saml-is-off-now) from step 2.
@@ -267,7 +268,7 @@ Admin central shows **Native SAML sign-in is paused** when a SAML change that st
     - Compare the fingerprints and the expiry date of every stored certificate with your IdP's certificates. Only if all of them match, select the checkbox that confirms it.
 3. Click **Save changes**.
 
-If something else about your IdP changed too, disconnect SAML and set it up again.
+If something else about your IdP changed too, first follow [Before you disconnect SAML](/getting-started/setup/instance-configuration/authentication/security-assertion-markup-language-saml#before-you-disconnect-saml). Then disconnect SAML and set it up again.
 
 ### Admin central on v2.9.0 {#admin-central-on-v290}
 
@@ -290,7 +291,7 @@ The native SAML entry also shows **Last refused native sign-in**. See [Sign-in e
 You can go back to v2.8.4 or a later v2.8.x release. Don't go to an older version.
 
 1. Make sure that Keycloak's data and settings are still in place. See [Keycloak's data and settings after the upgrade](#keycloak-data-after-v290). Keep the backups from just before the upgrade at hand.
-2. Set the Appsmith image tag to exactly `v2.8.4`, and start it with your current data. For the steps on your platform, see [Upgrade Appsmith versions](/getting-started/setup/instance-management/update-appsmith). On Helm, keep the chart version you have now: use the command with `--version` on that page.
+2. Set the Appsmith image tag to exactly `v2.8.4`, and start it with your current data. For the steps on your platform, see [Upgrade Appsmith versions](/getting-started/setup/instance-management/update-appsmith). On Helm, keep the chart version you have now: use the command with `--version` on that page. If your values contain `_image.tag`, set that one to `v2.8.4` instead of `image.tag`. After the start, [check the running version](/getting-started/setup/instance-management/update-appsmith#check-the-running-version).
 3. Open Admin central. It shows **A newer Appsmith release manages the SAML settings**. If the entry names a file that Appsmith couldn't write, make its folder writable.
 4. Sign in once with SAML.
 
@@ -332,13 +333,17 @@ You can then delete the following:
 - In `docker.env`: `KEYCLOAK_ADMIN_USERNAME`, `KEYCLOAK_ADMIN_PASSWORD`, `APPSMITH_KEYCLOAK_DB_DRIVER`, `APPSMITH_DISABLE_EMBEDDED_KEYCLOAK`, and `APPSMITH_SAML_ENGINE`.
 
 :::caution
-Before you retire Keycloak's PostgreSQL database, check whether Appsmith still uses it. Run this query in the database:
+Before you retire Keycloak's PostgreSQL database, check which PostgreSQL database Appsmith uses for AI. If `APPSMITH_AI_DB_URL` is set, Appsmith uses that database. Otherwise, it uses the one in `APPSMITH_KEYCLOAK_DB_URL`.
+
+If Appsmith uses Keycloak's database for AI, keep the database, its user, and `APPSMITH_KEYCLOAK_DB_URL`, `APPSMITH_KEYCLOAK_DB_USERNAME`, and `APPSMITH_KEYCLOAK_DB_PASSWORD`. On Helm, leave the PostgreSQL and Keycloak values as they are.
+
+If Appsmith uses another database for AI, run this query in Keycloak's database:
 
 ```sql
 SELECT schema_name FROM information_schema.schemata WHERE schema_name = 'appsmith_ai';
 ```
 
-If the query returns a row, keep the database, its user, and `APPSMITH_KEYCLOAK_DB_URL`, `APPSMITH_KEYCLOAK_DB_USERNAME`, and `APPSMITH_KEYCLOAK_DB_PASSWORD`. Back up this database too, because `appsmithctl backup` doesn't include it. On Helm, leave the PostgreSQL and Keycloak values as they are.
+If the query returns a row, back up the database before you retire it. `appsmithctl backup` doesn't include PostgreSQL databases.
 :::
 
 ## What stays the same
@@ -504,7 +509,7 @@ If your IdP accepts only one request-signing certificate, sign-in through Keyclo
 
 <Tabs groupId="appsmithversions">
 
-<TabItem label="v2.7.3 and later" value="v273">
+<TabItem label="v2.7.3 to v2.8.x" value="v273">
 
 1. On the native SAML entry in Admin central, click **Download certificate** or **Download SP metadata**.
 2. Add the certificate to your IdP as a request-signing certificate.
@@ -533,7 +538,7 @@ If your IdP accepts only one request-signing certificate, sign-in through Keyclo
 
 </Tabs>
 
-After you confirm, refresh Admin central. It shows **Certificate trust confirmed**, and `NATIVE_SP_CERTIFICATE_REQUIRED` is no longer listed. When Appsmith chooses the engine, it switches at its next checks, usually within a few minutes, unless something else keeps Keycloak.
+After you confirm, refresh Admin central. It shows **Certificate trust confirmed**, and `NATIVE_SP_CERTIFICATE_REQUIRED` is no longer listed. On v2.8.x and older, when Appsmith chooses the engine, it switches at its next checks, usually within a few minutes, unless something else keeps Keycloak.
 
 Changes on the IdP side, such as a new IdP signing certificate, don't require a new confirmation. You confirm again only after you disconnect SAML and configure it again, because that creates a new native SAML certificate.
 
@@ -771,7 +776,7 @@ If Admin central lists **Identity provider must encrypt to the native SAML key**
 3. If the metadata has no encryption key, turn off the encryption of assertions and NameIDs at your IdP.
 4. Click **Confirm encryption key**.
 
-You can't change on v2.9.0 whether Appsmith requires encrypted assertions. To stop requiring them, disconnect SAML and set it up again.
+You can't change on v2.9.0 whether Appsmith requires encrypted assertions. To stop requiring them, first follow [Before you disconnect SAML](/getting-started/setup/instance-configuration/authentication/security-assertion-markup-language-saml#before-you-disconnect-saml). Then disconnect SAML and set it up again.
 
 ## When the IdP sends no email
 

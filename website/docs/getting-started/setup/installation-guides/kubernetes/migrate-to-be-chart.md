@@ -110,7 +110,14 @@ Follow this section only if you use SAML and run Appsmith v1.9.5 or older. The c
 
 ## Uninstall old Helm chart
 
-If you use SAML on a version later than v1.9.5, contact Appsmith support before you continue.
+The new installation must run the Appsmith version that made the backup. In the `values.yaml` file for the new chart, set `image.tag` to that version:
+
+```yaml
+image:
+  tag: "<version-of-the-backup>"
+```
+
+Contact Appsmith support before you continue if you can't use that version, or if you use SAML on a version later than v1.9.5.
 
 Run the below command to uninstall the existing helm chart:
 

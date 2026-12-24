@@ -216,13 +216,15 @@ An Azure container instance gets its environment variables when you create it. T
         "APPSMITH_ENCRYPTION_PASSWORD=$encryptionPassword" \
         "APPSMITH_ENCRYPTION_SALT=$encryptionSalt" \
         "APPSMITH_KEYCLOAK_DB_URL=$keycloakDbUrl" \
+        "APPSMITH_KEYCLOAK_DB_DRIVER=postgresql" \
       --azure-file-volume-account-name $storageAccountName \
       --azure-file-volume-account-key $storageAccountKey \
       --azure-file-volume-share-name $fileShareName \
       --azure-file-volume-mount-path "/appsmith-stacks/"
     ```
 
-4. Wait until Appsmith is available again, then set up SAML.
+4. Wait until Appsmith is available again.
+5. If you moved Keycloak's data, test your existing SAML sign-in, and don't set up SAML again. Otherwise, [set up SAML](/getting-started/setup/instance-configuration/authentication/security-assertion-markup-language-saml).
 
 ## Troubleshooting
 

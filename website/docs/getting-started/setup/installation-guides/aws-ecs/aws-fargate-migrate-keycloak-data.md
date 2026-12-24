@@ -74,7 +74,7 @@ Don't change your SAML settings until the move is complete.
    supervisorctl start keycloak
    ```
 
-7. Sign in with SAML, and check that you reach the expected account.
+7. Sign in with SAML, and check that you reach the expected account. Don't set up SAML again: the import includes your settings.
 8. Delete the exported files. They contain user data and Keycloak's keys:
 
    ```bash

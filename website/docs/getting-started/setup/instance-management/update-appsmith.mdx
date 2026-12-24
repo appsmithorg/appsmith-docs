@@ -127,6 +127,8 @@ If your current version is earlier than v1.9.2, follow the steps in [Upgrade to 
 
 The task definition sets the Appsmith version. If you only stop the task, ECS starts the same version again.
 
+If the service runs on several servers, ECS replaces them one by one. For the upgrade to v2.9.0, stop every v2.8.x server first. See [Just before you upgrade to v2.9.0](/getting-started/setup/instance-management/native-saml-migration#just-before-you-upgrade-to-v290).
+
 1. In the Amazon ECS console, open **Task definitions** and select the task definition of your Appsmith service.
 2. Create a new revision. In the Appsmith container, set the tag in **Image URI** to the version you want, for example `index.docker.io/appsmith/appsmith-ee:<version>`. Keep all other settings.
 3. Open your cluster, select the Appsmith service, and update the service to use the new revision.
@@ -163,6 +165,8 @@ The container keeps the image it was created with. If you only restart it, it ru
 </TabItem>
 
 <TabItem label="Google Cloud Run" value="google-cloud-run">
+
+If you use SAML and upgrade to v2.9.0, first read the step for Cloud Run in [Just before you upgrade to v2.9.0](/getting-started/setup/instance-management/native-saml-migration#just-before-you-upgrade-to-v290).
 
 1. In the Google Cloud console, open **Cloud Run** and select your Appsmith service.
 2. Click **Edit & deploy new revision**.

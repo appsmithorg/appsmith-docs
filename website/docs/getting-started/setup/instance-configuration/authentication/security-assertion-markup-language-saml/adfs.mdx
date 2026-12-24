@@ -199,7 +199,7 @@ The **Federation Service identifier**, commonly ending in `/adfs/services/trust`
 4. Under **Register Identity Provider**, select the **XML** tab and paste the document into **Metadata XML**. The **Metadata URL** field expects a URL, not XML content.
 5. Set **Provider name** to `AD FS`, or another label that users will recognize on the login button.
 6. Leave **Advanced > Claims** blank for this basic email-based login. The two AD FS rules already provide the email and Name ID. This section is for additional custom claims, not the AD FS rule definitions.
-7. Click **Save & Restart** and wait for Appsmith to become available again. If you run v2.8.x or older with several Appsmith pods or servers, restart all of them. From v2.9.0, restart Appsmith only if it asks you to.
+7. Click **Save & Restart** to save the configuration. On v2.8.x and older, wait for Appsmith to become available again, and if you run several Appsmith pods or servers, restart all of them. From v2.9.0, restart Appsmith only if it asks you to.
 
 <ZoomImage src="/img/adfs/appsmith-metadata-xml.png" alt="Appsmith SAML configuration with the XML tab selected, AD FS metadata pasted, and the provider name entered" caption="Register AD FS through Appsmith's SAML settings and save the configuration." />
 

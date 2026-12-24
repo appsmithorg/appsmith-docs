@@ -682,10 +682,11 @@ flowchart TB
     C --> D["Update the pinned tag<br/>on host 1 and start it"]
     D --> E{"Healthy?<br/>migrations done"}
     E -- yes --> F["Update and start<br/>remaining hosts"]
-    E -- no --> G["Roll back: restore backup,<br/>start previous tag"]
+    E -- no --> G["Roll back: from v2.9.0,<br/>start v2.8.4 with current data.<br/>From other versions, restore<br/>backup, start previous tag"]
 ```
 
 - Don't run mixed versions against the same MongoDB.
+- To go back from v2.9.0, stop Appsmith on all hosts, and start v2.8.4 with your current data. See [Roll back from v2.9.0](/getting-started/setup/instance-management/native-saml-migration#roll-back-from-v290).
 - Keep dev, staging and production on the same version, and upgrade lower environments first.
 
 ### Backups
