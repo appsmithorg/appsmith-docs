@@ -158,8 +158,8 @@ If you used SAML before and it is off now, v2.9.0 can refuse to start until v2.8
 3. If Admin central shows a **Keycloak users disabled** row, decide now who may sign in. See [Users disabled in Keycloak](#users-disabled-in-keycloak-on-v28x).
 4. Back up your instance and Keycloak's database again.
 5. Don't change your SAML settings, `APPSMITH_ENCRYPTION_PASSWORD`, or `APPSMITH_ENCRYPTION_SALT` until every server or pod runs v2.9.0.
-6. If several Appsmith servers share one database outside Kubernetes, for example on several Docker hosts or on ECS, plan a short downtime. Stop every v2.8.x server before you start the first v2.9.0 server. For Docker hosts, see [Upgrades](/getting-started/setup/installation-guides/docker/multiple-docker-hosts#upgrades).
-7. On Cloud Run, the new revision starts while the old one still runs. Upgrade at a quiet time, and send all traffic to the new revision. Don't change your SAML settings until the old revision has stopped. A SAML sign-in during that time can fail once. The user signs in again.
+6. If several Appsmith servers share one database outside Kubernetes, for example on several Docker hosts or on ECS on Fargate, plan a short downtime. Stop every v2.8.x server before you start the first v2.9.0 server. For Docker hosts, see [Upgrades](/getting-started/setup/installation-guides/docker/multiple-docker-hosts#upgrades). On Fargate, set **Desired tasks** to `0` first. See [Upgrade Appsmith versions](/getting-started/setup/instance-management/update-appsmith?current-platform-type=aws-ecs-fargate#update-appsmith).
+7. On Cloud Run, and on ECS on EC2 with several servers, old and new servers run side by side for a short time. Upgrade at a quiet time. On Cloud Run, send all traffic to the new revision. Don't change your SAML settings until every old server has stopped. A SAML sign-in during that time can fail once. The user signs in again.
 
 ### Roll back from v2.8.4
 
