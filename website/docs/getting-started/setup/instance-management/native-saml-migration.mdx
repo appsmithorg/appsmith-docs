@@ -137,8 +137,9 @@ If you used SAML before and it is off now, v2.9.0 can refuse to start until v2.8
 
 1. Check that every Appsmith server or pod runs v2.8.4.
 2. Check that Admin central still says **You can upgrade to v2.9.0**.
-3. Back up your instance and Keycloak's database again.
-4. Don't change your SAML settings until every server or pod runs v2.9.0.
+3. If Admin central shows a **Keycloak users disabled** row, decide now who may sign in. See [Users disabled in Keycloak](#users-disabled-in-keycloak).
+4. Back up your instance and Keycloak's database again.
+5. Don't change your SAML settings, `APPSMITH_ENCRYPTION_PASSWORD`, or `APPSMITH_ENCRYPTION_SALT` until every server or pod runs v2.9.0.
 
 ### Roll back from v2.8.4
 
