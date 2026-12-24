@@ -16,13 +16,23 @@ Each checkpoint belongs to a release line. Installing the checkpoint version, or
 
 Before upgrading to **v2.6 or later**, install **v2.5.2** and complete the **Workflow Engine Transition** checkpoint in [Admin central](/getting-started/setup/instance-configuration/admin-central). See [v2.5.2 workflow engine transition](/getting-started/setup/instance-management/upgrade-checkpoint-v2.5.0-temporal) for instructions on handling in-progress Temporal runs and acknowledging the checkpoint.
 
+## v2.8.4 native SAML checkpoint {#v284-native-saml-checkpoint}
+
+v2.9.0 removes Keycloak, the bundled service that has handled SAML sign-in. If your instance uses SAML, or used it before, install **v2.8.4** before you upgrade to **v2.9.0**. Admin central lists this checkpoint as **v2.8.4 · Native SAML Transition**.
+
+- **SAML is on:** finish what the SAML handoff entry in [Admin central](/getting-started/setup/instance-configuration/admin-central) asks for. Upgrade only when it says **You can upgrade to v2.9.0**. The checkpoint then leaves the list by itself.
+- **SAML is off now, but you used it before:** start v2.8.4 once. Wait until the sign-in page opens, and then one more minute.
+- **You have never used SAML:** you have nothing to do.
+
+Clicking **Acknowledge** on this checkpoint doesn't make SAML ready, and v2.9.0 checks SAML itself. For all steps, see [Upgrade to v2.8.4 before v2.9.0](/getting-started/setup/instance-management/native-saml-migration#upgrade-to-v284-before-v290).
+
 ## While you are on the checkpoint release
 
 Sign in as an instance administrator, open **Admin Settings**, and under **Instance**, select **Admin central**.
 
 When a checkpoint still needs attention, Admin central lists it and explains its purpose. Stay on this release until the checkpoint is complete, and then upgrade. Each checkpoint has a **Learn more** link to details specific to that release.
 
-When the work the checkpoint describes is done, confirm the checkpoint. Alternatively, you can skip it. Skipping records that you chose to move on, and later upgrades do not prompt you about that checkpoint again. Before you skip, read the confirmation message on the page, which describes the work that will remain unfinished.
+When the work the checkpoint describes is done, confirm the checkpoint. Alternatively, you can skip it. Skipping records that you chose to move on, and later upgrades do not prompt you about that checkpoint again. Before you skip, read the confirmation message on the page, which describes the work that will remain unfinished. Don't skip the v2.8.4 checkpoint: with SAML on, v2.9.0 doesn't start until SAML is ready.
 
 ## If the server does not start
 
@@ -31,10 +41,10 @@ The server fails to start when the instance was upgraded past a checkpoint that 
 Open the [backend logs](/getting-started/setup/instance-management/how-to-get-container-logs) and look for the following message:
 
 ```text
-APPSMITH BACKEND START ABORTED — CHECKPOINT MISSED
+APPSMITH DID NOT START: upgrade checkpoint <version> not completed
 ```
 
-The log states that a mandatory checkpoint was missed, names the version you must install before you continue, and includes instructions specific to that checkpoint. If later checkpoints were also missed, the log lists them in order. Complete the first missed checkpoint before the others.
+The log names the version you must install before you continue, says why, and includes instructions specific to that checkpoint. For v2.8.4, see [If v2.9.0 doesn't start](/getting-started/setup/instance-management/native-saml-migration#if-v290-does-not-start). If later checkpoints were also missed, the log lists them in order. Complete the first missed checkpoint before the others.
 
 ### Get the instance running again
 
@@ -45,6 +55,10 @@ The log states that a mandatory checkpoint was missed, names the version you mus
 5. Upgrade again. If the log listed later checkpoints, repeat these steps for each one, in the order listed.
 
 ### If you cannot use Admin central
+
+:::caution
+These steps are for the v2.5.2 checkpoint. For the v2.8.4 checkpoint, start v2.8.4 instead. See [If v2.9.0 doesn't start](/getting-started/setup/instance-management/native-saml-migration#if-v290-does-not-start).
+:::
 
 If you are certain the checkpoint does not apply to your instance, but you cannot confirm that in Admin central because the server does not start, use the environment variable shown in the log:
 
@@ -66,6 +80,7 @@ When no checkpoint is pending, the **Pending** section in Admin central shows **
 
 ## See also
 
+- [Native SAML migration](/getting-started/setup/instance-management/native-saml-migration)
 - [v2.5.2 workflow engine transition](/getting-started/setup/instance-management/upgrade-checkpoint-v2.5.0-temporal)
 - [Admin central](/getting-started/setup/instance-configuration/admin-central)
 - [Upgrade Appsmith versions](/getting-started/setup/instance-management/update-appsmith)

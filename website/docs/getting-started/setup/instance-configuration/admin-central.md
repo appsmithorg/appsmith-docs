@@ -50,7 +50,7 @@ When no checkpoint is pending, **Pending** shows:
 
 > No checkpoint pending. Nothing blocks your next upgrade.
 
-For the checkpoint required before v2.6, see [v2.5.2 workflow engine transition](/getting-started/setup/instance-management/upgrade-checkpoint-v2.5.0-temporal).
+For the checkpoint required before v2.6, see [v2.5.2 workflow engine transition](/getting-started/setup/instance-management/upgrade-checkpoint-v2.5.0-temporal). For the SAML checkpoint required before v2.9.0, see [Upgrade to v2.8.4 before v2.9.0](/getting-started/setup/instance-management/native-saml-migration#upgrade-to-v284-before-v290).
 
 ## If the page does not load
 
