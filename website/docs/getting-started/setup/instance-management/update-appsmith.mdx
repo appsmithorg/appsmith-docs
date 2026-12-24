@@ -55,6 +55,7 @@ If you started Appsmith with `docker run` instead of Docker Compose, pull the ne
    ```bash
    docker inspect -f '{{ index .Config.Labels "com.docker.compose.project.working_dir" }}' <APPSMITH_CONTAINER_ID>
    ```
+   If the command prints nothing, or the folder has no `docker-compose.yml`, use the Compose file that you installed Appsmith with.
 2. Choose the Appsmith version you want to run.
 
    Find its release tag on [GitHub](https://github.com/appsmithorg/appsmith/releases).
@@ -106,6 +107,8 @@ If your current version is earlier than v1.9.2, follow the steps in [Upgrade to 
 
    If you manage `values.yaml` in source control, set `image.tag` in that file and run the command with `-f values.yaml` instead of `--set image.tag=<version>`.
 
+   If your values contain `_image.tag`, the chart uses it instead of `image.tag`. Change the version there, or move the value to `image.tag`.
+
 4. If Helm rejects the upgrade with `values don't meet the specifications of the schema(s)`, a value in your release is not compatible with the latest chart version. Helm makes no change to the release. Do one of these:
    - Update the values that the error lists, then run step 3 again.
    - Keep your current chart version and update only the Appsmith image:
@@ -136,11 +139,15 @@ The task definition sets the Appsmith version. If you only stop the task, ECS st
 
 The task definition sets the Appsmith version. If you only stop the task, ECS starts the same version again.
 
+By default, ECS starts the new task before it stops the old one. Both tasks would then use the same storage at the same time, so stop the old task first. Appsmith is down until the new task runs.
+
 1. In the Amazon ECS console, open **Task definitions** and select the task definition of your Appsmith service.
 2. Create a new revision. In the Appsmith container, set the tag in **Image URI** to the version you want, for example `appsmith/appsmith-ee:<version>`. Keep all other settings.
-3. Open your cluster, select the Appsmith service, and update the service to use the new revision.
-4. Wait until the new task runs and the old task has stopped.
-5. [Check the running version](#check-the-running-version).
+3. If the service uses auto scaling, pause it.
+4. Open your cluster, select the Appsmith service, and update the service: set **Desired tasks** to `0`. Wait until the old task has stopped.
+5. Update the service again: select the new revision, and set **Desired tasks** back to the earlier number. If you paused auto scaling, turn it on again.
+6. Wait until the new task runs.
+7. [Check the running version](#check-the-running-version).
 
 </TabItem>
 
@@ -202,13 +209,18 @@ If your current version is earlier than v1.9.2, follow the steps in [Upgrade to 
 
 ## Check the running version
 
-Open `https://<your-domain>/info`. Check that `version` is the version you installed.
+Open `/info` on the address you use for Appsmith, for example `https://<your-domain>/info`. Check that `version` is the version you installed.
 
 ## Troubleshooting
 
 If a new version doesn't start and the [backend logs](/getting-started/setup/instance-management/how-to-get-container-logs) say `upgrade checkpoint v2.8.4 not completed`, go back to v2.8.4 with your current data. Don't restore an older backup. See [If v2.9.0 doesn't start](/getting-started/setup/instance-management/native-saml-migration#if-v290-does-not-start). For other checkpoints, see [If the server does not start](/getting-started/setup/instance-management/upgrade-checkpoints#if-the-server-does-not-start).
 
-If the update fails for another reason, roll back to the previous version by following the [Restore instance](/getting-started/setup/instance-management/backup-and-restore/restore-instance) guide. If the problem persists, contact support using the chat widget in the bottom-right corner of this page.
+If the update fails for another reason:
+
+- **From v2.9.0 or later:** go back to v2.8.4 or a later v2.8.x release, with your current data. Never go back to an older version. See [Roll back from v2.9.0](/getting-started/setup/instance-management/native-saml-migration#roll-back-from-v290).
+- **From any other version:** roll back to the previous version by following the [Restore instance](/getting-started/setup/instance-management/backup-and-restore/restore-instance) guide.
+
+If the problem persists, contact support using the chat widget in the bottom-right corner of this page.
 
 
 ## See also

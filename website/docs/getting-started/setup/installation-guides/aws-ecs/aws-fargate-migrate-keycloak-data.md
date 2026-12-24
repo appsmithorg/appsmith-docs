@@ -48,7 +48,7 @@ Don't change your SAML settings until the move is complete.
 
 ## Restore Keycloak data
 
-1. Add the `APPSMITH_KEYCLOAK_DB_*` variables to a new revision of the task definition, and update the service. See [Update task definition](/getting-started/setup/installation-guides/aws-ecs/set-up-high-availability#update-task-definition).
+1. Add the `APPSMITH_KEYCLOAK_DB_*` variables to a new revision of the task definition. Keep the Appsmith version. See [Update task definition](/getting-started/setup/installation-guides/aws-ecs/set-up-high-availability#update-task-definition). Then stop the old task and update the service to the new revision, as in the steps for **AWS ECS on Fargate** in [Upgrade Appsmith versions](/getting-started/setup/instance-management/update-appsmith?current-platform-type=aws-ecs-fargate#update-appsmith).
 2. Wait until the new task runs. Keycloak then uses the new database, which has no SAML settings yet.
 3. Open a shell in the new Appsmith container, and go to the Keycloak directory:
 
@@ -81,7 +81,7 @@ Don't change your SAML settings until the move is complete.
    rm -r /appsmith-stacks/data/kc_data
    ```
 
-If the import fails, remove the `APPSMITH_KEYCLOAK_DB_*` variables from the task definition and update the service. Keycloak then uses the bundled database again.
+If the import fails, remove the `APPSMITH_KEYCLOAK_DB_*` variables from the task definition and update the service in the same way. Keycloak then uses the bundled database again.
 
 ## Troubleshooting
 

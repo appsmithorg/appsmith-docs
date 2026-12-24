@@ -99,7 +99,7 @@ Follow these steps to connect your Appsmith instance to the external PostgreSQL 
       APPSMITH_KEYCLOAK_DB_DRIVER: postgresql
     ```
 
-3. Check that `image.tag` in `values.yaml` is the Appsmith version you run now. Then apply the values with the chart version you have now:
+3. Check that `image.tag` in `values.yaml` is the Appsmith version you run now. If your values contain `_image.tag`, check that one instead. Then apply the values with the chart version you have now:
 
     ```bash
     CHART_VERSION=$(helm get metadata appsmith-ee -n appsmith-ee | awk '/^VERSION:/ {print $2}')

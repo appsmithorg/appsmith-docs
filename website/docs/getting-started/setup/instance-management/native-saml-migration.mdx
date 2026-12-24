@@ -146,7 +146,7 @@ If you used SAML before and it is off now, v2.9.0 can refuse to start until v2.8
 
 1. Back up your instance, and upgrade to v2.8.4.
 2. Wait until the sign-in page opens, and then one more minute.
-3. Open **Admin Settings** > **Instance** > **Admin central**, and wait until the page has loaded. You are ready when both of these are true:
+3. Open **Admin Settings** > **Instance** > **Admin central**, and wait until the page has loaded. Then reload the page once and check again, because an entry can be missing after a read error. You are ready when both of these are true:
     - There is no entry about SAML and v2.9.0.
     - **Checkpoints** doesn't list **v2.8.4 · Native SAML Transition** as pending.
 4. If you aren't ready, restart Appsmith and check again. If that doesn't help, or the page doesn't load, stay on v2.8.4 and contact Appsmith support.
@@ -182,10 +182,12 @@ After a rollback, test SAML sign-in. Contact Appsmith support if it fails.
 With Docker Compose and the bundled database, run these commands in the folder that contains `docker-compose.yml`. Replace `<copy-of-stacks>` with the path of your copy. You may need `sudo`.
 
 ```bash
-docker-compose stop appsmith
-mv stacks/data/keycloak keycloak-old
-cp -a <copy-of-stacks>/data/keycloak stacks/data/
+docker-compose stop appsmith && \
+  mv stacks/data/keycloak keycloak-old && \
+  cp -a <copy-of-stacks>/data/keycloak stacks/data/
 ```
+
+If the copy fails, delete the incomplete `stacks/data/keycloak` folder, move `keycloak-old` back to `stacks/data/keycloak`, and start again.
 
 Set the Appsmith version in `docker-compose.yml`, then start Appsmith:
 
@@ -197,7 +199,7 @@ When SAML sign-in works, you can delete the `keycloak-old` folder.
 
 ## If v2.9.0 doesn't start {#if-v290-does-not-start}
 
-If you installed v2.9.0 without completing the v2.8.4 step, the server stops during startup, and Admin central isn't available. The [backend logs](/getting-started/setup/instance-management/how-to-get-container-logs) then contain:
+If you installed v2.9.0 without completing the v2.8.4 step, the server can stop during startup. Admin central isn't available then, and the [backend logs](/getting-started/setup/instance-management/how-to-get-container-logs) contain:
 
 ```text
 upgrade checkpoint v2.8.4 not completed
@@ -581,7 +583,7 @@ These examples use `appsmith` as the Helm release, namespace, and workload name.
     helm get values appsmith -n appsmith -o yaml > values.yaml
     ```
 
-2. In `values.yaml`, set the variable under `applicationConfig`. Check that `image.tag` is the Appsmith version you run now, and add it if it's missing. For example:
+2. In `values.yaml`, set the variable under `applicationConfig`. Check that `image.tag` is the Appsmith version you run now, and add it if it's missing. If your values contain `_image.tag`, the chart uses it instead: check the version there, or move the value to `image.tag`. For example:
 
     ```yaml
     image:
@@ -634,7 +636,7 @@ From v2.8.1 to v2.8.x, native SAML can sign users in while the bundled Keycloak 
 
 On Helm, `postgresql.enabled` must also be `false`. It's `true` by default, and the chart then refuses `APPSMITH_DISABLE_EMBEDDED_KEYCLOAK=1`. In that case, leave Keycloak on.
 
-If any of the first three is missing, Appsmith keeps copying from Keycloak, and every copy fails. The native SAML entry in [Admin central](#check-status-in-admin-central) shows a warning that names what to do: set `APPSMITH_SAML_ENGINE=native`, start Appsmith once with Keycloak on, or both.
+If Keycloak is off, but `APPSMITH_SAML_ENGINE` isn't `native` or that copy is missing, Appsmith keeps copying from Keycloak, and every copy fails. The native SAML entry in [Admin central](#check-status-in-admin-central) shows a warning that names what to do: set `APPSMITH_SAML_ENGINE=native`, start Appsmith once with Keycloak on, or both.
 
 To turn Keycloak off:
 
