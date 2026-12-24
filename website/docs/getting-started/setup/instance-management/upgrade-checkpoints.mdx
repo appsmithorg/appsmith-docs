@@ -49,7 +49,7 @@ The log names the version you must install before you continue, says why, and in
 ### Get the instance running again
 
 1. Note the version that the log tells you to return to.
-2. Install that version by following the same steps as any other upgrade in [Upgrade Appsmith versions](/getting-started/setup/instance-management/update-appsmith). Pin the image to that exact version. Do not upgrade directly to the release you were originally trying to reach.
+2. Install that version by following the same steps as any other upgrade in [Upgrade Appsmith versions](/getting-started/setup/instance-management/update-appsmith). Pin the image to that exact version. On Helm, keep the chart version you have now: use the command with `--version` on that page. Do not upgrade directly to the release you were originally trying to reach.
 3. Wait for the instance to start.
 4. Sign in as an instance administrator and complete the checkpoint in **Admin central**.
 5. Upgrade again. If the log listed later checkpoints, repeat these steps for each one, in the order listed.
