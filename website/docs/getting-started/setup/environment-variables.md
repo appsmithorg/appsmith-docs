@@ -134,15 +134,17 @@ tags={[
 
 <!-- vale on -->
 
-The following environment variables control how Appsmith signs users in with SAML. For setup instructions, see [SAML SSO](/getting-started/setup/instance-configuration/authentication/security-assertion-markup-language-saml).
+On v2.8.x and older, the following environment variables control how Appsmith signs users in with SAML. From v2.9.0, Appsmith ignores them. For which Keycloak variables to keep for a rollback, see [Keycloak's data and settings after the upgrade](/getting-started/setup/instance-management/native-saml-migration#keycloak-data-after-v290). For setup instructions, see [SAML SSO](/getting-started/setup/instance-configuration/authentication/security-assertion-markup-language-saml).
 
 ##### `APPSMITH_SAML_ENGINE`
 
 <dd>
 
-Selects the SAML engine: the bundled Keycloak broker, or native SAML, built into the Appsmith server. The value isn't case-sensitive. Restart Appsmith after you change it.
+From v2.9.0, Appsmith ignores this variable, and native SAML signs in every SAML user. You can remove it.
 
-| Value | v2.8.0 and later | v2.7.3 | v2.7.0 to v2.7.2 |
+On v2.7.0 to v2.8.x, it selects the SAML engine: the bundled Keycloak broker, or native SAML, built into the Appsmith server. The value isn't case-sensitive. Restart Appsmith after you change it.
+
+| Value | v2.8.x | v2.7.3 | v2.7.0 to v2.7.2 |
 |---|---|---|---|
 | Unset or empty (the default) | Appsmith chooses: native SAML once it can serve sign-in, Keycloak until then. It checks again about once a minute, without a restart. | Keycloak | Keycloak. An empty value also logs a warning. |
 | `auto` | Same as unset. | Appsmith chooses: native SAML once it can serve sign-in, Keycloak until then. It checks again about once a minute, without a restart. | Keycloak, with a warning in the server log |
@@ -159,7 +161,7 @@ On Helm, chart 3.9.5 and later leave this value empty. Charts 3.9.3 and 3.9.4 se
 For the automatic choice, what keeps Keycloak, and rollback, see [Native SAML migration](/getting-started/setup/instance-management/native-saml-migration).
 
 ```bash
-# Let Appsmith choose (v2.8.0 and later): leave the variable unset, or
+# Let Appsmith choose (v2.8.x): leave the variable unset, or
 APPSMITH_SAML_ENGINE=auto
 
 # Always use native SAML
@@ -175,9 +177,11 @@ APPSMITH_SAML_ENGINE=keycloak
 
 <dd>
 
-Set to `1` to keep the bundled Keycloak from starting in the Appsmith container. Only the exact value `1` turns Keycloak off. Restart Appsmith after you change it.
+From v2.9.0, this variable has no effect, because Appsmith doesn't include Keycloak.
 
-SAML on the Keycloak engine needs Keycloak, and so do SAML setup and SAML changes in **Admin Settings**. From v2.8.1, native SAML can sign users in with Keycloak off, when `APPSMITH_SAML_ENGINE` is `native` and a copy of Keycloak's account links finished while native SAML was serving. See [Run native SAML without Keycloak](/getting-started/setup/instance-management/native-saml-migration#run-native-saml-without-keycloak).
+On v2.8.x and older, set it to `1` to keep the bundled Keycloak from starting in the Appsmith container. Only the exact value `1` turns Keycloak off. Restart Appsmith after you change it.
+
+SAML on the Keycloak engine needs Keycloak, and so do SAML setup and SAML changes in **Admin Settings**. From v2.8.1 to v2.8.x, native SAML can sign users in with Keycloak off, when `APPSMITH_SAML_ENGINE` is `native` and a copy of Keycloak's account links finished while native SAML was serving. See [Run native SAML without Keycloak](/getting-started/setup/instance-management/native-saml-migration#run-native-saml-without-keycloak).
 
 ```bash
 APPSMITH_DISABLE_EMBEDDED_KEYCLOAK=1
@@ -419,14 +423,16 @@ For more information about how to URL encode your username and password, see [En
 
 <dd>
 
-Specifies the URL for the external PostgreSQL database (for example, an RDS instance) used by Keycloak. The connection string must be in the format: `postgres://<username>:<password>@<hostname>:<port>/<database_name>`
+On v2.8.x and older, specifies the URL for the external PostgreSQL database (for example, an RDS instance) used by Keycloak. The connection string must be in the format: `postgres://<username>:<password>@<hostname>:<port>/<database_name>`
+
+From v2.9.0, SAML doesn't use this variable, so a new instance doesn't need it. If you upgraded from v2.8.x, keep it: Appsmith can still use it for its `appsmith_ai` schema, and v2.8.x needs it after a rollback. See [Keycloak's data and settings after the upgrade](/getting-started/setup/instance-management/native-saml-migration#keycloak-data-after-v290).
 
 </dd>
 
 ##### `APPSMITH_KEYCLOAK_DB_DRIVER`
 
 <dd>
-Defines which database Keycloak uses. Accepted values:
+On v2.8.x and older, defines which database Keycloak uses. From v2.9.0, Appsmith ignores it, but v2.8.x needs it after a rollback. Accepted values:
 
 - `postgresql`: the external PostgreSQL database in [`APPSMITH_KEYCLOAK_DB_URL`](#appsmith_keycloak_db_url).
 - `h2`: the embedded H2 database in `/appsmith-stacks/data/keycloak`.

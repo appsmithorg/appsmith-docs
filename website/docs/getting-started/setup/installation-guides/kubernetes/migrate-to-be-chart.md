@@ -52,6 +52,10 @@ Follow the below guide to migrate to the Commercial Edition running on Helm char
 
 ## Backup Keycloak
 
+:::info v2.8.x and older only
+From v2.9.0, Appsmith doesn't include Keycloak. The Keycloak steps on this page need v2.8.x or older. If you use SAML, don't install the new chart with v2.9.0 directly. See [Upgrade to v2.8.4 before v2.9.0](/getting-started/setup/instance-management/native-saml-migration#upgrade-to-v284-before-v290).
+:::
+
 1. Open a shell into one of your current Appsmith pods:
 
    ```bash

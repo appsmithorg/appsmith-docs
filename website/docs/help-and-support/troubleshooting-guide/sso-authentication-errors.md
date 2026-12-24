@@ -37,12 +37,12 @@ messageContent='OIDC/SAML configuration reset and the SSO login button missing a
 
 #### Cause
 
-For SAML (Keycloak), the configuration is written to an H2 database under the `/appsmith-stacks/data` directory. Without a persistent volume mounted there, this data is lost on restart. OIDC configuration is stored in the MongoDB database, so a missing MongoDB persistent volume causes OIDC settings and the SSO button to disappear after restart.
+On v2.8.x and older, SAML configuration is in Keycloak's H2 database under the `/appsmith-stacks/data` directory. Without a persistent volume mounted there, this data is lost on restart. From v2.9.0, SAML configuration is in the MongoDB database. OIDC configuration is stored in the MongoDB database, so a missing MongoDB persistent volume causes OIDC settings, SAML settings from v2.9.0, and the SSO button to disappear after restart.
 
 #### Solution
 
 - Confirm a persistent volume is configured for the relevant data directories so configuration survives restarts.
-- For SAML/Keycloak, connect Appsmith to an external PostgreSQL instead of the bundled H2 database using [`APPSMITH_KEYCLOAK_DB_URL`](/getting-started/setup/environment-variables#appsmith_keycloak_db_url). The connection string format is `postgres://<username>:<password>@<hostname>:<port>/<database_name>`.
+- For SAML on v2.8.x and older, connect Appsmith to an external PostgreSQL instead of the bundled H2 database using [`APPSMITH_KEYCLOAK_DB_URL`](/getting-started/setup/environment-variables#appsmith_keycloak_db_url). The connection string format is `postgres://<username>:<password>@<hostname>:<port>/<database_name>`.
 
 ### Unregistered redirect URI (OIDC)
 
@@ -110,11 +110,15 @@ messageContent='Account already exists'></Message>
 
 #### Cause
 
-When a user signs up via SSO with an incorrect email, the record is retained in Keycloak, preventing them from re-registering with the correct email.
+On v2.8.x and older, when a user signs up via SSO with an incorrect email, the record is retained in Keycloak, preventing them from re-registering with the correct email.
+
+From v2.9.0, the sign-in page shows that the email is already linked to another user of your identity provider.
 
 #### Solution
 
-Delete the affected user from Keycloak so they can register again:
+On v2.9.0 and later, see [One email, one IdP user](/getting-started/setup/instance-management/native-saml-migration#one-email-one-idp-user).
+
+On v2.8.x and older, delete the affected user from Keycloak so they can register again:
 
 - Visit `<Appsmith-Deployment-URL>/auth`.
 - Log in with the `KEYCLOAK_ADMIN_USERNAME` and `KEYCLOAK_ADMIN_PASSWORD` credentials from your `docker.env` file.
@@ -130,7 +134,7 @@ SAML authentication can intermittently stop redirecting correctly so that users 
 #### Solution
 
 - Restart the Appsmith deployment (containers/pods); this has resolved the symptom in reported cases.
-- If a restart does not help, remove the SAML configuration and configure it again.
+- If a restart does not help, remove the SAML configuration and configure it again. First follow [Before you disconnect SAML](/getting-started/setup/instance-configuration/authentication/security-assertion-markup-language-saml#before-you-disconnect-saml).
 
 ### Intermittent OIDC login failures after idle periods
 

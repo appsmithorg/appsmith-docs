@@ -22,6 +22,10 @@ tags={[
 
 This page shows how to configure Appsmith on Azure Container Instance for using Security Assertion Markup Language (SAML) Single Sign-On (SSO).
 
+:::info v2.8.x and older only
+From v2.9.0, SAML SSO doesn't use PostgreSQL. Skip this page and [set up SAML](/getting-started/setup/instance-configuration/authentication/security-assertion-markup-language-saml) directly.
+:::
+
 ## Prerequisites
 
 - [Azure account](https://portal.azure.com/#home) with permission to create and manage PostgreSQL resources.

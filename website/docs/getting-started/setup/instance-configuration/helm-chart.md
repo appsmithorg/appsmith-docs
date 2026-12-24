@@ -18,7 +18,7 @@ Review the decisions below before your first `helm install`.
 | [Storage and workload type](#storage-and-workload-type) | StatefulSet with a single replica | **Yes**—volume migration and workload recreation |
 | [MongoDB](#mongodb) | Bitnami subchart | **Yes**—data export/import between MongoDB deployments |
 | [Redis](#redis) | Bitnami subchart | No—Redis data is ephemeral |
-| [PostgreSQL](#postgresql) | Bitnami subchart | Yes—Keycloak data migration needed |
+| [PostgreSQL](#postgresql) | Bitnami subchart | Yes on v2.8.x and older—Keycloak data migration needed |
 
 ### Storage and workload type
 
@@ -62,9 +62,11 @@ Redis data is ephemeral, so switching between bundled and external doesn't requi
 
 ### PostgreSQL
 
-PostgreSQL is used by Keycloak for identity management. The chart bundles PostgreSQL by default (`postgresql.enabled: true`) and runs it in the cluster alongside Appsmith. You can also bring your own PostgreSQL—for example, Amazon RDS or Azure Database for PostgreSQL—by disabling the bundled instance and configuring the Keycloak database connection via `applicationConfig`.
+On v2.8.x and older, PostgreSQL is used by Keycloak for SAML SSO. From v2.9.0, SAML SSO doesn't use PostgreSQL, but Appsmith can keep a schema named `appsmith_ai` there. The chart bundles PostgreSQL by default (`postgresql.enabled: true`) and runs it in the cluster alongside Appsmith. You can also bring your own PostgreSQL—for example, Amazon RDS or Azure Database for PostgreSQL—by disabling the bundled instance and configuring the Keycloak database connection via `applicationConfig`.
 
-Switching to an external PostgreSQL on an existing install requires migrating Keycloak's data. See [External PostgreSQL](/getting-started/setup/instance-configuration/external-postgresql-rds) for configuration details.
+If you upgraded from v2.8.x, leave the PostgreSQL values as they are, so that you can roll back. See [Keycloak's data and settings after the upgrade](/getting-started/setup/instance-management/native-saml-migration#keycloak-data-after-v290).
+
+On v2.8.x and older, switching to an external PostgreSQL on an existing install requires migrating Keycloak's data. See [External PostgreSQL](/getting-started/setup/instance-configuration/external-postgresql-rds) for configuration details.
 
 ## Health probes
 

@@ -20,7 +20,37 @@ During an upgrade, Appsmith runs one-time database migrations. If a migration do
 - If your current version is newer than v1.9.2 but older than v1.96, first upgrade to any version from v1.96 through v1.99 (v1.99 is recommended), and then upgrade to 2.0 or newer. See [Upgrade Appsmith versions](/getting-started/setup/instance-management/update-appsmith).
 - If the backend still fails after upgrading, gather full server logs and contact support.
 
+### Appsmith does not start after upgrading to v2.9.0 or later
+
+<Message
+ messageContainerClassName='error'
+messageContent='upgrade checkpoint v2.8.4 not completed'></Message>
+
+#### Cause
+
+v2.9.0 removes Keycloak, the bundled service that handled SAML sign-in. An instance that uses SAML, or used it before, must run v2.8.4 before v2.9.0. If it didn't, or if SAML wasn't ready yet, v2.9.0 stops during startup. It stops before it changes your SAML settings or your users.
+
+#### Solution
+
+Set the version back to v2.8.4, and follow [If v2.9.0 doesn't start](/getting-started/setup/instance-management/native-saml-migration#if-v290-does-not-start).
+
+### SAML sign-in fails after upgrading to v2.9.0 or later
+
+#### Cause
+
+The error code in the URL of the sign-in page and **Last refused native sign-in** in Admin central name the cause. Keycloak's admin console and logs no longer exist on v2.9.0, so don't look there.
+
+#### Solution
+
+- Open **Admin Settings** > **Instance** > **Admin central**, and do what the SAML entries say. See [Admin central on v2.9.0](/getting-started/setup/instance-management/native-saml-migration#admin-central-on-v290).
+- Look up the error code under [Sign-in errors](/getting-started/setup/instance-management/native-saml-migration#sign-in-errors).
+- If you can't fix it, [roll back to v2.8.4](/getting-started/setup/instance-management/native-saml-migration#roll-back-from-v290).
+
 ### SAML SSO login returns 502 after upgrading to v2.4 or later
+
+:::info v2.4 to v2.8.x only
+From v2.9.0, Appsmith doesn't include Keycloak, so this error doesn't occur.
+:::
 
 <Message
  messageContainerClassName='error'
@@ -61,7 +91,7 @@ Keep Keycloak on the embedded H2 database, where your existing data is:
 
 4. Check that SAML SSO login works.
 
-Keep `APPSMITH_KEYCLOAK_DB_DRIVER=h2` set for all later upgrades. If you remove it, the error returns.
+Keep `APPSMITH_KEYCLOAK_DB_DRIVER=h2` set for all later upgrades up to v2.8.x. If you remove it, the error returns. On v2.9.0, keep it until you are sure that you won't roll back.
 
 To avoid this problem, add `APPSMITH_KEYCLOAK_DB_DRIVER=h2` **before** you upgrade from a version older than v2.4 to v2.4 or later. Do this on every instance that sets `APPSMITH_KEYCLOAK_DB_URL`.
 
@@ -76,6 +106,7 @@ Appsmith migrations are designed to run only once. If you upgrade and then downg
 #### Solution
 
 - Do not downgrade by only changing the image tag. The supported way to roll back is to restore the backup you took before upgrading. See [Restore instance](/getting-started/setup/instance-management/backup-and-restore/restore-instance).
+- If you use SAML and go back from v2.9.0, use only v2.8.4 or a later v2.8.x release. See [Roll back from v2.9.0](/getting-started/setup/instance-management/native-saml-migration#roll-back-from-v290).
 - If you have already downgraded without restoring a backup and are seeing errors, the recommended path is to upgrade back to the latest version and address the original issue there, with support's help. A migration that already ran once will not repeat automatically, so contact support via the chat widget if the instance remains in a broken state.
 
 ### "Unable to invoke Cipher due to bad padding" after restoring a backup

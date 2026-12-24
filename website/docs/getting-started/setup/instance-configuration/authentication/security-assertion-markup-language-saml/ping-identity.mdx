@@ -101,7 +101,7 @@ To complete the SAML configuration, you must register the identity provider on A
 
 To register Ping Identity as the identity provider on Appsmith, follow the steps below:
 
-1. If you are running Appsmith on **Google Cloud Run**, **AWS ECS**, or **Azure Container Instances**, make sure to configure the service before setting up SSO. For more information, see: 
+1. On **v2.8.x and older** only: if you are running Appsmith on **Google Cloud Run**, **AWS ECS**, or **Azure Container Instances**, make sure to configure PostgreSQL before setting up SSO. From v2.9.0, SAML doesn't use PostgreSQL, so skip this step. For more information, see:
 
 
 <dd>
@@ -133,7 +133,7 @@ b. In the **Value** field, enter the exact **Attributes name** that you copied f
 
 To set up SAML using the raw Metadata XML file, follow the steps below:
 
-1. If you are running Appsmith on **Google Cloud Run**, **AWS ECS**, or **Azure Container Instances**, make sure to configure the service before setting up SSO. For more information, see: 
+1. On **v2.8.x and older** only: if you are running Appsmith on **Google Cloud Run**, **AWS ECS**, or **Azure Container Instances**, make sure to configure PostgreSQL before setting up SSO. From v2.9.0, SAML doesn't use PostgreSQL, so skip this step. For more information, see:
 
 
 <dd>
@@ -166,7 +166,7 @@ b. In the **Value** field, enter the exact **Attributes name** that you copied f
 
 If you have Identity provider data like **X509 Public Certificate**, **Email**, you can choose this option to configure SAML.
 
-1. If you are running Appsmith on **Google Cloud Run**, **AWS ECS**, or **Azure Container Instances**, make sure to configure the service before setting up SSO. For more information, see: 
+1. On **v2.8.x and older** only: if you are running Appsmith on **Google Cloud Run**, **AWS ECS**, or **Azure Container Instances**, make sure to configure PostgreSQL before setting up SSO. From v2.9.0, SAML doesn't use PostgreSQL, so skip this step. For more information, see:
 
 
 <dd>
@@ -227,4 +227,4 @@ After the Appsmith instance restarts, try logging in again to your account. You'
 If you are facing issues contact the support team using the chat widget at the bottom right of this page.
 
 ## See also
-- [Remove Account Update Screen](/getting-started/setup/instance-configuration/authentication/security-assertion-markup-language-saml/disable-update-account-info)
+- [Remove Account Update Screen (v2.8.x and older)](/getting-started/setup/instance-configuration/authentication/security-assertion-markup-language-saml/disable-update-account-info)

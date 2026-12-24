@@ -5,6 +5,10 @@ toc_max_heading_level: 2
 
 # Migrate Keycloak Data on Fargate
 
+:::info v2.8.x and older only
+From v2.9.0, Appsmith doesn't include Keycloak, so these commands don't work. An upgrade to v2.9.0 takes your SAML settings from v2.8.4. See [Upgrade to v2.8.4 before v2.9.0](/getting-started/setup/instance-management/native-saml-migration#upgrade-to-v284-before-v290).
+:::
+
 This page outlines how to migrate Keycloak data for Appsmith Users on AWS ECS using Fargate.
 
 ## Prerequisites
