@@ -16,7 +16,7 @@ This page outlines how to migrate Keycloak data for Appsmith Users on AWS ECS us
 Before migrating the Keycloak data, ensure you have completed the following:
 
 1. Ensure you have at least 2 GB of free storage available to perform backups and handle update tasks without interruptions.
-2. Ensure you have created a PostgreSQL RDS instance. If not already, see [Configure PostgreSQL instance](/getting-started/setup/installation-guides/aws-ecs/set-up-high-availability#configure-postgresql) guide.
+2. Ensure you have created a PostgreSQL RDS instance. If not already, see [Configure PostgreSQL instance](/getting-started/setup/installation-guides/aws-ecs/set-up-high-availability#configure-postgresql-optional) guide.
 
 
 ## Backup Keycloak data
@@ -35,7 +35,7 @@ Before setting up PostgreSQL for Keycloak, **backing up Keycloak’s data is onl
 
 ## Restore Keycloak data
 
-If you have created a backup of Keycloak data in the [Backup Keycloak data](#backup-keycloak-data-optional) section, you need to restore that data to the new PostgreSQL database to migrate the user data. Follow these steps to migrate the user data to the new database:
+If you have created a backup of Keycloak data in the [Backup Keycloak data](#backup-keycloak-data) section, you need to restore that data to the new PostgreSQL database to migrate the user data. Follow these steps to migrate the user data to the new database:
 
 1. Navigate to the Keycloak directory:
    ```
