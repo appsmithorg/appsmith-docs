@@ -38,7 +38,7 @@ Don't change your SAML settings until the move is complete.
    supervisorctl stop keycloak
    ```
 
-3. Export the data. `sa` and `password` are the fixed credentials of the bundled database:
+3. Export the data. This command reads the bundled database:
 
    ```bash
    ./kc.sh export --db dev-file --db-username sa --db-password password --dir /appsmith-stacks/data/kc_data
