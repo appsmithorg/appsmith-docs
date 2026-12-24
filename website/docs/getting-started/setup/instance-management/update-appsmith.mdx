@@ -23,7 +23,7 @@ Before you update, make sure that:
 Some releases are checkpoints for self-hosted instances. Install them before you upgrade further. To see their status, sign in as an instance administrator and open **Admin Settings → Instance → Admin central**.
 
 - **Before v2.6 or later:** install **v2.5.2** and complete the **Workflow Engine Transition** checkpoint. Review and acknowledge it in Admin central. Do not proceed to v2.6 or later until it is complete. See [v2.5.2 workflow engine transition](/getting-started/setup/instance-management/upgrade-checkpoint-v2.5.0-temporal).
-- **Before v2.9.0, if you use SAML or used it before:** install **v2.8.4**. With SAML on, don't install v2.9.0 until Admin central on v2.8.4 says **You can upgrade to v2.9.0**. Otherwise v2.9.0 doesn't start. See [Upgrade to v2.8.4 before v2.9.0](/getting-started/setup/instance-management/native-saml-migration#upgrade-to-v284-before-v290).
+- **Before v2.9.0, if you use SAML or used it before:** install **v2.8.4**. With SAML on, don't install v2.9.0 until Admin central on v2.8.4 says **You can upgrade to v2.9.0**. Otherwise v2.9.0 may not start, or SAML sign-in may fail. See [Upgrade to v2.8.4 before v2.9.0](/getting-started/setup/instance-management/native-saml-migration#upgrade-to-v284-before-v290).
 
 For how checkpoints work, see [Upgrade checkpoints](/getting-started/setup/instance-management/upgrade-checkpoints).
 
@@ -49,15 +49,17 @@ Some versions are checkpoints that you must install before you upgrade further:
 If you use SAML SSO and your `docker.env` sets `APPSMITH_KEYCLOAK_DB_URL` but not `APPSMITH_KEYCLOAK_DB_DRIVER`, add `APPSMITH_KEYCLOAK_DB_DRIVER=h2` before you upgrade. Without it, SAML SSO login can fail with a 502 error after the upgrade. See [SAML SSO login returns 502 after upgrading to v2.4 or later](/help-and-support/troubleshooting-guide/upgrade-migration-errors#saml-sso-login-returns-502-after-upgrading-to-v24-or-later).
 :::
 
-1. Find your Appsmith installation directory:
+If you started Appsmith with `docker run` instead of Docker Compose, pull the new image, then recreate the container with the new image tag and the same volumes, ports, and environment variables. Then go to step 5.
+
+1. Go to the folder that contains the `docker-compose.yml` file of your Appsmith installation. To find it, run:
    ```bash
-   docker inspect -f '{{ (index .Mounts 0).Source }}' <APPSMITH_CONTAINER_ID>
-   ``` 
+   docker inspect -f '{{ index .Config.Labels "com.docker.compose.project.working_dir" }}' <APPSMITH_CONTAINER_ID>
+   ```
 2. Choose the Appsmith version you want to run.
 
    Find its release tag on [GitHub](https://github.com/appsmithorg/appsmith/releases).
 
-3. Open `docker-compose.yml` in that directory and set the `image` for the Appsmith service to a pinned tag, for example:
+3. Open `docker-compose.yml` in that folder and set the `image` for the Appsmith service to a pinned tag, for example:
 
    ```yaml
    image: index.docker.io/appsmith/appsmith-ee:<version>
@@ -71,6 +73,8 @@ If you use SAML SSO and your `docker.env` sets `APPSMITH_KEYCLOAK_DB_URL` but no
    docker-compose pull && docker-compose rm -fsv appsmith && docker-compose up -d
    ```
 
+5. [Check the running version](#check-the-running-version).
+
 </TabItem>
 
 <TabItem label="Kubernetes" value="kubernetes">
@@ -81,9 +85,9 @@ If your current version is earlier than v1.9.2, follow the steps in [Upgrade to 
 
 > **Note**: These instructions assume you followed the [Kubernetes installation guide](/getting-started/setup/installation-guides/kubernetes) exactly. If you changed any defaults, such as the Helm release name or namespace, adjust the commands to match.
 
-1. Choose the latest Appsmith version.
+1. Choose the Appsmith version you want to run.
 
-   Find the latest release tag on [GitHub](https://github.com/appsmithorg/appsmith/releases).
+   Find its release tag on [GitHub](https://github.com/appsmithorg/appsmith/releases).
 
 2. Update the local Helm chart repository index:
 
@@ -112,21 +116,52 @@ If your current version is earlier than v1.9.2, follow the steps in [Upgrade to 
        --version "$CHART_VERSION" --reuse-values --set image.tag=<version>
      ```
 
+5. Wait until all Appsmith pods run the new version, then [check the running version](#check-the-running-version).
+
 </TabItem>
 
 <TabItem label="AWS ECS on EC2" value="aws-ecs-ec2">
 
-1. Sign in to your AWS account and open the Amazon ECS console.
-2. Select the cluster that contains the container instance you want to update.
-3. Stop the task. ECS automatically deploys a new task.
-4. Verify that the updated version is running.
+The task definition sets the Appsmith version. If you only stop the task, ECS starts the same version again.
+
+1. In the Amazon ECS console, open **Task definitions** and select the task definition of your Appsmith service.
+2. Create a new revision. In the Appsmith container, set the tag in **Image URI** to the version you want, for example `index.docker.io/appsmith/appsmith-ee:<version>`. Keep all other settings.
+3. Open your cluster, select the Appsmith service, and update the service to use the new revision.
+4. Wait until the new task runs and the old task has stopped.
+5. [Check the running version](#check-the-running-version).
+
+</TabItem>
+
+<TabItem label="AWS ECS on Fargate" value="aws-ecs-fargate">
+
+The task definition sets the Appsmith version. If you only stop the task, ECS starts the same version again.
+
+1. In the Amazon ECS console, open **Task definitions** and select the task definition of your Appsmith service.
+2. Create a new revision. In the Appsmith container, set the tag in **Image URI** to the version you want, for example `appsmith/appsmith-ee:<version>`. Keep all other settings.
+3. Open your cluster, select the Appsmith service, and update the service to use the new revision.
+4. Wait until the new task runs and the old task has stopped.
+5. [Check the running version](#check-the-running-version).
 
 </TabItem>
 
 <TabItem label="Azure Container Instance" value="azure-ci">
 
-1. In the Azure portal, find the Azure Container Instance that runs Appsmith.
-2. Click **Restart** to restart the container.
+The container keeps the image it was created with. If you only restart it, it runs the same version again.
+
+1. Set the same variables as when you installed Appsmith. Use the same resource group, container name, DNS label, storage account, and file share, and the same `APPSMITH_ENCRYPTION_PASSWORD` and `APPSMITH_ENCRYPTION_SALT`. See [Configure variables](/getting-started/setup/installation-guides/azure-aci#configure-variables).
+2. Run the `az container create` command from [Install Appsmith](/getting-started/setup/installation-guides/azure-aci#install-appsmith) again. Set the tag in `--image` to the version you want, for example `appsmith/appsmith-ee:<version>`. Add any environment variables that you added after the installation.
+3. Wait until the container runs.
+4. [Check the running version](#check-the-running-version).
+
+</TabItem>
+
+<TabItem label="Google Cloud Run" value="google-cloud-run">
+
+1. In the Google Cloud console, open **Cloud Run** and select your Appsmith service.
+2. Click **Edit & deploy new revision**.
+3. Set the tag in **Container image URL** to the version you want, for example `docker.io/appsmith/appsmith-ee:<version>`. Keep all other settings.
+4. Deploy the revision, and send all traffic to it. If you split traffic between several revisions, replace each of them. See [Manage traffic](/getting-started/setup/installation-guides/google-cloud-run/manage-traffic#manage-traffic).
+5. [Check the running version](#check-the-running-version).
 
 </TabItem>
 
@@ -159,15 +194,21 @@ If your current version is earlier than v1.9.2, follow the steps in [Upgrade to 
    docker-compose pull && docker-compose rm -fsv appsmith && docker-compose up -d
    ```
 
+5. [Check the running version](#check-the-running-version).
+
 </TabItem>
 
 </Tabs>
 
+## Check the running version
 
+Open `https://<your-domain>/info`. Check that `version` is the version you installed.
 
 ## Troubleshooting
 
-If the update fails, roll back to the previous version by following the [Restore instance](/getting-started/setup/instance-management/backup-and-restore/restore-instance) guide. If the problem persists, contact support using the chat widget in the bottom-right corner of this page.
+If a new version doesn't start and the [backend logs](/getting-started/setup/instance-management/how-to-get-container-logs) say `upgrade checkpoint v2.8.4 not completed`, go back to v2.8.4 with your current data. Don't restore an older backup. See [If v2.9.0 doesn't start](/getting-started/setup/instance-management/native-saml-migration#if-v290-does-not-start). For other checkpoints, see [If the server does not start](/getting-started/setup/instance-management/upgrade-checkpoints#if-the-server-does-not-start).
+
+If the update fails for another reason, roll back to the previous version by following the [Restore instance](/getting-started/setup/instance-management/backup-and-restore/restore-instance) guide. If the problem persists, contact support using the chat widget in the bottom-right corner of this page.
 
 
 ## See also
