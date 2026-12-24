@@ -15,7 +15,11 @@ For recovery objectives, off-site storage, infrastructure responsibilities, and 
 
 `appsmithctl backup` includes the Appsmith MongoDB database, configuration, and Git data. It does **not** include Keycloak's database.
 
-On **v2.8.x and older**, back up Keycloak's database separately if you use SAML SSO. If Keycloak uses its bundled database on Docker, stop the container and copy the `stacks` folder (`/appsmith-stacks` in the container). If Keycloak uses PostgreSQL, as on Helm, back up that database. From **v2.7.3**, workflows do not use PostgreSQL. On earlier versions, also back it up while Temporal is on. From **v2.9.0**, the SAML settings are in MongoDB, so this backup includes them. Keep your last backup of Keycloak's database until you're sure that you won't [roll back to v2.8.x](/getting-started/setup/instance-management/native-saml-migration#roll-back-from-v290).
+On **v2.8.x and older**, back up Keycloak's database separately if you use SAML SSO. If Keycloak uses its bundled database, stop Appsmith and copy the `stacks` folder, or the storage that is mounted at `/appsmith-stacks`. If Keycloak uses PostgreSQL, as on Helm, back up that database. From **v2.7.3**, workflows do not use PostgreSQL. On earlier versions, also back it up while Temporal is on. To put the backup back, see [Restore Keycloak's database](/getting-started/setup/instance-management/native-saml-migration#restore-keycloaks-database).
+
+From **v2.9.0**, the SAML settings are in MongoDB, so this backup includes them. Keep your last backup of Keycloak's database until you're sure that you won't [roll back to v2.8.x](/getting-started/setup/instance-management/native-saml-migration#roll-back-from-v290).
+
+Appsmith can keep a schema named `appsmith_ai` in a PostgreSQL database. This backup doesn't include it. If your database has this schema, back up that database separately.
 
 For criticality of each component (MongoDB, PostgreSQL, Redis, EFS or persistent volumes) and how to plan around them, see [Data criticality and backup considerations](/getting-started/setup/deployment-architecture#data-criticality-and-backup-considerations).
 

@@ -38,7 +38,7 @@ Set the version back to v2.8.4, and follow [If v2.9.0 doesn't start](/getting-st
 
 #### Cause
 
-The error code in the URL of the sign-in page and **Last refused native sign-in** in Admin central name the cause. Keycloak's admin console and logs no longer exist on v2.9.0, so don't look there.
+The error code in the URL of the sign-in page and **Last refused native sign-in** in Admin central name the cause. v2.9.0 has no Keycloak admin console and writes no Keycloak logs. Logs in `logs/keycloak` are from before the upgrade.
 
 #### Solution
 

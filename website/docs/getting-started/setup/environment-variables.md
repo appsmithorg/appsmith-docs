@@ -423,7 +423,9 @@ For more information about how to URL encode your username and password, see [En
 
 <dd>
 
-On v2.8.x and older, specifies the URL for the external PostgreSQL database (for example, an RDS instance) used by Keycloak. The connection string must be in the format: `postgres://<username>:<password>@<hostname>:<port>/<database_name>`
+On v2.8.x and older, specifies the URL for the external PostgreSQL database (for example, an RDS instance) used by Keycloak. The connection string must be in the format: `postgresql://<username>:<password>@<hostname>:<port>/<database_name>`
+
+If you already use SAML, move Keycloak's data before you change this variable. See [Move existing Keycloak data](/getting-started/setup/instance-configuration/external-postgresql-rds#move-existing-keycloak-data).
 
 From v2.9.0, SAML doesn't use this variable, so a new instance doesn't need it. If you upgraded from v2.8.x, keep it: Appsmith can still use it for its `appsmith_ai` schema, and v2.8.x needs it after a rollback. See [Keycloak's data and settings after the upgrade](/getting-started/setup/instance-management/native-saml-migration#keycloak-data-after-v290).
 

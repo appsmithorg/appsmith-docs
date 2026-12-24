@@ -155,7 +155,7 @@ After setting up external databases, configure Appsmith on Google Cloud Run for 
 
     Only for SAML SSO on v2.8.x and older, also add these variables. If you upgraded from v2.8.x, keep them for a rollback:
 
-    - `APPSMITH_KEYCLOAK_DB_URL=<PostgreSQL endpoint>`: This should be the endpoint of the PostgreSQL database you set up for Keycloak.
+    - `APPSMITH_KEYCLOAK_DB_URL=<public-ip>:5432/<database-name>`: Enter the public IP address, port, and name of the PostgreSQL database you set up for Keycloak. For example, `<public-ip>:5432/appsmith-db`.
     - `APPSMITH_KEYCLOAK_DB_DRIVER=postgresql`: Set the driver to `postgresql` as Keycloak uses PostgreSQL for its database.
     - `APPSMITH_KEYCLOAK_DB_USERNAME=<PostgreSQL username>`: Enter the username you configured during the PostgreSQL setup.
     - `APPSMITH_KEYCLOAK_DB_PASSWORD=<PostgreSQL password>`: Use the password you created for the PostgreSQL user.

@@ -9,10 +9,12 @@ import TabItem from '@theme/TabItem';
 # Configure External PostgreSQL (AWS RDS)
 
 :::info v2.8.x and older only
-From v2.9.0, SAML SSO doesn't use PostgreSQL, so you don't need this page to set up SAML. If you upgraded from v2.8.x, keep the database and its variables for a rollback. See [Keycloak's data and settings after the upgrade](/getting-started/setup/instance-management/native-saml-migration#keycloak-data-after-v290).
+From v2.9.0, SAML SSO doesn't use PostgreSQL, so you don't need this page. To set up SAML, see [SAML SSO](/getting-started/setup/instance-configuration/authentication/security-assertion-markup-language-saml). If you upgraded from v2.8.x, keep the database and its variables for a rollback. See [Keycloak's data and settings after the upgrade](/getting-started/setup/instance-management/native-saml-migration#keycloak-data-after-v290).
 :::
 
-From **v2.7.3** to **v2.8.x**, Appsmith uses PostgreSQL only for Keycloak-based SAML SSO, and [workflows](/workflows/how-to-guides/native-workflow-engine) do not use it. On earlier versions, the embedded Temporal process also uses this database, unless Temporal is turned off. See [Turn Temporal off on v2.6 to v2.7.2](/getting-started/setup/instance-management/upgrade-checkpoint-v2.5.0-temporal#turn-temporal-off).
+On **v2.8.x and older**, Appsmith uses PostgreSQL for Keycloak-based SAML SSO. It can also keep a schema named `appsmith_ai` in the same database, unless `APPSMITH_AI_DB_URL` is set. Before you retire the database, check whether it has this schema. If it does, keep the database and back it up.
+
+From **v2.7.3**, [workflows](/workflows/how-to-guides/native-workflow-engine) do not use PostgreSQL. On earlier versions, the embedded Temporal process also uses this database, unless Temporal is turned off. See [Turn Temporal off on v2.6 to v2.7.2](/getting-started/setup/instance-management/upgrade-checkpoint-v2.5.0-temporal#turn-temporal-off).
 
 Native SAML does not require PostgreSQL. It is available from **v2.7.0** and is the default from **v2.8.0**, with automatic switching once migration checks pass. See [native SAML](/getting-started/setup/instance-management/native-saml-migration) for configuration overrides and migration steps. Keep PostgreSQL available while Keycloak still uses it for configuration synchronization or rollback.
 
@@ -42,6 +44,17 @@ Follow these steps to set up a PostgreSQL instance on AWS RDS for Appsmith. If y
 
 2. **Retrieve connection details:**
    - After the instance is available, note the **endpoint** (hostname), **port** (default: 5432), **database name**, **username**, and **password**. You will need these to configure Appsmith.
+
+## Move existing Keycloak data
+
+Skip this section if you have never set up SAML on this instance.
+
+Keycloak keeps your SAML settings and the links to user accounts in its database. If you change only the database address, Keycloak starts with an empty database, and SAML sign-in through Keycloak stops working. Move the data as well:
+
+- **From the bundled database of a container:** follow [Migrate Keycloak Data on Fargate](/getting-started/setup/installation-guides/aws-ecs/aws-fargate-migrate-keycloak-data). The commands are the same in any Appsmith container.
+- **From the PostgreSQL that the Helm chart installs:** stop Appsmith, and copy its `keycloak` database to the new server with your PostgreSQL tools, such as `pg_dump` and `pg_restore`. Then connect Appsmith.
+
+Keep the old database and its settings until SAML sign-in works.
 
 ## Connect Appsmith to external PostgreSQL
 
@@ -86,10 +99,12 @@ Follow these steps to connect your Appsmith instance to the external PostgreSQL 
       APPSMITH_KEYCLOAK_DB_DRIVER: postgresql
     ```
 
-3. Apply the environment variables:
+3. Check that `image.tag` in `values.yaml` is the Appsmith version you run now. Then apply the values with the chart version you have now:
 
     ```bash
-    helm upgrade -i appsmith-ee appsmith-ee/appsmith -n appsmith-ee -f values.yaml
+    CHART_VERSION=$(helm get metadata appsmith-ee -n appsmith-ee | awk '/^VERSION:/ {print $2}')
+    helm upgrade appsmith-ee appsmith-ee/appsmith -n appsmith-ee \
+      --version "$CHART_VERSION" -f values.yaml
     ```
 
 4. Restart the deployment:

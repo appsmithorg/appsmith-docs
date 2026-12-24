@@ -3,6 +3,12 @@ description: Follow the guide to migrate to the Appsmith Commercial Edition runn
 ---
 # Upgrade to Commercial Edition Helm Chart v3
 
+:::info If you use SAML
+The Keycloak steps on this page work only on Appsmith **v1.9.5 or older**. On a later version up to v2.8.x, contact Appsmith support before you uninstall the old chart. Your SAML settings are in Keycloak's data, and this page can't move them.
+
+From v2.9.0, Appsmith doesn't include Keycloak. To set up SAML, see [SAML SSO](/getting-started/setup/instance-configuration/authentication/security-assertion-markup-language-saml). To upgrade an instance that uses SAML, see [Upgrade to v2.8.4 before v2.9.0](/getting-started/setup/instance-management/native-saml-migration#upgrade-to-v284-before-v290).
+:::
+
 Follow the below guide to migrate to the Commercial Edition running on Helm chart (`helm-ee.appsmith.com`). This version includes Horizontal Pod Auto Scaling (HPA) capability, which enables Appsmith pods to scale automatically based on the current workload.
 
 ## Backup data
@@ -52,9 +58,7 @@ Follow the below guide to migrate to the Commercial Edition running on Helm char
 
 ## Backup Keycloak
 
-:::info v2.8.x and older only
-From v2.9.0, Appsmith doesn't include Keycloak. The Keycloak steps on this page need v2.8.x or older. If you use SAML, don't install the new chart with v2.9.0 directly. See [Upgrade to v2.8.4 before v2.9.0](/getting-started/setup/instance-management/native-saml-migration#upgrade-to-v284-before-v290).
-:::
+Follow this section only if you use SAML and run Appsmith v1.9.5 or older. The command in step 4 doesn't exist in later versions.
 
 1. Open a shell into one of your current Appsmith pods:
 
@@ -105,6 +109,8 @@ From v2.9.0, Appsmith doesn't include Keycloak. The Keycloak steps on this page 
    ```
 
 ## Uninstall old Helm chart
+
+If you use SAML on a version later than v1.9.5, contact Appsmith support before you continue.
 
 Run the below command to uninstall the existing helm chart:
 
@@ -180,7 +186,7 @@ To restore the backup, follow the below steps:
 
  Once the data is restored, the pod restarts automatically.
 
-4. Run the below command to restore the keycloak data:
+4. If you backed up Keycloak, and the new installation runs v1.9.5 or older too, run the below command to restore the keycloak data. If the new installation runs a later version, contact Appsmith support instead:
 
    ```bash
    kubectl exec -it <namespace>/<pod_name> -- /bin/sh /opt/keycloak/bin/standalone.sh -b 0.0.0.0 -Djboss.socket.binding.port-offset=1 -Dkeycloak.migration.action=import -Dkeycloak.migration.provider=singleFile -Dkeycloak.migration.file=/appsmith-stacks/data/keycloak_bkp.json -Dkeycloak.migration.strategy=OVERWRITE_EXISTING

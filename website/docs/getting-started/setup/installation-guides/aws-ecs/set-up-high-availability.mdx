@@ -109,7 +109,7 @@ Follow these steps to create a PostgreSQL RDS instance on Amazon cloud:
    - **Credentials**: Set username (`postgres` by default) and a strong password.
 3. Click **Create database** to create the database.
 4. If your Appsmith instance has an existing user base and you wish to migrate their data, follow the instructions in [Migrate Keycloak Data on Fargate](/getting-started/setup/installation-guides/aws-ecs/aws-fargate-migrate-keycloak-data) guide.
-5. Note the **endpoint URL** from the **Connectivity & security** tab, as you'll need this for the Keycloak setup.
+5. Note the **endpoint** and **port** from the **Connectivity & security** tab, and the name of the database. If you didn't enter an initial database name, the name is `postgres`. You'll need these for the Keycloak setup.
 
 ## Configure high availability
 
@@ -126,7 +126,7 @@ To ensure Appsmith is highly available, configure it to use multiple instances, 
 
    Only for SAML SSO on v2.8.x and older, also add these variables. If you upgraded from v2.8.x, keep them for a rollback:
 
-   - `APPSMITH_KEYCLOAK_DB_URL=<PostgreSQL endpoint>`: This should be the endpoint of the PostgreSQL database you set up for Keycloak.
+   - `APPSMITH_KEYCLOAK_DB_URL=<endpoint>:<port>/<database-name>`: Enter the endpoint, port, and name of the PostgreSQL database you set up for Keycloak. For example, `<endpoint>:5432/postgres`.
    - `APPSMITH_KEYCLOAK_DB_DRIVER=postgresql`: Set the driver to `postgresql` as Keycloak uses PostgreSQL for its database.
    - `APPSMITH_KEYCLOAK_DB_USERNAME=<PostgreSQL username>`: Enter the username you configured during the PostgreSQL setup.
    - `APPSMITH_KEYCLOAK_DB_PASSWORD=<PostgreSQL password>`: Use the password you created for the `postgres` user.

@@ -77,6 +77,11 @@ Appsmith offers seamless integration with various popular SAML providers. To get
 </div>
 </div>
 
+## Before you set up SAML
+
+1. Set up [email](/getting-started/setup/instance-configuration/email) and [`APPSMITH_BASE_URL`](/getting-started/setup/environment-variables#appsmith_base_url), and test that mail arrives. A user who already has an Appsmith account may have to confirm their email once, with a link that Appsmith sends them.
+2. Keep an administrator who can sign in without SAML, for example with email and password.
+
 ## Change a connected SAML setup
 
 From v2.9.0, you can change **Trust email** and the **Signing certificate** of a connected SAML setup without disconnecting it. Sign in as an instance administrator, and go to **Admin Settings** > **Authentication** > **SAML 2.0**. After you change a setting, click **Save changes**.
@@ -111,9 +116,11 @@ Disconnecting SAML removes the SAML settings, Appsmith's SAML keys, and the link
 
 Before you disconnect SAML on v2.9.0:
 
-1. Make sure that an administrator can sign in without SAML, for example with email and password.
-2. If you plan to set up SAML again, set up [email](/getting-started/setup/instance-configuration/email) and [`APPSMITH_BASE_URL`](/getting-started/setup/environment-variables#appsmith_base_url), and test that mail arrives. After a new setup, users who already have an account confirm their email once, with a link that Appsmith sends them. If you can't set up email, contact Appsmith support first.
-3. If Admin central shows **Users disabled in Keycloak stay refused**, block these users at your identity provider. See [Users disabled in Keycloak](/getting-started/setup/instance-management/native-saml-migration#users-disabled-in-keycloak).
+1. Try to fix the connected setup first. You can [replace the signing certificate](#replace-the-signing-certificate) or [resume a paused sign-in](/getting-started/setup/instance-management/native-saml-migration#resume-a-paused-sign-in) without disconnecting.
+2. [Back up your instance](/getting-started/setup/instance-management/backup-and-restore/backup-instance), and keep the current SAML settings at your identity provider. You need both to go back.
+3. Make sure that an administrator can sign in without SAML, for example with email and password.
+4. If you plan to set up SAML again, set up [email](/getting-started/setup/instance-configuration/email) and [`APPSMITH_BASE_URL`](/getting-started/setup/environment-variables#appsmith_base_url), and test that mail arrives. After a new setup, users who already have an account may have to confirm their email once, with a link that Appsmith sends them. If you can't set up email, contact Appsmith support first.
+5. If Admin central shows **Users disabled in Keycloak stay refused**, block these users at your identity provider. See [Users disabled in Keycloak](/getting-started/setup/instance-management/native-saml-migration#users-disabled-in-keycloak).
 
 After you set up SAML again:
 

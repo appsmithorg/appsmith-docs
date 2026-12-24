@@ -37,12 +37,13 @@ messageContent='OIDC/SAML configuration reset and the SSO login button missing a
 
 #### Cause
 
-On v2.8.x and older, SAML configuration is in Keycloak's H2 database under the `/appsmith-stacks/data` directory. Without a persistent volume mounted there, this data is lost on restart. From v2.9.0, SAML configuration is in the MongoDB database. OIDC configuration is stored in the MongoDB database, so a missing MongoDB persistent volume causes OIDC settings, SAML settings from v2.9.0, and the SSO button to disappear after restart.
+On v2.8.x and older, SAML configuration is in Keycloak's database: the bundled H2 database under the `/appsmith-stacks/data` directory, or the PostgreSQL database in `APPSMITH_KEYCLOAK_DB_URL`. Without a persistent volume, the bundled database is lost on restart. Keycloak also starts without SAML settings if `APPSMITH_KEYCLOAK_DB_URL` points to an empty database. From v2.9.0, SAML configuration is in the MongoDB database. OIDC configuration is stored in the MongoDB database, so a missing MongoDB persistent volume causes OIDC settings, SAML settings from v2.9.0, and the SSO button to disappear after restart.
 
 #### Solution
 
 - Confirm a persistent volume is configured for the relevant data directories so configuration survives restarts.
-- For SAML on v2.8.x and older, connect Appsmith to an external PostgreSQL instead of the bundled H2 database using [`APPSMITH_KEYCLOAK_DB_URL`](/getting-started/setup/environment-variables#appsmith_keycloak_db_url). The connection string format is `postgres://<username>:<password>@<hostname>:<port>/<database_name>`.
+- For SAML on v2.8.x and older with PostgreSQL, check that `APPSMITH_KEYCLOAK_DB_URL` names the database that holds your SAML settings, and that Appsmith can connect to it.
+- For SAML on v2.8.x and older, you can also use an external PostgreSQL instead of the bundled H2 database. If you already use SAML, first [move Keycloak's data](/getting-started/setup/instance-configuration/external-postgresql-rds#move-existing-keycloak-data). Then set [`APPSMITH_KEYCLOAK_DB_URL`](/getting-started/setup/environment-variables#appsmith_keycloak_db_url). The connection string format is `postgresql://<username>:<password>@<hostname>:<port>/<database_name>`.
 
 ### Unregistered redirect URI (OIDC)
 
@@ -134,7 +135,8 @@ SAML authentication can intermittently stop redirecting correctly so that users 
 #### Solution
 
 - Restart the Appsmith deployment (containers/pods); this has resolved the symptom in reported cases.
-- If a restart does not help, remove the SAML configuration and configure it again. First follow [Before you disconnect SAML](/getting-started/setup/instance-configuration/authentication/security-assertion-markup-language-saml#before-you-disconnect-saml).
+- On v2.9.0 and later, open **Admin Settings** > **Instance** > **Admin central**, and do what the SAML entries say. If sign-in is paused, or your identity provider has a new signing certificate, you can fix the connected setup. See [Change a connected SAML setup](/getting-started/setup/instance-configuration/authentication/security-assertion-markup-language-saml#change-a-connected-saml-setup).
+- Only if this doesn't help, remove the SAML configuration and configure it again. First follow [Before you disconnect SAML](/getting-started/setup/instance-configuration/authentication/security-assertion-markup-language-saml#before-you-disconnect-saml).
 
 ### Intermittent OIDC login failures after idle periods
 

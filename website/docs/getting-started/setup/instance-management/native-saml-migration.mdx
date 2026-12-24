@@ -158,6 +158,7 @@ If you used SAML before and it is off now, v2.9.0 can refuse to start until v2.8
 3. If Admin central shows a **Keycloak users disabled** row, decide now who may sign in. See [Users disabled in Keycloak](#users-disabled-in-keycloak-on-v28x).
 4. Back up your instance and Keycloak's database again.
 5. Don't change your SAML settings, `APPSMITH_ENCRYPTION_PASSWORD`, or `APPSMITH_ENCRYPTION_SALT` until every server or pod runs v2.9.0.
+6. If several Appsmith servers share one database outside Kubernetes, for example on several Docker hosts, ECS, or Cloud Run, plan a short downtime. Stop every v2.8.x server before you start the first v2.9.0 server. For Docker hosts, see [Upgrades](/getting-started/setup/installation-guides/docker/multiple-docker-hosts#upgrades).
 
 ### Roll back from v2.8.4
 
@@ -261,7 +262,7 @@ Admin central shows **Native SAML sign-in is paused** when a SAML change that st
 1. Go to **Admin Settings** > **Authentication** > **SAML 2.0**.
 2. Do one of these:
     - Paste your IdP's current signing certificate into **Signing certificate**.
-    - Compare the fingerprints and the expiry date of the stored certificate with your IdP's. If they match, select the checkbox that confirms it.
+    - Compare the fingerprints and the expiry date of every stored certificate with your IdP's certificates. Only if all of them match, select the checkbox that confirms it.
 3. Click **Save changes**.
 
 If something else about your IdP changed too, disconnect SAML and set it up again.
@@ -287,19 +288,20 @@ The native SAML entry also shows **Last refused native sign-in**. See [Sign-in e
 You can go back to v2.8.4 or a later v2.8.x release. Don't go to an older version.
 
 1. Make sure that Keycloak's data and settings are still in place. See [Keycloak's data and settings after the upgrade](#keycloak-data-after-v290). Keep the backups from just before the upgrade at hand.
-2. Set the Appsmith version back to v2.8.4, and start it. Follow the same steps as for an upgrade in [Upgrade Appsmith versions](/getting-started/setup/instance-management/update-appsmith).
+2. Set the Appsmith image tag to exactly `v2.8.4`, and start it with your current data. For the steps on your platform, see [Upgrade Appsmith versions](/getting-started/setup/instance-management/update-appsmith). On Helm, keep the chart version you have now: use the command with `--version` on that page.
 3. Open Admin central. It shows **A newer Appsmith release manages the SAML settings**. If the entry names a file that Appsmith couldn't write, make its folder writable.
 4. Sign in once with SAML.
 
 After the rollback, v2.8.4 works differently from before the upgrade:
 
 - Native SAML signs users in with the settings that v2.9.0 saved. `APPSMITH_SAML_ENGINE=keycloak` has no effect.
-- v2.8.4 refuses changes to your SAML settings, and **Retry copy** too. To change the settings, upgrade to v2.9.0 again.
+- Don't disconnect SAML, and don't set it up again. A disconnect on v2.8.4 deletes the account links, and you must then complete the whole [v2.8.4 step](#get-saml-ready-on-v284) again before v2.9.0.
+- While SAML is connected, v2.8.4 refuses other changes to your SAML settings, and **Retry copy** too. To change the settings, upgrade to v2.9.0 first.
 - Keycloak starts again with its old data, but it doesn't sign users in.
 
-These steps keep what users changed since the upgrade. If other parts of Appsmith show errors after the rollback, [restore the backup](/getting-started/setup/instance-management/backup-and-restore/restore-instance) that you made just before the upgrade.
+These steps keep what users changed since the upgrade. If other parts of Appsmith show errors after the rollback, [restore the backup](/getting-started/setup/instance-management/backup-and-restore/restore-instance) that you made just before the upgrade. A restore loses everything that changed after the backup.
 
-To go back further than v2.8.4, you need backups of MongoDB, Keycloak's database, and `docker.env`, all from before the upgrade to v2.9.0. Restore all three together.
+To go back further than v2.8.4, you need backups of MongoDB, Keycloak's database, and `docker.env` that you made on the version you go back to. A newer backup may not fit, because Keycloak's database changed in v2.8.1. Restore all three together. For Keycloak's database, see [Restore Keycloak's database](#restore-keycloaks-database).
 
 ## Keycloak's data and settings after the upgrade {#keycloak-data-after-v290}
 
@@ -309,7 +311,7 @@ v2.9.0 doesn't delete or change anything that Keycloak stored. v2.8.4 needs it a
 |---|---|---|
 | Keycloak's bundled database | `/appsmith-stacks/data/keycloak` | Not used. |
 | Keycloak's PostgreSQL database | The server in `APPSMITH_KEYCLOAK_DB_URL`, or the bundled PostgreSQL of the Helm chart | Not used for SAML. Appsmith can keep a schema of its own there, named `appsmith_ai`. |
-| `APPSMITH_KEYCLOAK_DB_URL`, `APPSMITH_KEYCLOAK_DB_USERNAME`, `APPSMITH_KEYCLOAK_DB_PASSWORD` | `docker.env`, the container environment, or your Helm values | Not used for SAML. Appsmith uses them to reach the `appsmith_ai` schema. |
+| `APPSMITH_KEYCLOAK_DB_URL`, `APPSMITH_KEYCLOAK_DB_USERNAME`, `APPSMITH_KEYCLOAK_DB_PASSWORD` | `docker.env`, the container environment, or your Helm values | Not used for SAML. Appsmith uses them to reach the `appsmith_ai` schema, unless `APPSMITH_AI_DB_URL` is set. |
 | `KEYCLOAK_ADMIN_USERNAME`, `KEYCLOAK_ADMIN_PASSWORD` | `docker.env` | Ignored. Keep them together with Keycloak's database, which accepts only this password. |
 | `APPSMITH_KEYCLOAK_DB_DRIVER`, `APPSMITH_DISABLE_EMBEDDED_KEYCLOAK` | `docker.env`, the container environment, or your Helm values | Ignored by the server. v2.8.4 reads them after a rollback. |
 | `APPSMITH_SAML_ENGINE` | `docker.env`, the container environment, or your Helm values | Ignored. You can remove it. |
@@ -328,7 +330,13 @@ You can then delete the following:
 - In `docker.env`: `KEYCLOAK_ADMIN_USERNAME`, `KEYCLOAK_ADMIN_PASSWORD`, `APPSMITH_KEYCLOAK_DB_DRIVER`, `APPSMITH_DISABLE_EMBEDDED_KEYCLOAK`, and `APPSMITH_SAML_ENGINE`.
 
 :::caution
-Don't delete the PostgreSQL database, its user, or `APPSMITH_KEYCLOAK_DB_URL`, `APPSMITH_KEYCLOAK_DB_USERNAME`, and `APPSMITH_KEYCLOAK_DB_PASSWORD`. Appsmith can still use them for its `appsmith_ai` schema. On Helm, leave the PostgreSQL and Keycloak values as they are.
+Before you retire Keycloak's PostgreSQL database, check whether Appsmith still uses it. Run this query in the database:
+
+```sql
+SELECT schema_name FROM information_schema.schemata WHERE schema_name = 'appsmith_ai';
+```
+
+If the query returns a row, keep the database, its user, and `APPSMITH_KEYCLOAK_DB_URL`, `APPSMITH_KEYCLOAK_DB_USERNAME`, and `APPSMITH_KEYCLOAK_DB_PASSWORD`. Back up this database too, because `appsmithctl backup` doesn't include it. On Helm, leave the PostgreSQL and Keycloak values as they are.
 :::
 
 ## What stays the same
@@ -484,9 +492,11 @@ Before you set `native`:
 
 ### Confirm certificate trust if your IdP requires signed requests
 
+On v2.9.0 and later, import `https://<your-domain>/api/v1/saml/native/metadata` at your IdP. If Admin central shows **Confirm certificate trust**, click it afterwards. Everything about Keycloak's certificate below applies only to v2.8.x and older.
+
 Skip this step if Admin central doesn't list `NATIVE_SP_CERTIFICATE_REQUIRED`.
 
-When your IdP requires signed sign-in requests, native SAML signs them with its own certificate, not Keycloak's. Your IdP must trust that certificate before native sign-in works. Keep Keycloak's certificate in the IdP too, so Keycloak sign-in keeps working until native SAML serves, and after a rollback.
+When your IdP requires signed sign-in requests, native SAML signs them with its own certificate, not Keycloak's. Your IdP must trust that certificate before native sign-in works. On v2.8.x and older, keep Keycloak's certificate in the IdP too, so Keycloak sign-in keeps working until native SAML serves, and after a rollback.
 
 If your IdP accepts only one request-signing certificate, sign-in through Keycloak fails from the moment you replace Keycloak's certificate until native SAML serves. So resolve whatever else keeps Keycloak first, then replace the certificate and confirm right away. On Kubernetes, finish upgrading every pod first. Keep a copy of Keycloak's certificate for rollback.
 
@@ -874,6 +884,16 @@ A sign-in also fails with `saml_failed` when:
 - It started in one browser and finished in another.
 - It started from the IdP's app dashboard instead of the Appsmith sign-in page.
 - `APPSMITH_ENCRYPTION_PASSWORD` or `APPSMITH_ENCRYPTION_SALT` changed since SAML was set up. Set the earlier values again, and restart Appsmith.
+
+### Other errors on v2.9.0 and later {#other-saml-errors-on-v290}
+
+| What you see | Cause | What to do |
+|---|---|---|
+| `AE-SML-4000` when you save the SAML settings | Appsmith couldn't save them. The message says why. | Do what the message says. If Admin central shows **Appsmith is finishing the SAML upgrade**, [finish it](#finish-the-saml-upgrade) first. |
+| `AE-SML-4009` when you save the SAML settings | SAML is already set up, for example by another administrator. | Reload the page, and [change the connected setup](#change-saml-settings-on-v290). |
+| HTTP 404 from `https://<your-domain>/api/v1/saml/native/metadata` | SAML isn't set up. | Set up SAML, then open the URL again. |
+| HTTP 500 from the same URL | Appsmith couldn't create the metadata. | Look for `Failed to build SP metadata` in the [backend logs](/getting-started/setup/instance-management/how-to-get-container-logs). |
+| HTTP 429 after a user asked for several confirmation mails | Appsmith limits how many confirmation mails it sends. | Wait, then sign in again. Check that mail arrives. |
 
 ## Retry the copy (v2.8.x and older) {#retry-the-copy}
 

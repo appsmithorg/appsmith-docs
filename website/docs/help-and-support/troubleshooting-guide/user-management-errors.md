@@ -102,14 +102,14 @@ SCIM requires the Identity Provider to reach your instance over HTTPS on the sam
 
 #### Cause
 
-On self-hosted instances on v2.8.x and older, the Keycloak (authentication) data is written to the H2 database under the `/appsmith-stacks/data` directory. Without a persistent volume on that path, the SAML/SSO configuration is lost on every restart.
+On self-hosted instances on v2.8.x and older, Keycloak keeps the SAML configuration in its bundled H2 database under the `/appsmith-stacks/data` directory, or in the PostgreSQL database in `APPSMITH_KEYCLOAK_DB_URL`. If it uses the bundled database, and that path has no persistent volume, the SAML configuration is lost on every restart.
 
 From v2.9.0, Appsmith keeps the SAML configuration in MongoDB. It is lost only if MongoDB's data is lost, for example when the embedded MongoDB has no persistent volume.
 
 #### Solution
 
 - Configure a persistent volume for the Appsmith stacks data, so that the embedded databases survive restarts.
-- On v2.8.x and older, you can also back Keycloak with an external PostgreSQL database by setting [`APPSMITH_KEYCLOAK_DB_URL`](/getting-started/setup/environment-variables#appsmith_keycloak_db_url). The connection string format is `postgres://<username>:<password>@<hostname>:<port>/<database_name>`.
+- On v2.8.x and older, you can also back Keycloak with an external PostgreSQL database by setting [`APPSMITH_KEYCLOAK_DB_URL`](/getting-started/setup/environment-variables#appsmith_keycloak_db_url). The connection string format is `postgresql://<username>:<password>@<hostname>:<port>/<database_name>`. If you already use SAML, first [move Keycloak's data](/getting-started/setup/instance-configuration/external-postgresql-rds#move-existing-keycloak-data).
 
 ### Restoring admin access when the last admin has left
 

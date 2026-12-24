@@ -62,7 +62,9 @@ Redis data is ephemeral, so switching between bundled and external doesn't requi
 
 ### PostgreSQL
 
-On v2.8.x and older, PostgreSQL is used by Keycloak for SAML SSO. From v2.9.0, SAML SSO doesn't use PostgreSQL, but Appsmith can keep a schema named `appsmith_ai` there. The chart bundles PostgreSQL by default (`postgresql.enabled: true`) and runs it in the cluster alongside Appsmith. You can also bring your own PostgreSQL—for example, Amazon RDS or Azure Database for PostgreSQL—by disabling the bundled instance and configuring the Keycloak database connection via `applicationConfig`.
+On a new v2.9.0 installation, SAML SSO needs no PostgreSQL and no Keycloak database settings. The chart still installs PostgreSQL by default (`postgresql.enabled: true`) and runs it in the cluster alongside Appsmith. Appsmith can keep a schema named `appsmith_ai` there.
+
+On v2.8.x and older, Keycloak uses PostgreSQL for SAML SSO. You can bring your own PostgreSQL—for example, Amazon RDS or Azure Database for PostgreSQL—by disabling the bundled instance and configuring the Keycloak database connection via `applicationConfig`.
 
 If you upgraded from v2.8.x, leave the PostgreSQL values as they are, so that you can roll back. See [Keycloak's data and settings after the upgrade](/getting-started/setup/instance-management/native-saml-migration#keycloak-data-after-v290).
 
