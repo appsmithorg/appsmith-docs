@@ -21,7 +21,7 @@ Before upgrading to **v2.6 or later**, install **v2.5.2** and complete the **Wor
 v2.9.0 removes Keycloak, the bundled service that has handled SAML sign-in. If your instance uses SAML, or used it before, install **v2.8.4** before you upgrade to **v2.9.0 or later**. Admin central lists this checkpoint as **v2.8.4 · Native SAML Transition**.
 
 - **SAML is on:** finish what the SAML handoff entry in [Admin central](/getting-started/setup/instance-configuration/admin-central) asks for. Upgrade only when it says **You can upgrade to v2.9.0**. The checkpoint then leaves the list by itself.
-- **SAML is off now, but you used it before:** start v2.8.4 once. Wait until the sign-in page opens, and then one more minute.
+- **SAML is off now, but you used it before:** start v2.8.4 once. You are ready when Admin central shows no entry about SAML and v2.9.0, and doesn't list this checkpoint as pending. If the checkpoint is still pending after a restart, stay on v2.8.4 and contact Appsmith support.
 - **You have never used SAML:** you have nothing to do.
 
 Clicking **Acknowledge** on this checkpoint doesn't make SAML ready, and v2.9.0 checks SAML itself. For all steps, see [Upgrade to v2.8.4 before v2.9.0](/getting-started/setup/instance-management/native-saml-migration#upgrade-to-v284-before-v290).
@@ -32,7 +32,7 @@ Sign in as an instance administrator, open **Admin Settings**, and under **Insta
 
 When a checkpoint still needs attention, Admin central lists it and explains its purpose. Stay on this release until the checkpoint is complete, and then upgrade. Each checkpoint has a **Learn more** link to details specific to that release.
 
-When the work the checkpoint describes is done, confirm the checkpoint. Alternatively, you can skip it. Skipping records that you chose to move on, and later upgrades do not prompt you about that checkpoint again. Before you skip, read the confirmation message on the page, which describes the work that will remain unfinished. Don't skip the v2.8.4 checkpoint: with SAML on, v2.9.0 doesn't start until SAML is ready.
+When the work the checkpoint describes is done, confirm the checkpoint. You can skip the v2.5.2 checkpoint instead. Skipping records that you chose to move on, and later upgrades do not prompt you about that checkpoint again. Before you skip, read the confirmation message on the page, which describes the work that will remain unfinished. Don't skip the v2.8.4 checkpoint: until SAML is ready, v2.9.0 may not start, or SAML sign-in may fail.
 
 ## If the server does not start
 
