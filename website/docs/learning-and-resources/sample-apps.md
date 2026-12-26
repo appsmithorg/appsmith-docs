@@ -922,7 +922,13 @@ import TabItem from '@theme/TabItem';
         <div className="containerHeading">
            <strong>Merge CSV Data</strong>
         </div><hr className="gradient-hr" />
-        <div className="containerDescription">This app shows how to merge the data from two CSV files by column and display it in a Table widget.<br/><br/> <strong>Datasource</strong> - NA<br/><br/></div>
+        <div className="containerDescription">
+            This app shows how to merge the data from two CSV files by column and display it in a Table widget.
+            <br/><br/>
+            Try the <a href="https://spreadsheettoapp.ai/guides/duckdb-csv-identifier-joins#appsmith-csv-merge">three-row CSV pairs</a> with and without a final line feed.
+            When both files end with a line feed, the example counter can show four records while the table displays three populated rows. Check the merged IDs in the table.
+            <br/><br/> <strong>Datasource</strong> - NA<br/><br/>
+        </div>
          <div className="containerTutorialLink"><a href="https://app.appsmith.com/app/framework/merge-csv-files-626c64fff18dd4514ab55b1c"><strong>View App</strong> </a></div>
     </div>
 </div>
