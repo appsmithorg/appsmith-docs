@@ -81,7 +81,11 @@ Appsmith relies on Redis for caching and session storage. Set up a Redis instanc
 
 ### Configure PostgreSQL (optional)
 
-If you want to integrate Single Sign-on provider using SAML on Appsmith, you'll have to set up a PostgreSQL RDS instance for Keycloak. Follow these steps to create a PostgreSQL RDS instance for your Appsmith installation on Google Cloued Run:
+:::info v2.8.x and older only
+From v2.9.0, SAML SSO doesn't use PostgreSQL. Skip this section and [set up SAML](/getting-started/setup/instance-configuration/authentication/security-assertion-markup-language-saml) directly.
+:::
+
+On v2.8.x and older, if you want to integrate Single Sign-on provider using SAML on Appsmith, you'll have to set up a PostgreSQL RDS instance for Keycloak. Follow these steps to create a PostgreSQL RDS instance for your Appsmith installation on Google Cloued Run:
 
 #### Create PostgreSQL instance
 
@@ -148,13 +152,16 @@ After setting up external databases, configure Appsmith on Google Cloud Run for 
 
     - `APPSMITH_DB_URL=<MongoDB connection string>`: Use the connection string for your MongoDB database, configured during its setup.
     - `APPSMITH_REDIS_URL=rediss://:<auth-string>@<host>:6379`: Use the Memorystore primary endpoint with the AUTH string so Appsmith connects with authentication. Use the `rediss://` scheme because in-transit encryption is enabled. See [Enable authentication](/getting-started/setup/instance-configuration/external-redis#enable-authentication).
-    - `APPSMITH_KEYCLOAK_DB_URL=<PostgreSQL endpoint>`: This should be the endpoint of the PostgreSQL database you set up for Keycloak.
+
+    Only for SAML SSO on v2.8.x and older, also add these variables. If you upgraded from v2.8.x, keep them for a rollback:
+
+    - `APPSMITH_KEYCLOAK_DB_URL=<public-ip>:5432/<database-name>`: Enter the public IP address, port, and name of the PostgreSQL database you set up for Keycloak. For example, `<public-ip>:5432/appsmith-db`.
     - `APPSMITH_KEYCLOAK_DB_DRIVER=postgresql`: Set the driver to `postgresql` as Keycloak uses PostgreSQL for its database.
     - `APPSMITH_KEYCLOAK_DB_USERNAME=<PostgreSQL username>`: Enter the username you configured during the PostgreSQL setup.
     - `APPSMITH_KEYCLOAK_DB_PASSWORD=<PostgreSQL password>`: Use the password you created for the PostgreSQL user.
     - `KC_TRANSACTION_XA_ENABLED=false`: To disable the XA transactions in your Keycloak setup.
 
-4. Remove the `APPSMITH_DISABLE_EMBEDDED_KEYCLOAK` environment variable by clicking the delete icon next to the environment variable value.
+4. Only for SAML SSO on v2.8.x and older, remove the `APPSMITH_DISABLE_EMBEDDED_KEYCLOAK` environment variable by clicking the delete icon next to the environment variable value.
 5. Under the **Cloud SQL connections** section.
 6. Click **Add connection**.
 7. Select the desired Cloud SQL instance from the dropdown list.

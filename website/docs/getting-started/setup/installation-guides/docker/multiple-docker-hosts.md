@@ -31,7 +31,7 @@ A single Appsmith container is self-contained. Unless you point it elsewhere, it
 | --- | --- | --- |
 | Application metadata (apps, pages, queries, users, workspaces) | Embedded MongoDB inside the container | **External MongoDB replica set** on its own servers, reachable from every host |
 | Sessions and cache | Embedded Redis inside the container | **External Redis** on its own servers, reachable from every host |
-| SAML SSO data (Keycloak), **versions before 2.8 only** | Embedded PostgreSQL inside the container | **External PostgreSQL** on its own servers, only if you use SAML |
+| SAML SSO data (Keycloak), **v2.8.x and older only** | Embedded PostgreSQL inside the container | **External PostgreSQL** on its own servers, only if you use SAML |
 | `configuration/docker.env`: settings, including the **encryption password and salt** | `/appsmith-stacks` | Identical on every host, so `/appsmith-stacks` goes on **shared** storage |
 | `git-storage/`: local clones of Git-connected apps | `/appsmith-stacks` | Shared storage |
 | Backups, TLS certificates, logs | `/appsmith-stacks` | Shared storage (logs can stay local; see below) |
@@ -164,7 +164,7 @@ flowchart TD
 
 ### Scaling active / passive: CPU, RAM and disk I/O
 
-Only one host serves traffic, so you scale **up**: you give that host more CPU, memory or faster storage. Everything runs in one container (the Appsmith server, the embedded MongoDB and Redis, and before 2.8 Keycloak), so they all share the host's resources.
+Only one host serves traffic, so you scale **up**: you give that host more CPU, memory or faster storage. Everything runs in one container (the Appsmith server, the embedded MongoDB and Redis, and on v2.8.x and older Keycloak), so they all share the host's resources.
 
 ```mermaid
 ---
@@ -229,7 +229,7 @@ Active / active assumes the supporting services below are **already installed, r
 - [ ] **Linux hosts** for Appsmith with the latest stable Docker Engine and Compose installed.
 - [ ] **Network access** open from every Appsmith host to MongoDB, Redis and NFS, and from the load balancers to the Appsmith hosts on port 80.
 - [ ] **Backups and monitoring** in place for MongoDB, Redis and NFS.
-- [ ] Only for SAML SSO on versions before 2.8: **PostgreSQL** on its own servers.
+- [ ] Only for SAML SSO on v2.8.x and older: **PostgreSQL** on its own servers.
 
 Appsmith supplies the Appsmith image, the license key and guidance on connecting Appsmith to these services.
 :::
@@ -277,7 +277,7 @@ flowchart TB
         RS["3 x Sentinel"]
     end
     NFS[("HA shared NFS v4.1<br/>/appsmith-stacks<br/>settings, Git, certs only")]
-    PG[("PostgreSQL for SAML<br/>before 2.8 only · optional")]
+    PG[("PostgreSQL for SAML<br/>v2.8.x and older · optional")]
     APP --> MONGO
     APP --> REDIS
     APP --> NFS
@@ -355,10 +355,10 @@ In a single-container install, the embedded MongoDB keeps its data inside `/apps
 - Health check: HTTP GET on `/api/v1/health` on each host.
 - Sticky sessions aren't required.
 
-**6. PostgreSQL for SAML SSO (versions before 2.8 only)**
+**6. PostgreSQL for SAML SSO (v2.8.x and older only)**
 
-- Before Appsmith 2.8, SAML single sign-on runs through Keycloak inside the Appsmith container, and Keycloak stores its data in PostgreSQL. In a single-container install that PostgreSQL is embedded. With more than one Appsmith host, every host needs the same Keycloak data, so PostgreSQL must run as a **separate instance on its own servers**, the same as MongoDB and Redis.
-- You only need this if you use **SAML** on a version before 2.8. From 2.8, SAML runs natively in Appsmith and doesn't need PostgreSQL. Appsmith's application data always stays in MongoDB.
+- On v2.8.x and older, SAML single sign-on is set up through Keycloak inside the Appsmith container, and Keycloak stores its data in PostgreSQL. In a single-container install that PostgreSQL is embedded. With more than one Appsmith host, every host needs the same Keycloak data, so PostgreSQL must run as a **separate instance on its own servers**, the same as MongoDB and Redis.
+- You only need this if you use **SAML** on v2.8.x or older. From v2.9.0, SAML runs natively in Appsmith, its settings are in MongoDB, and it doesn't need PostgreSQL. If you upgraded from v2.8.x, keep this database for a rollback. See [Keycloak's data and settings after the upgrade](/getting-started/setup/instance-management/native-saml-migration#keycloak-data-after-v290). Appsmith's application data always stays in MongoDB.
 - PostgreSQL 12 or later, ideally with a standby or as a managed service. Use TLS (`sslmode=require`), local block storage, and never NFS.
 - Set it on every Appsmith host with `APPSMITH_KEYCLOAK_DB_URL`, `APPSMITH_KEYCLOAK_DB_DRIVER=postgresql`, `APPSMITH_KEYCLOAK_DB_USERNAME` and `APPSMITH_KEYCLOAK_DB_PASSWORD`.
 - If SAML is already set up on a single host, its Keycloak data has to be migrated to the separate PostgreSQL. Contact Appsmith support for the Keycloak migration steps.
@@ -395,7 +395,7 @@ Appsmith provides the software and guidance. The customer provides and operates 
 | Linux servers/VMs, OS, patching | Customer |  |
 | Docker Engine and Compose | Customer |  |
 | MongoDB replica set (separate instance) | Customer | Self-managed or a managed service such as Atlas. The MongoDB built into the Appsmith image is for single-host installs only |
-| PostgreSQL for SAML (separate instance), versions before 2.8 only | Customer | Only if you use SAML SSO |
+| PostgreSQL for SAML (separate instance), v2.8.x and older only | Customer | Only if you use SAML SSO |
 | Redis with Sentinel (separate instance) | Customer | Self-managed or a managed service. The Redis built into the Appsmith image is for single-host installs only |
 | Highly available shared NFS v4.1 storage | Customer | Clustered NAS, redundant controllers or a managed service, not a single NFS server |
 | Load balancers, virtual IP, firewall rules | Customer | Use whichever load balancer your team already runs and knows how to operate. Appsmith can't prescribe vendor-specific configuration |
@@ -414,7 +414,7 @@ Appsmith publishes **2 vCPU and 8 GB of memory** as the starting point for a sta
 | Appsmith host | 2+ | 2 vCPU · 8 GB RAM | 4 vCPU · 16 GB RAM | 50 GB local disk (OS, images, local logs) |
 | Load balancer | 2 | 1 vCPU · 2 GB | 2 vCPU · 4 GB | 20 GB |
 | MongoDB replica set member | 3 | 2 vCPU · 8 GB | 4 vCPU · 16 GB | 100 GB SSD block storage per member |
-| PostgreSQL for SAML (before 2.8, optional) | 1–2 (primary + optional standby) | 1 vCPU · 2 GB | 2 vCPU · 4 GB | 20 GB SSD block storage |
+| PostgreSQL for SAML (v2.8.x and older, optional) | 1–2 (primary + optional standby) | 1 vCPU · 2 GB | 2 vCPU · 4 GB | 20 GB SSD block storage |
 | Redis + Sentinel | 2 data nodes + 3 sentinels | 1 vCPU · 2 GB | 2 vCPU · 4 GB (more if using in-memory Git) | 10 GB |
 | Shared NFS | 1 HA service | — | — | 50 GB+, grows with Git repositories and backups |
 
@@ -468,7 +468,7 @@ services:
       APPSMITH_DB_URL: "mongodb://appsmith:<password>@mongo1.example.internal:27017,mongo2.example.internal:27017,mongo3.example.internal:27017/appsmith?replicaSet=rs0&authSource=admin"
       APPSMITH_REDIS_URL: "rediss://:<auth-token>@redis.example.internal:6379"
       APPSMITH_LOG_DIR: "/appsmith-logs"
-      # Only for SAML SSO on versions before 2.8:
+      # Only for SAML SSO on v2.8.x and older:
       # APPSMITH_KEYCLOAK_DB_URL: "postgresql://pg.example.internal:5432/keycloak?sslmode=require"
       # APPSMITH_KEYCLOAK_DB_DRIVER: "postgresql"
       # APPSMITH_KEYCLOAK_DB_USERNAME: "keycloak"
@@ -567,7 +567,7 @@ Build the bundle on a connected machine with the **same OS version and CPU archi
 
 - [ ] MongoDB server packages or a pinned `mongo:<version>` image (MongoDB 8 is sufficient) for the replica set, plus `mongosh` and the MongoDB database tools for administration and backups.
 - [ ] Redis server and Sentinel packages, or a pinned `redis:<version>` image.
-- [ ] Only for SAML on versions before 2.8: PostgreSQL server packages or a pinned `postgres:<version>` image (12 or later).
+- [ ] Only for SAML on v2.8.x and older: PostgreSQL server packages or a pinned `postgres:<version>` image (12 or later).
 
 **4. Load balancers**
 
@@ -682,10 +682,11 @@ flowchart TB
     C --> D["Update the pinned tag<br/>on host 1 and start it"]
     D --> E{"Healthy?<br/>migrations done"}
     E -- yes --> F["Update and start<br/>remaining hosts"]
-    E -- no --> G["Roll back: restore backup,<br/>start previous tag"]
+    E -- no --> G["Roll back: from v2.9.0,<br/>start v2.8.4 with current data.<br/>From other versions, restore<br/>backup, start previous tag"]
 ```
 
 - Don't run mixed versions against the same MongoDB.
+- To go back from v2.9.0, stop Appsmith on all hosts, and start v2.8.4 with your current data. See [Roll back from v2.9.0](/getting-started/setup/instance-management/native-saml-migration#roll-back-from-v290).
 - Keep dev, staging and production on the same version, and upgrade lower environments first.
 
 ### Backups

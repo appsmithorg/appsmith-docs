@@ -33,7 +33,8 @@ Complete these steps before creating the AD FS relying-party trust:
 - Configure AD FS with its own HTTPS service name and certificate, such as `https://fs.example.com`.
 - Verify that the browser used for login can resolve and reach **both** services and trusts both HTTPS certificate chains. Each computer has its own certificate trust store. Trusting a lab CA on an AD FS server does not make a separate workstation trust it. For a private CA, follow your organization's certificate-distribution procedure. See [Custom CA Root Certificate](/getting-started/setup/instance-configuration/custom-domain/custom-ca-root-certificate) for Appsmith's server trust configuration.
 - Verify that each test user's **E-mail** field is populated in Active Directory. In **Active Directory Users and Computers**, open the user and check **Properties > General > E-mail**. The claim rules below read this attribute; a user logon name alone does not populate it.
-- Keep access to an Appsmith administrator account that can use **form login** while setting up SAML. If replacing an existing SAML provider, disconnect it through **Admin Settings > Authentication > SAML 2.0** before registering AD FS. Plan for the interruption to existing SAML sign-ins.
+- Keep access to an Appsmith administrator account that can use **form login** while setting up SAML. If you replace an existing SAML provider, first follow [Before you disconnect SAML](/getting-started/setup/instance-configuration/authentication/security-assertion-markup-language-saml#before-you-disconnect-saml). Then disconnect it through **Admin Settings > Authentication > SAML 2.0** before you register AD FS. Plan for the interruption to existing SAML sign-ins.
+- Set up email before you set up SAML. See [Before you set up SAML](/getting-started/setup/instance-configuration/authentication/security-assertion-markup-language-saml#before-you-set-up-saml).
 
 :::warning HTTPS is required before SAML setup
 The AD FS wizard requires an **HTTPS** SAML WebSSO callback. Appsmith and AD FS need separate HTTPS certificates, each matching its own address. For an IP-based lab URL, the Appsmith certificate must contain that IP address in its Subject Alternative Name (SAN). A DNS-only certificate does not cover an IP address.
@@ -198,7 +199,7 @@ The **Federation Service identifier**, commonly ending in `/adfs/services/trust`
 4. Under **Register Identity Provider**, select the **XML** tab and paste the document into **Metadata XML**. The **Metadata URL** field expects a URL, not XML content.
 5. Set **Provider name** to `AD FS`, or another label that users will recognize on the login button.
 6. Leave **Advanced > Claims** blank for this basic email-based login. The two AD FS rules already provide the email and Name ID. This section is for additional custom claims, not the AD FS rule definitions.
-7. Click **Save & Restart** and wait for Appsmith to become available again.
+7. Click **Save & Restart** to save the configuration. On v2.8.x and older, wait for Appsmith to become available again, and if you run several Appsmith pods or servers, restart all of them. From v2.9.0, restart Appsmith only if it asks you to.
 
 <ZoomImage src="/img/adfs/appsmith-metadata-xml.png" alt="Appsmith SAML configuration with the XML tab selected, AD FS metadata pasted, and the provider name entered" caption="Register AD FS through Appsmith's SAML settings and save the configuration." />
 
@@ -230,7 +231,7 @@ AD FS may use Windows Integrated Authentication and select the current Windows a
 | Appsmith cannot obtain the user's email | Populate the user's AD **E-mail** field. Verify the `E-Mail-Addresses` mapping, that the email rule precedes the Name ID rule, and that the outgoing Name ID format is **Email**. |
 | Pasting XML into Appsmith fails | Select the **XML** tab. Paste the complete metadata document, not a browser message or just the certificate text. |
 | Metadata URL import fails but the URL opens in a browser | Check DNS, reachability, and certificate trust from Appsmith's server. Use trusted metadata XML if server-side retrieval is unavailable. |
-| Login fails after an AD FS signing-certificate change | Obtain current AD FS metadata and update the provider through Appsmith's SAML settings. Keep signature validation enabled; the signing certificate is different from the HTTPS certificate. |
+| Login fails after an AD FS signing-certificate change | On v2.9.0 and later, [replace the signing certificate](/getting-started/setup/instance-configuration/authentication/security-assertion-markup-language-saml#replace-the-signing-certificate) in Appsmith's SAML settings. On v2.8.x and older, see `SIGNATURE_INVALID` under [Sign-in errors](/getting-started/setup/instance-management/native-saml-migration#sign-in-errors). Keep signature validation enabled; the signing certificate is different from the HTTPS certificate. |
 | Login succeeds as a different Windows user | Check whether AD FS used Windows Integrated Authentication. Verify the Appsmith profile rather than assuming a private window switched the Windows identity. |
 | The user signs in but cannot access a workspace | Check Appsmith invitations, user settings, and role assignments separately from SAML authentication. |
 

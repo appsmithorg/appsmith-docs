@@ -20,6 +20,10 @@ tags={[
 
 <!-- vale on -->
 
+:::info v2.8.x and older only
+From v2.9.0, SAML SSO doesn't use PostgreSQL. Skip this page and [set up SAML](/getting-started/setup/instance-configuration/authentication/security-assertion-markup-language-saml) directly.
+:::
+
 This page shows how to configure Appsmith on Azure Container Instance for using Security Assertion Markup Language (SAML) Single Sign-On (SSO).
 
 ## Prerequisites
@@ -180,52 +184,47 @@ Replace `your_username` and `your_password` with your actual credentials.
 
 ## Connect PostgreSQL to Appsmith
 
-To connect your PostgreSQL database to Appsmith, follow these steps:
+:::caution If SAML is already set up
+A new database has no SAML settings. First move Keycloak's data. See [Move existing Keycloak data](/getting-started/setup/instance-configuration/external-postgresql-rds#move-existing-keycloak-data).
+:::
 
-1. Open your `docker-compose.yml` file for the Appsmith and add the PostgreSQL configuration under the `environment` section.
+An Azure container instance gets its environment variables when you create it. To add the PostgreSQL address, create the container again with the same name, image, file share, and settings:
 
-<dd>
+1. Set the same variables as when you installed Appsmith. Use the existing storage account and file share, and the same encryption password and salt. See [Configure variables](/getting-started/setup/installation-guides/azure-aci#configure-variables).
 
-Get the `APPSMITH_KEYCLOAK_DB_URL` from the **Connection Strings** section of your Azure PostgreSQL instance. 
+2. Set the PostgreSQL address. Use the hostname of your PostgreSQL server, and the user and password that you created for Keycloak. If the username or password contains special characters, URL-encode them.
 
-Pin the Appsmith image to a release tag from [Appsmith on GitHub](https://github.com/appsmithorg/appsmith/releases) by replacing `<version>` in the example below.
+    ```bash
+    keycloakDbUrl="postgresql://<username>:<password>@<hostname>:5432/keycloak?sslmode=require"
+    ```
 
-*Example:*
+3. Create the container again. Replace `<version>` with the Appsmith version you run now. If you added other environment variables after the installation, add them too.
 
-```yaml
-# PostgreSQL URL format: postgresql://username:password@hostname:port/database
+    ```bash
+    az container create \
+      --resource-group $resourceGroupName \
+      --name $aciName \
+      --image appsmith/appsmith-ee:<version> \
+      --ip-address public \
+      --dns-name-label $dnsNameLabel \
+      --ports 80 443 \
+      --cpu 2 \
+      --memory 4 \
+      --secure-environment-variables \
+        "APPSMITH_DB_URL=$mongodbUrl" \
+        "APPSMITH_REDIS_URL=$redisUrl" \
+        "APPSMITH_ENCRYPTION_PASSWORD=$encryptionPassword" \
+        "APPSMITH_ENCRYPTION_SALT=$encryptionSalt" \
+        "APPSMITH_KEYCLOAK_DB_URL=$keycloakDbUrl" \
+        "APPSMITH_KEYCLOAK_DB_DRIVER=postgresql" \
+      --azure-file-volume-account-name $storageAccountName \
+      --azure-file-volume-account-key $storageAccountKey \
+      --azure-file-volume-share-name $fileShareName \
+      --azure-file-volume-mount-path "/appsmith-stacks/"
+    ```
 
-version: "3"
-services:
-  appsmith:
-    image: index.docker.io/appsmith/appsmith-ee:<version>
-    container_name: appsmith
-    ports:
-      - "80:80"
-      - "443:443"
-    environment:
-      # External PostgreSQL configuration for Keycloak
-      // highlight-next-line
-      APPSMITH_KEYCLOAK_DB_URL: postgresql://appsmith:password@appsmith.postgres.database.azure.com:5432/keycloak
-    volumes:
-      - ./stacks:/appsmith-stacks
-    restart: unless-stopped
-
-```
-</dd>
-
-2. Save the changes, then restart Appsmith to apply the new configurations:
-
-<dd>
-
-```bash
-docker-compose down
-docker-compose up -d
-```
-
-</dd>
-
-
+4. Wait until Appsmith is available again.
+5. If you moved Keycloak's data, test your existing SAML sign-in, and don't set up SAML again. Otherwise, [set up SAML](/getting-started/setup/instance-configuration/authentication/security-assertion-markup-language-saml).
 
 ## Troubleshooting
 

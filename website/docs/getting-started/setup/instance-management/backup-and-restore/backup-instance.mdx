@@ -13,7 +13,15 @@ For recovery objectives, off-site storage, infrastructure responsibilities, and 
 
 :::info What is and isn’t in this backup
 
-`appsmithctl backup` includes the Appsmith MongoDB database, configuration, and Git data. It does **not** include external PostgreSQL used by Keycloak. Back up that database separately while Keycloak uses it. From **v2.7.3**, workflows do not use PostgreSQL. On earlier versions, also back it up while Temporal is on. Native SAML does not require PostgreSQL. It is available from **v2.7.0** and is the default from **v2.8.0**, with automatic switching once migration checks pass. See [native SAML](/getting-started/setup/instance-management/native-saml-migration) for configuration overrides and migration steps. For criticality of each component (MongoDB, PostgreSQL, Redis, EFS or persistent volumes) and how to plan around them, see [Data criticality and backup considerations](/getting-started/setup/deployment-architecture#data-criticality-and-backup-considerations).
+`appsmithctl backup` includes the Appsmith MongoDB database, configuration, and Git data. It does **not** include Keycloak's database.
+
+On **v2.8.x and older**, back up Keycloak's database separately if you use SAML SSO. If Keycloak uses its bundled database, stop Appsmith and copy the `stacks` folder, or the storage that is mounted at `/appsmith-stacks`. If Keycloak uses PostgreSQL, as on Helm, back up that database. From **v2.7.3**, workflows do not use PostgreSQL. On earlier versions, also back it up while Temporal is on. To put the backup back, see [Restore Keycloak's database](/getting-started/setup/instance-management/native-saml-migration#restore-keycloaks-database).
+
+From **v2.9.0**, the SAML settings are in MongoDB, so this backup includes them. Keep your last backup of Keycloak's database until you're sure that you won't [roll back to v2.8.x](/getting-started/setup/instance-management/native-saml-migration#roll-back-from-v290).
+
+Appsmith can use a PostgreSQL database for AI, in a schema named `appsmith_ai`. This backup doesn't include it, so back up that database separately. If `APPSMITH_AI_DB_URL` is set, Appsmith uses that database.
+
+For criticality of each component (MongoDB, PostgreSQL, Redis, EFS or persistent volumes) and how to plan around them, see [Data criticality and backup considerations](/getting-started/setup/deployment-architecture#data-criticality-and-backup-considerations).
 
 :::
 

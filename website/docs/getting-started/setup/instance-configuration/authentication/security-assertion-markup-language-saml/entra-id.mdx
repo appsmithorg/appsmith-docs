@@ -27,9 +27,9 @@ This page shows how to configure [Microsoft Entra ID (Azure AD)](https://www.mic
 ## Prerequisites
 
 1. A self-hosted Appsmith instance. See the [installation guides](/getting-started/setup/installation-guides) for installing Appsmith.
-2. Before setting up Single Sign-On (SSO), ensure that you have already configured a [custom domain](/getting-started/setup/instance-configuration/custom-domain) for your instance.
+2. Before setting up Single Sign-On (SSO), ensure that you have already configured a [custom domain](/getting-started/setup/instance-configuration/custom-domain) for your instance. Then follow [Before you set up SAML](/getting-started/setup/instance-configuration/authentication/security-assertion-markup-language-saml#before-you-set-up-saml).
 3. In Appsmith, go to **Admin Settings > Authentication** and click **Enable** on  **SAML 2.0**.
-4. Copy the **Redirect URL** and **Entity URL** from the **SAML 2.0** configuration page to add them later in the Entra ID settings. 
+4. Copy the **Redirect URL** and **Entity ID** from the **SAML 2.0** configuration page to add them later in the Entra ID settings. 
 
 <ZoomImage src="/img/SAML-config_appsmith.png" alt="SAML configurations" caption="SAML configuration in Appsmith" />
 
@@ -74,7 +74,7 @@ This page shows how to configure [Microsoft Entra ID (Azure AD)](https://www.mic
 
 <dd>
 
-  a. Add the **Entity URL** under **Identifier (Entity ID)**.
+  a. Add the **Entity ID** under **Identifier (Entity ID)**.
 
   b. Add the **Redirect URL** under **Replay URL(Assertion Consumer Service URL).**
 
@@ -111,13 +111,13 @@ This page shows how to configure [Microsoft Entra ID (Azure AD)](https://www.mic
 To complete the SAML configuration, you’ll have to register the identity provider on Appsmith as mentioned below:
 
 
-1. If you are running Appsmith on **Google Cloud Run**, **AWS ECS**, or **Azure Container Instances**, make sure to configure the service before setting up SSO. For more information, see: 
+1. On **v2.8.x and older** only: if you are running Appsmith on **Google Cloud Run**, **AWS ECS**, or **Azure Container Instances**, make sure to configure PostgreSQL before setting up SSO. From v2.9.0, SAML doesn't use PostgreSQL, so skip this step. For more information, see:
 
 
 <dd>
 
-- [**Configure Google Cloud Run for SSO**](/getting-started/setup/installation-guides/google-cloud-run/manage-traffic#configure-postgresql)  
-- [**Create PostgreSQL RDS for SAML SSO**](/getting-started/setup/installation-guides/aws-ecs/set-up-high-availability#configure-postgresql)  
+- [**Configure Google Cloud Run for SSO**](/getting-started/setup/installation-guides/google-cloud-run/manage-traffic#configure-postgresql-optional)  
+- [**Create PostgreSQL RDS for SAML SSO**](/getting-started/setup/installation-guides/aws-ecs/set-up-high-availability#configure-postgresql-optional)  
 - [**Configure Azure Container Instances for SSO**](/getting-started/setup/installation-guides/azure/setup-to-integrate-sso)  
 
 </dd>
@@ -147,17 +147,19 @@ To complete the SAML configuration, you’ll have to register the identity provi
 
 </dd>
 
-Once you have added the details, click the **SAVE & RESTART** button to save the configuration and restart the instance. 
+Once you have added the details, click the **SAVE & RESTART** button to save the configuration.
 
 :::info
-If you're running Appsmith on a **Kubernetes** cluster with an HA configuration, after completing the setup, run the following command to ensure the new authentication settings are properly applied:
+If you run **v2.8.x or older** on **Kubernetes** with several pods, restart the pods after the setup, so that all of them use the new settings. From v2.9.0, restart Appsmith only if it asks you to.
 
-```js
-kubectl rollout restart deployment/appsmith -n
+```bash
+kubectl rollout restart deployment/<workload> -n <namespace>
 ```
+
+To find the name of the workload, run `kubectl get deployment,statefulset -n <namespace>`. If it's a StatefulSet, use `statefulset/<workload>` in the command.
 :::
 
-After the Appsmith instance restarts, try logging in again to your account. You'll see a login screen with the **SIGN IN WITH SAML SSO** button.
+When Appsmith is available again, try logging in again to your account. You'll see a login screen with the **SIGN IN WITH SAML SSO** button.
 
 <ZoomImage src="/img/Appsmith-Login-Screen-Shows-SAML.jpg" alt="SAML-login" caption="Login with SAML SSO " />
 
@@ -167,4 +169,4 @@ If you are facing issues contact the support team using the chat widget at the b
 
 ## See also
 - [Setup SCIM provisioning](/advanced-concepts/user-provisioning-group-sync#enable-scim-provisioning-on-appsmith)
-- [Remove Account Update Screen](/getting-started/setup/instance-configuration/authentication/security-assertion-markup-language-saml/disable-update-account-info)
+- [Remove Account Update Screen (v2.8.x and older)](/getting-started/setup/instance-configuration/authentication/security-assertion-markup-language-saml/disable-update-account-info)

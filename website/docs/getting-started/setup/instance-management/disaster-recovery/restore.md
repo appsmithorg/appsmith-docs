@@ -34,13 +34,15 @@ Choose the path you prepared and tested:
 | Appsmith instance archive | Prepare the destination Appsmith installation and required database services. Copy the archive to the destination, then use the instance restore procedure below. Recover any additional data stores separately. |
 | Native subsystem backups | Keep application services stopped while your database and storage owners restore MongoDB, the matching persistent filesystem and instance keys, and any additional data stores. Update destination connections before starting application services. |
 
-Restore PostgreSQL before starting Keycloak. Keep it available while Keycloak still uses it. From **v2.7.3**, workflows do not use PostgreSQL. On earlier versions, also restore it before starting Temporal. Native SAML does not require PostgreSQL. It is available from **v2.7.0** and is the default from **v2.8.0**, with automatic switching once migration checks pass. See [native SAML](/getting-started/setup/instance-management/native-saml-migration) for configuration overrides and migration steps. Bring up Redis with the destination's intended connection and authentication settings. Coordinate startup so that dependent services use the recovered data stores rather than accidentally reconnecting to the primary.
+On **v2.8.x and older**, restore Keycloak's database before you start Appsmith, and keep PostgreSQL available while Keycloak still uses it. See [Restore Keycloak's database](/getting-started/setup/instance-management/native-saml-migration#restore-keycloaks-database). From **v2.7.3**, workflows do not use PostgreSQL. On earlier versions, also restore it before starting Temporal. From **v2.9.0**, SAML settings are in MongoDB, and SAML does not use PostgreSQL. Also restore the PostgreSQL database that Appsmith uses for AI. It has a schema named `appsmith_ai`. If `APPSMITH_AI_DB_URL` is set, Appsmith uses that database. See [native SAML](/getting-started/setup/instance-management/native-saml-migration). Bring up Redis with the destination's intended connection and authentication settings. Coordinate startup so that dependent services use the recovered data stores rather than accidentally reconnecting to the primary.
 
 :::caution Do not restore the same state twice without a plan
 An instance archive restore and a native MongoDB/filesystem restore are different recovery paths. Applying them in an arbitrary order can overwrite the state you just recovered. Document which backup is authoritative for each component and the recovery points that belong together.
 :::
 
 ## 3. Restore Appsmith instance data
+
+First run the Appsmith version that made the backup. For the steps on your platform, see [Upgrade Appsmith versions](/getting-started/setup/instance-management/update-appsmith). See also [Run the version that made the backup](/getting-started/setup/instance-management/backup-and-restore/restore-instance#run-the-version-that-made-the-backup), which has the steps for a backup from before v2.9.0.
 
 For an instance archive, follow [Restore Instance](/getting-started/setup/instance-management/backup-and-restore/restore-instance) for Docker or Kubernetes. That guide covers copying the archive, running `appsmithctl restore`, supplying the archive password, and restarting the Appsmith server or pods as required by your deployment.
 
@@ -81,7 +83,7 @@ Review the restored configuration against the recovery-site inventory before dir
 
 - Database endpoints and credentials, ensuring every service uses the intended recovered data store.
 - Public hostname, TLS certificates, ingress, load balancer, and service mesh routes.
-- SSO identity-provider settings and callback URLs, including access through the intended recovery hostname.
+- SSO identity-provider settings and callback URLs. If the recovery hostname differs from the old one, set [`APPSMITH_BASE_URL`](/getting-started/setup/environment-variables#appsmith_base_url) to the new address, and update the Appsmith URLs at your identity provider, such as the redirect URL and the entity ID. Then test sign-in through the recovery hostname.
 - Datasource endpoints, private connectivity, firewall allowlists, and any separate business-database failover.
 - Git access, SMTP, outbound proxy settings, and licensing configuration as applicable.
 
