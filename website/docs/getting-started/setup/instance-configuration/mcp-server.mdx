@@ -380,6 +380,16 @@ To remove widgets, the client calls `prepare_remove_widgets` and then `confirm_r
 
 When the client supports MCP elicitation, Appsmith also shows its own approval prompt for the confirm step, with the exact scope of the change. Claude clients keep their own approval flow and do not change their behavior based on the annotations. The annotations describe the server's rules; they do not replace them.
 
+### How long an approval waits
+
+A prepared operation waits 15 minutes for your approval. After that the client must prepare it again.
+
+- If you are away when the client asks, the approval is not lost. The client can call `list_pending_approvals` to see what still waits, with the time each one expires. It lists only your own approvals in your organization.
+- An approval that you decline is removed from that list.
+- Each approval works once, and only for the change it was prepared for. If the app changed in the meantime, the confirm step is refused and the client prepares again.
+
+On a self-hosted instance, set `APPSMITH_MCP_CONFIRMATION_TTL_MS` to change the waiting time. The value is in milliseconds, from 60000 (1 minute) to 3600000 (60 minutes).
+
 ## What clients can build
 
 An MCP client can build a conditional form end to end, without follow-up work in the editor. Describe the form in plain language, for example: "Add a leave-request form where the end date can't be more than one year after the start date, and keep **Submit** disabled until the form is valid." The client turns the request into widget settings that Appsmith checks before it saves them.
@@ -583,6 +593,81 @@ A filter on a query isn't always enough to limit what each viewer can read:
 - **Add server-side email in the editor.** A client can't write `<<APPSMITH_USER_EMAIL>>` through a structured query, because its values become `{{ }}` bindings. Add it to the saved query in the editor. If the client changes the query later, it replaces the whole query, so check that the filter is still there.
 :::
 
+## When a query runs and how long it can run
+
+An MCP client can set a query's [run behavior](/connect-data/reference/query-settings#run-behavior) and its [timeout](/connect-data/reference/query-settings#query-timeout) when it creates the query, and change them later with `update_action`. For example, you can ask the client to "make the **loadContacts** query manual and give it a 30 second timeout". Changing a query requires MCP governance.
+
+- **Run behavior:** **Manual**, **On page load**, or **Automatic**. If you don't ask for one, a query that only reads data runs on page load, and every other query is manual.
+- **Timeout:** from 100 to 60,000 milliseconds. The default is 10,000. Raise it for a slow API.
+- **Reading the settings:** `get_action` returns both settings for a query. `read_js_object` returns the run behavior of each function.
+
+Appsmith lets a client set **On page load** or **Automatic** only on a query that reads data:
+
+| Query | What counts as reading data |
+| --- | --- |
+| REST API | A `GET` request |
+| SQL | A `SELECT` |
+| MongoDB | A find that takes no values from a JS object |
+| Redis | A read command |
+| Google Sheets | A fetch |
+| GraphQL | A query, not a mutation |
+
+Appsmith refuses the change for any other query, such as an insert, a `POST` request, or an email. The query stays manual. Run it from a widget event or a JS object function instead.
+
+When the client changes a query later:
+
+- **A query that becomes a write:** if the client rewrites a query so that it changes data, Appsmith sets the query to **Manual** first. A query that ran on page load stops doing so.
+- **A query that was edited in the editor:** to set **On page load** or **Automatic** on it, the client must send the whole query again in the same request, so that Appsmith can check what it does. The client can set such a query to **Manual** without this.
+- **Timeout:** a rewrite keeps the query's timeout unless the client sends a new one.
+- **Confirmation:** a change keeps the query's [request confirmation](/connect-data/reference/query-settings#request-confirmation-before-running-queryapi) setting.
+
+**Automatic** needs reactive queries to be available on your instance. Without them, Appsmith treats the query as **On page load**.
+
+### JS object functions
+
+A client can set a function of a JS object that it writes to **Manual**. A manual function runs only from an event or from another function, and Appsmith doesn't switch it to run on page load when a widget reads its data.
+
+A client can't set a function to **On page load** or **Automatic**. To run a function when the page loads, set its run behavior in the editor, in the function's settings. A function keeps the setting that you gave it when the client changes its code, unless the client sets it to **Manual**.
+
+## REST API requests
+
+A client writes a REST API from a structured request: method, path, headers, query parameters, and body. It never writes a binding by hand.
+
+- **Content type:** a JSON, form, or multipart body sets the matching `Content-Type` header. A `Content-Type` header that the client gives is kept.
+- **Values:** a value in the path, a query parameter, a form field, or a JSON body can be fixed, read from a widget, read from the [Appsmith store](/reference/appsmith-framework/widget-actions/store-value), passed in by the caller when it runs the API, or calculated from several of these.
+- **File uploads:** a multipart body has fields of type text, file, array, or JSON. A file field takes the files of a Filepicker widget. This is how a client builds a CSV import.
+- **Query data:** a value can read the data of another query only when that query is on the same page and already runs on page load or automatically. Appsmith refuses a read of a manual query, because the read could make that query run with no user action.
+- **Read back:** the client can read the request of a REST API that it wrote, in the same form it sent, and change one part of it.
+
+A REST API that changes data is set to **Manual** when the client creates it without a run behavior.
+
+## Logic in JS objects
+
+A client writes a JS object from structured steps. Appsmith turns the steps into code. The client can't send raw JavaScript.
+
+Steps a function can use include running a query, storing a value, showing an alert, a condition, a loop over a list, and:
+
+- **Repeat:** runs its steps up to a fixed number of times, at most 1,000, and can stop early on a condition. A client uses it to load a list page by page. A repeat can't call another function, and can't be inside a loop over a list.
+- **Wait:** pauses for up to 10 seconds, for example between two requests to an API with a rate limit.
+- **Throw** and **return:** stop the function with an error, or end it early with a value.
+
+Inside the error handler of a query, a function can read the HTTP status of the failed request.
+
+A client can read one JS object by name, and can add, replace, or remove one function without sending the others again.
+
+## Check a page for errors
+
+A client can check a page without opening it in a browser. `get_page_errors` returns the problems of one page:
+
+- A binding that reads a widget, query, or JS object function that doesn't exist.
+- A problem with the queries and functions that run on page load, such as a cyclic dependency.
+- A query whose settings Appsmith marks as not valid.
+- An error that Appsmith stored for a JS object.
+
+When a client creates or changes a JS object or a query, the answer also lists the errors that the change caused on its page.
+
+The check reads the page. It doesn't run it. It can't find an error that only happens when code runs, such as a failed request. Open the page to test those.
+
 ## Email queries
 
 An MCP client can add a query that sends email to an app page with `create_smtp_query`, and change it later with `update_action`. Changing, duplicating, or directly running an email query requires MCP governance. For example, you can ask the client to "add a **Send reminder** button that emails the customer selected in the orders table".
@@ -742,5 +827,10 @@ If an administrator disables a user's Appsmith account, requests made with that 
 | The client reports "create_smtp_query requires an existing SMTP datasource" | The datasource that the client chose isn't an SMTP datasource. Create an [SMTP datasource](/connect-data/reference/using-smtp) in the app's workspace, and ask the client to use it. |
 | The client reports "this email has attachments set in the editor" | A client can't rewrite an email that has attachments, because that would remove them. Change the email in the editor. |
 | The client reports that an email query "could not be pinned to manual run behaviour" | The query may still be in the app and may run on page load. In the editor, set its run behavior to **Manual** or delete it, and then ask the client to retry. |
+| The client reports `run_behavior_not_allowed` | The client asked for **On page load** or **Automatic** on a query that changes data or sends email, on a query that was edited in the editor, or on a JS object function. Run the query from an event, or set the run behavior in the editor. See [When a query runs and how long it can run](#when-a-query-runs-and-how-long-it-can-run). |
+| The client reports that a query or function "could not be pinned to manual run behaviour first" | Appsmith couldn't set the query or function to **Manual**, so it changed nothing else. Ask the client to read it again and retry, or set it to **Manual** in the editor first. |
+| The client's answer includes `runBehaviorError` or `runBehaviorErrors` | The rest of the change was saved, but the run behavior wasn't set. Ask the client to read the query or JS object again and set the run behavior again. |
+| The client reports that `timeoutMs` is invalid | The timeout must be a whole number from 100 to 60,000 milliseconds. |
+| The client reports `legacy_evaluation` | The app was made by an older version of Appsmith and runs code in an older way, which would change the text that the client writes. The value named in the message holds a double quote, a backslash, a tab, or a line break. Ask the client to remove it and retry, or build the feature in an app that was created recently. |
 
 [Open a ticket in the Appsmith Support Portal](https://support.appsmith.com) for connection problems, unexpected behavior, or feature suggestions. Include your Appsmith version, deployment type, AI client name and version, and steps to reproduce the issue. Never include an MCP key in a support ticket, and redact keys and other secrets from screenshots, logs, and configuration files. For more information, see [Support at Appsmith](/product/support).
