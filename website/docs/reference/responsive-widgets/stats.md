@@ -25,7 +25,7 @@ tags={[
 Responsive Widgets are in preview and included in every Business and Enterprise plan. Behavior and properties may change. See [Availability](/reference/responsive-widgets#availability).
 :::
 
-The Stats widget shows one key number in a card, such as active users or monthly revenue. It can also show a change value, a caption, an icon, and a small trend line (sparkline). Use several Stats widgets side by side to build a KPI row on a dashboard.
+The Stats widget shows one key number in a card, such as active users or monthly revenue. It can also show a change value, a caption, an icon, and a small trend line (sparkline). Use several Stats widgets side by side to build a KPI row on a dashboard. Add an `onClick` action to make the card clickable, for example to open a detail page.
 
 Widget type: `WDS_STATS_WIDGET`
 
@@ -290,6 +290,32 @@ Shows or hides the widget.
 
 ```js
 StatsWidget1.setVisibility(false)
+```
+
+</dd>
+
+## Events
+
+#### onClick
+
+<dd>
+
+This event needs Appsmith v2.9 or later.
+
+Runs when users click the card. When you set this event, the whole card acts as one button:
+
+- A click anywhere on the card runs the action, including on the icon and the sparkline.
+- Users can press **Tab** to reach the card, then **Enter** or **Space** to run the action.
+- Screen readers read the label and the value as the name of the button.
+
+Users cannot select the text of a clickable card.
+
+The action does not run while you edit the page. To try it, use preview mode or the deployed app.
+
+*Example:*
+
+```js
+{{ navigateTo('Orders', { status: 'open' }, 'SAME_WINDOW') }}
 ```
 
 </dd>
