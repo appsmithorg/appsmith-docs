@@ -16,14 +16,14 @@ Instance administrator email addresses are managed in **Admin Settings**, which 
 
 ## Solution
 
-1. Choose the email address for the new instance administrator.
-2. Set [`APPSMITH_ADMIN_EMAILS`](/getting-started/setup/environment-variables#appsmith_admin_emails) using the platform-specific steps below.
+1. Choose the email address for the new instance administrator. If the instance already has users, choose the address of an existing account, because sign-up with a new administrator address is refused there.
+2. Set [`APPSMITH_ADMIN_EMAILS`](/getting-started/setup/environment-variables#appsmith_admin_emails) using the platform-specific steps below. Keep the addresses that are already in it, and add the new one.
 3. Restart the instance for the change to take effect.
-4. Sign up with a new email or sign in with an existing account using that email address. The user receives the [Instance Administrator](/advanced-concepts/granular-access-control/reference/default-roles#instance-administrator-role) role on startup.
+4. Sign in with the account that has that email address. On a new instance that nobody has signed in to yet, sign up with that address instead. The user receives the [Instance Administrator](/advanced-concepts/granular-access-control/reference/default-roles#instance-administrator-role) role on startup.
 5. Open **Admin Settings** to verify access and manage other administrators.
 
 :::info
-If sign-up is disabled, leave [`APPSMITH_SIGNUP_DISABLED`](/getting-started/setup/environment-variables#appsmith_signup_disabled) as it is. An address in `APPSMITH_ADMIN_EMAILS` can sign up while sign-up is disabled. You can also use an email address that already has an account on the instance.
+If you know which account is an instance administrator, but nobody can sign in to it, recover that account instead. See [Recover an instance administrator from the server](/getting-started/setup/instance-management/recover-account#recover-an-instance-administrator-from-the-server). You don't need to change [`APPSMITH_SIGNUP_DISABLED`](/getting-started/setup/environment-variables#appsmith_signup_disabled) for these steps.
 :::
 
 :::info
