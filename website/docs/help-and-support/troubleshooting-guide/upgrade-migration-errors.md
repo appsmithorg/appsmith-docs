@@ -133,7 +133,7 @@ Users on very old versions are sometimes unsure whether they must step through i
 
 #### Solution
 
-- You can update directly from an old version to the latest in a single step; you do not need to go through every intermediate version. The exception is the mandatory checkpoint: if you are older than v1.9.2, first follow [Upgrade to Checkpoint Version (v1.9.2)](/getting-started/setup/instance-management/upgrade-to-checkpoint-version). For Docker, there is also a v1.96 to v1.99 checkpoint required before moving to 2.0+, described in [Upgrade Appsmith versions](/getting-started/setup/instance-management/update-appsmith).
+- You don't need to install every version in between, but you must install each checkpoint that applies to you, in order. For versions before v1.96, see [Upgrade to Checkpoint Versions](/getting-started/setup/instance-management/upgrade-to-checkpoint-version). For v2.5.2 and v2.8.4, see [Required upgrade checkpoints](/getting-started/setup/instance-management/update-appsmith#required-upgrade-checkpoints).
 - Pin the `image` tag to a specific release (for example `index.docker.io/appsmith/appsmith-ee:<version>`) instead of a floating tag, so restarts don't pull an unexpected version. Find release tags on [GitHub](https://github.com/appsmithorg/appsmith/releases).
 - Always take a backup before updating. See [Backup instance](/getting-started/setup/instance-management/backup-and-restore/backup-instance).
 

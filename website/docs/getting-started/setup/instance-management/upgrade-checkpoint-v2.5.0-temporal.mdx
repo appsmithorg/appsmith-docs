@@ -14,7 +14,7 @@ This page applies only to self-hosted instances. Appsmith Cloud does not use upg
 
 1. Sign in as an instance administrator.
 2. Go to **Admin Settings** > **Instance** > **Admin central**.
-3. Find the **v2.5.2 · Workflow Engine Transition** checkpoint.
+3. Find the **v2.5.0 · Workflow Engine Transition** checkpoint. Its name has the release that introduced it, also on v2.5.2.
 
 For an overview of how checkpoints work, click **How checkpoints work** on the same screen, or see [Upgrade checkpoints](/getting-started/setup/instance-management/upgrade-checkpoints).
 
@@ -22,19 +22,19 @@ While any Temporal runs are still in progress, Admin central shows the upgrade a
 
 <ZoomImage
   src="/img/checkpoint-v2.5.0-pending.png"
-  alt="Admin central showing the v2.5.2 Workflow Engine Transition checkpoint with Temporal runs in progress and the upgrade blocked"
+  alt="Admin central showing the v2.5.0 Workflow Engine Transition checkpoint with Temporal runs in progress and the upgrade blocked"
   caption="Temporal runs in progress block the upgrade to v2.6"
 />
 
 Where possible, let in-progress runs complete. Stop a run only if you no longer need it to finish.
 
-### Acknowledge the checkpoint
+### Mark the checkpoint as complete
 
-When no runs remain in progress, **Skip checkpoint...** changes to **Acknowledge**. Click **Acknowledge** to mark the checkpoint complete.
+When the runs have finished, reload Admin central. It now shows **Mark as complete**. Click it, and click **Mark as complete** again in the dialog.
 
 ### Skip the checkpoint
 
-If runs are still in progress and you need to upgrade anyway, click **Skip checkpoint...** and review the confirmation dialog before you continue.
+If runs are still in progress and you need to upgrade anyway, click **Override this checkpoint?**. Read the warning in the dialog, and click **Override checkpoint**. On v2.5.0 and v2.5.1, click **Skip checkpoint…** instead, as in the image on this page, and then **Skip checkpoint** in the dialog.
 
 :::caution
 Skipping records that you chose to upgrade while runs were still in progress. Appsmith won't prompt you about this checkpoint again.
@@ -42,11 +42,11 @@ Skipping records that you chose to upgrade while runs were still in progress. Ap
 
 ## After you complete the checkpoint
 
-Admin central moves the checkpoint to **Collected**. The entry shows the version, the name **Workflow Engine Transition**, the outcome **Marked complete**, and who completed it and when.
+Admin central moves the checkpoint to **Collected**. The entry shows the version, the name **Workflow Engine Transition**, the outcome, and who completed it and when. The outcome is **Marked complete**, or **Overridden** if you skipped the checkpoint. On v2.5.0 and v2.5.1, it's **Skipped** instead of **Overridden**.
 
 <ZoomImage
   src="/img/checkpoint-v2.5.0-collected.png"
-  alt="Admin central Collected list showing the v2.5.2 Workflow Engine Transition checkpoint marked complete"
+  alt="Admin central Collected list showing the v2.5.0 Workflow Engine Transition checkpoint marked complete"
   caption="A completed checkpoint no longer blocks the next upgrade"
 />
 
