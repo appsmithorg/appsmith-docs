@@ -121,6 +121,17 @@ If your current version is earlier than v1.9.2, follow the steps in [Upgrade to 
 
 5. Wait until all Appsmith pods run the new version, then [check the running version](#check-the-running-version).
 
+#### Replace a stuck pod {#replace-a-stuck-pod}
+
+By default, the chart runs Appsmith as a StatefulSet. If a version doesn't start, Kubernetes doesn't replace its pod by itself, even after you set another version. Set the version you want first, then delete the pod:
+
+```bash
+kubectl get pods -n appsmith-ee
+kubectl delete pod <appsmith-pod> -n appsmith-ee
+```
+
+Kubernetes creates the pod again with the version you set. Your data stays on its volume.
+
 </TabItem>
 
 <TabItem label="AWS ECS on EC2" value="aws-ecs-ec2">

@@ -215,6 +215,30 @@ When a development environment runs a newer Appsmith version than a higher envir
 - Update the other environment to the same Appsmith version (or higher) so the Git operation succeeds.
 - Keep all environments connected to the same repository on the same Appsmith version to avoid version-related Git conflicts. See [Continuous Delivery (CI/CD) with Git](/advanced-concepts/version-control-with-git/cd-with-git).
 
+### Git remote host isn't allowed
+
+<Message
+ messageContainerClassName='error'
+messageContent="AE-GIT-4053: Appsmith can't connect to this Git remote because its host is not allowed."></Message>
+
+#### Cause
+
+From v2.9.0, Appsmith checks the address of a Git server before it connects. Git servers on public addresses and on ordinary private networks work as before. You see this error when:
+
+- The Appsmith server can't resolve the name of the Git server. This also applies if you reach the Git server through a proxy.
+- The Git server runs on the same host as Appsmith, or on the host of the Redis server that Appsmith uses.
+- The Git server has an IPv6 unique local address (`fc00::/7`).
+
+#### Solution
+
+1. Check that the Appsmith server can resolve the name of the Git server. If it can't, add the name to your DNS or to the `hosts` file of the Appsmith container.
+2. If the Git server shares a host with Appsmith or its Redis server, move it to another host, and update the remote of your apps.
+3. If you can't change your network, set `APPSMITH_DISABLE_SSRF_FILTER` to `true` and restart Appsmith.
+
+:::danger Security risk
+`APPSMITH_DISABLE_SSRF_FILTER=true` turns this check off for the whole instance, also for datasources. Set it only if you understand and accept that risk.
+:::
+
 ### Discard local changes fails or changes reappear
 
 <Message

@@ -88,7 +88,7 @@ Where this page says v2.8.4, a later v2.8.x release works too.
 
     To put a backup back, see [Restore Keycloak's database](#restore-keycloaks-database).
 2. **Test that an administrator can sign in without SAML**, for example with email and password. Keep that access until SAML sign-in works on v2.9.0.
-3. **Upgrade to v2.8.4.** See [Upgrade Appsmith versions](/getting-started/setup/instance-management/update-appsmith). You can go there directly, but first read the Important Upgrade Notes of the [releases](https://github.com/appsmithorg/appsmith/releases) you skip. From a version before v2.5.2, complete the [v2.5.2 checkpoint](/getting-started/setup/instance-management/upgrade-checkpoint-v2.5.0-temporal) first. If you upgrade from v2.8.0 or earlier on Kubernetes, choose a quiet time. SAML sign-ins can fail on pods that still run the old version, until the rollout ends.
+3. **Upgrade to v2.8.4.** Set the image tag to exactly `v2.8.4`, not `latest`, and turn [automatic updates](/getting-started/setup/instance-management/switch-off-automatic-updates) off until you are ready for v2.9.0. See [Upgrade Appsmith versions](/getting-started/setup/instance-management/update-appsmith). You can skip other releases, but first read their Important Upgrade Notes on the [releases page](https://github.com/appsmithorg/appsmith/releases). From a version before v1.96, first [upgrade to v1.99](/getting-started/setup/instance-management/upgrade-to-checkpoint-version). From a version before v2.5.2, complete the [v2.5.2 checkpoint](/getting-started/setup/instance-management/upgrade-checkpoint-v2.5.0-temporal) first. If you upgrade from v2.8.0 or earlier on Kubernetes, choose a quiet time. SAML sign-ins can fail on pods that still run the old version, until the rollout ends.
 4. **Wait about 10 minutes** after Appsmith starts, or after the rollout ends on Kubernetes.
 5. **Check the engine.** As an instance administrator, open **Admin Settings** > **Instance** > **Admin central** and find the native SAML entry. If its tag says **Keycloak engine**, first do what the entry says. See [What keeps Keycloak](#what-keeps-keycloak). If the entry asks you to change a certificate at your IdP, read [Confirm certificate trust](#confirm-certificate-trust-if-your-idp-requires-signed-requests) first.
 6. **Sign in once with SAML** when the tag says **Native engine**. Start from the Appsmith sign-in page, for example in a private browser window. If the sign-in fails, see [Sign-in errors](#sign-in-errors).
@@ -210,7 +210,9 @@ upgrade checkpoint v2.8.4 not completed
 
 v2.9.0 stops before it changes your SAML settings or your users. To recover:
 
-1. Set the Appsmith image tag to exactly `v2.8.4`, not to the latest version, and start it with your current data. Don't restore an older backup. For the steps on your platform, see [Upgrade Appsmith versions](/getting-started/setup/instance-management/update-appsmith). On Helm, keep the chart version you have now: use the command with `--version` on that page. If your values contain `_image.tag`, set that one to `v2.8.4` instead of `image.tag`. After the start, [check the running version](/getting-started/setup/instance-management/update-appsmith#check-the-running-version).
+1. Set the Appsmith image tag to exactly `v2.8.4`, not to the latest version, and start it with your current data. Don't restore an older backup. For the steps on your platform, see [Upgrade Appsmith versions](/getting-started/setup/instance-management/update-appsmith). On Helm, keep the chart version you have now: use the command with `--version` on that page. If your values contain `_image.tag`, set that one to `v2.8.4` instead of `image.tag`. If the pod still runs v2.9.0 after that, [delete the pod](/getting-started/setup/instance-management/update-appsmith?current-platform-type=kubernetes#replace-a-stuck-pod). After the start, [check the running version](/getting-started/setup/instance-management/update-appsmith#check-the-running-version).
+
+    On an air-gapped instance, use the v2.8.4 image of `appsmith/appsmith-airgap` that you loaded before, and skip the commands that pull an image.
 2. Wait until the sign-in page opens.
     - **SAML is on:** follow [Get SAML ready on v2.8.4](#get-saml-ready-on-v284) from step 4.
     - **SAML is off:** follow [If SAML is off now](#if-saml-is-off-now) from step 2.
@@ -293,7 +295,7 @@ The native SAML entry also shows **Last refused native sign-in**. See [Sign-in e
 You can go back to v2.8.4 or a later v2.8.x release. Don't go to an older version.
 
 1. Make sure that Keycloak's data and settings are still in place. See [Keycloak's data and settings after the upgrade](#keycloak-data-after-v290). Keep the backups from just before the upgrade at hand.
-2. Set the Appsmith image tag to exactly `v2.8.4`, and start it with your current data. For the steps on your platform, see [Upgrade Appsmith versions](/getting-started/setup/instance-management/update-appsmith). On Helm, keep the chart version you have now: use the command with `--version` on that page. If your values contain `_image.tag`, set that one to `v2.8.4` instead of `image.tag`. After the start, [check the running version](/getting-started/setup/instance-management/update-appsmith#check-the-running-version).
+2. Set the Appsmith image tag to exactly `v2.8.4`, and start it with your current data. For the steps on your platform, see [Upgrade Appsmith versions](/getting-started/setup/instance-management/update-appsmith). On Helm, keep the chart version you have now: use the command with `--version` on that page. If your values contain `_image.tag`, set that one to `v2.8.4` instead of `image.tag`. If the pod still runs v2.9.0 after that, [delete the pod](/getting-started/setup/instance-management/update-appsmith?current-platform-type=kubernetes#replace-a-stuck-pod). After the start, [check the running version](/getting-started/setup/instance-management/update-appsmith#check-the-running-version).
 3. Open Admin central. It shows **A newer Appsmith release manages the SAML settings**. If the entry names a file that Appsmith couldn't write, make its folder writable.
 4. Sign in once with SAML.
 
@@ -735,8 +737,8 @@ To turn Keycloak off:
 While Keycloak is off:
 
 - Native SAML signs users in with the configuration and account links it copied last. Appsmith doesn't copy from Keycloak, at startup or later.
-- Setting up SAML, editing the identity provider, and turning on Keycloak's signature check are refused, with a message that says to start Appsmith with Keycloak on. Nothing is changed, and native sign-in isn't paused.
-- **Retry copy** and **Turn on signature check** aren't offered. Where Admin central says to click **Retry copy** or restart Appsmith, start Appsmith with Keycloak on instead.
+- Changes to the SAML settings are refused, with a message that says to start Appsmith with Keycloak on. Nothing is changed, and native sign-in isn't paused.
+- **Retry copy** and other buttons that need Keycloak aren't offered. Where Admin central says to click **Retry copy** or restart Appsmith, start Appsmith with Keycloak on instead.
 - Disconnecting SAML still turns SAML off and clears the copy and the account links, but answers with an error. Keycloak keeps the SAML configuration in its data until you disconnect again with Keycloak on.
 - The SAML settings page can't show the settings, because it reads them from Keycloak.
 - A session timeout change isn't written to Keycloak. Native SAML doesn't read it, so nothing needs doing.
@@ -1007,6 +1009,7 @@ These differences matter when you move from Keycloak to native SAML.
 
 - **Sign-in starts on the Appsmith sign-in page.** Native SAML doesn't support sign-in started from the IdP's app dashboard.
 - **The IdP must sign the response or the assertion.** Native SAML always checks the signature.
+- **Native SAML doesn't take part in Single Logout.** If you registered an Appsmith URL for Single Logout at your IdP, remove it there. Users sign out of Appsmith in Appsmith.
 - **Native SAML decrypts with its own key only.** On v2.8.x, Appsmith installs that key in Keycloak too. See [Encrypted assertions](#encrypted-assertions).
 - **Set up mail to confirm typed emails.** When the IdP sends no email, both engines ask a new user to type one. Native SAML can confirm it by mail. See [When the IdP sends no email](#when-the-idp-sends-no-email).
 - **Common email attributes are read.** Native SAML reads the email from common attributes without a mapper. See [Email from a common attribute](#email-from-a-common-attribute).
