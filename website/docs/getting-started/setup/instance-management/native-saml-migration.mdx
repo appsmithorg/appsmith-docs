@@ -148,7 +148,7 @@ Most instances finish the handoff with the steps above. If yours can't, you can 
 
 | What blocks you | What you can do | What you lose |
 |---|---|---|
-| An item about a Keycloak setting, a claim, or an app that you can't fix | [Upgrade with Keycloak turned off](#upgrade-with-keycloak-off) | What that item names stops working. You see the effect on v2.8.4, before you upgrade. Your SAML settings and your users' accounts stay as they are. |
+| An item about a Keycloak setting, a claim, or an app that you can't fix. Not on Helm with `postgresql.enabled` set to `true`. | [Upgrade with Keycloak turned off](#upgrade-with-keycloak-off) | What that item names stops working. You see the effect on v2.8.4, before you upgrade. Your SAML settings and your users' accounts stay as they are. |
 | Anything else. For example, Keycloak doesn't start or lost its data, or a required action can't be resolved. | [Upgrade without your SAML settings](#upgrade-without-saml-settings) | The SAML settings, Appsmith's realm in Keycloak with the options that you set there, and the links between your IdP's users and their Appsmith accounts. The accounts, apps, roles, and groups stay. |
 
 #### Upgrade with Keycloak turned off {#upgrade-with-keycloak-off}
@@ -159,7 +159,7 @@ These items name what Keycloak does for your users that native SAML doesn't do. 
 2. Set `APPSMITH_SAML_ENGINE=native` and restart Appsmith. See [Set the SAML engine](#set-the-saml-engine).
 3. Sign in once with SAML, from the Appsmith sign-in page. Then use your apps as your users do. What the items name no longer works now. For example, an app that reads a claim that only Keycloak added gets no value.
 4. If you can't accept that, [roll back to Keycloak](#roll-back-to-keycloak) and contact Appsmith support. Otherwise, go on.
-5. Turn Keycloak off as [Run native SAML without Keycloak](#run-native-saml-without-keycloak) describes. On Helm, this needs `postgresql.enabled` set to `false`.
+5. Turn Keycloak off as [Run native SAML without Keycloak](#run-native-saml-without-keycloak) describes. On Helm, you can do this only if `postgresql.enabled` is already `false` in your values. If it's `true`, don't change it for this, because other parts of Appsmith can keep data in that database. Roll back to Keycloak as in step 4, and contact Appsmith support.
 6. Wait a few minutes and reload Admin central. Upgrade when the handoff entry says **You can upgrade to v2.9.0**.
 
 This way clears only the items that the checks before v2.9.0 list. The other items under [To finish](#items-to-finish) still apply, for example a native SAML required action, a copy that isn't finished, or a missing SAML sign-in.
@@ -176,11 +176,11 @@ Before you start:
 4. Check at your IdP whether it encrypts assertions or NameIDs. A new setup doesn't publish an encryption certificate for your IdP, so you turn the encryption off at your IdP when you set SAML up again. If the encryption must stay on, keep your current setup and contact Appsmith support.
 5. Decide how users reach their accounts after the new setup. A user reaches the account that has the email address your IdP sends for them. So first check at your IdP that no address has passed to another person.
     - **By email:** set up [email](/getting-started/setup/instance-configuration/email) and [`APPSMITH_BASE_URL`](/getting-started/setup/environment-variables#appsmith_base_url), and test that mail arrives. At the first SAML sign-in, a user who already has an account may have to confirm their email once, with a link that Appsmith sends.
-    - **By Trust email:** if your IdP sends each user's email address, controls these addresses, and users can't change their own, you can turn on [Trust email](/getting-started/setup/instance-configuration/authentication/security-assertion-markup-language-saml#trust-email) after the new setup. Users then reach their accounts with no mail. This doesn't apply to instance administrators. Without mail, they keep signing in with email and password. It also doesn't apply to users who type their email at sign-in because your IdP sends none. They need the mailed link, so set up email first.
+    - **By Trust email:** if your IdP sends each user's email address, controls these addresses, and users can't change their own, you can turn on [Trust email](/getting-started/setup/instance-configuration/authentication/security-assertion-markup-language-saml#trust-email) after the new setup. Users then reach their accounts with no mail. Test this with one returning user right after the new setup. Trust email doesn't apply to instance administrators. Without mail, they sign in with email and password, so check before you disconnect that each of them has a password that works, or plan to give them one with `appsmithctl recover-account`. It also doesn't apply to users who type their email at sign-in because your IdP sends none. To reach an existing account, they need the mailed link, so set up email first.
 
     An account whose email was never verified loses its password at that first SAML sign-in. Appsmith also signs that account out everywhere and ends its MCP tokens. The user signs in with SAML from then on.
 6. Block at your IdP every user whom you disabled in Keycloak's admin console. Appsmith no longer refuses them after the new setup. The **Keycloak users disabled** row in Admin central counts only the users of the last copy. If Keycloak's data are gone, find out who was disabled from a backup or your own records before you set SAML up again. See [Users disabled in Keycloak](#users-disabled-in-keycloak-on-v28x).
-7. Check apps that read `appsmith.user.userClaims.sub`. The value that Appsmith gives each user changes after the new setup.
+7. Check apps that read `appsmith.user.userClaims.sub`. Appsmith's own `sub` for a user changes when they sign in to the new setup.
 
 Then, on v2.8.4:
 
