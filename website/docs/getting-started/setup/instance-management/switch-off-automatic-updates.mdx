@@ -76,7 +76,7 @@ Follow the below steps to switch off automatic updates:
       2. Save the changes and update the configuration with:
 
             ```bash
-            helm upgrade --values values.yaml appsmith appsmith-ee/appsmith
+            helm upgrade --values values.yaml appsmith appsmith-ee/appsmith --version <your-chart-version>
             ```
 
 ---
@@ -99,7 +99,7 @@ Follow the below steps to switch off automatic updates:
       2. Save the changes and update the configuration with:
 
             ```bash
-            helm upgrade --values values.yaml appsmith appsmith/appsmith
+            helm upgrade --values values.yaml appsmith appsmith/appsmith --version <your-chart-version>
             ```
 
 </TabItem>

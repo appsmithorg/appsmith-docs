@@ -83,7 +83,7 @@ An incorrect value entered in the OIDC authentication configuration (for example
 
 #### Solution
 
-- Regain admin access by enabling form login and signing up with a new [`APPSMITH_ADMIN_EMAILS`](/getting-started/setup/environment-variables#appsmith_admin_emails) account (see the lockout recovery steps above).
+- Regain admin access with the lockout recovery steps above.
 - In **Admin Settings**, correct the OIDC configuration value, or remove and reconfigure OIDC.
 
 ### SSO button missing or SSO unavailable
