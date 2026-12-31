@@ -121,7 +121,7 @@ If a button that this table names isn't there, check that Keycloak is running, t
 | **No native sign-in verified the SAML settings** | Sign in once with SAML while the tag says **Native engine**. |
 | **Claims restore has not completed** | Appsmith hasn't finished restoring user details, such as names. The item says whether a pass is running, failed, or hasn't run yet. Wait a few minutes. If the last pass failed, check that Keycloak is running, then click **Run the checks now**. |
 | **The checks before v2.9.0 have not run recently for these SAML settings** | Click **Run the checks now**. The checks read Keycloak, so keep it running, unless [native SAML runs without it](#run-native-saml-without-keycloak). |
-| An item about a Keycloak setting, a claim, or an app | Fix it as the item says. See [Switch checks](#switch-checks). If the item is about claims and names only `auth_time`, see [SAML set up before v1.86](#saml-set-up-before-v186). The handoff needs this even if you set `APPSMITH_SAML_ENGINE=native`. For example, set each attribute importer that Admin central names to the sync mode **Force** or **Legacy**, or remove it if you don't use it. Leave the other importers as they are. |
+| An item about a Keycloak setting, a claim, or an app | Fix it as the item says. See [Switch checks](#switch-checks). If the item is about claims and names `auth_time`, see [SAML set up before v1.86](#saml-set-up-before-v186). The handoff needs this even if you set `APPSMITH_SAML_ENGINE=native`. For example, set each attribute importer that Admin central names to the sync mode **Force** or **Legacy**, or remove it if you don't use it. Leave the other importers as they are. |
 | **A native SAML required action is open** | Resolve it. See [Required actions](#required-actions). |
 | **The SAML account links were not copied while native SAML served** | While the tag says **Native engine**, click **Retry copy** in the native SAML entry. Wait until the entry shows the account links copied. |
 | **A SAML change or copy is not finished** | Wait for the copy to finish, or click **Retry copy** in the native SAML entry. |
@@ -410,7 +410,7 @@ You make most of these changes in the Keycloak admin console at `https://<your-d
 |---|---|---|
 | `realm.userProfile` | The realm's user profile requires more than an email, or adds validators. | In **Realm settings** > **User profile**, remove the extra requirements, and enforce them at the IdP if you need them. See [SAML set up before v1.45](#saml-set-up-before-v145). |
 | Findings about users | Admin central describes them. | Follow the steps in Admin central, then click [Retry copy](#retry-the-copy). |
-| `client.userinfoClaims` | Mappers of the `appsmith-broker` client or its default client scopes add claims that native SAML can't give in the same way. Admin central names the mappers. | If it names only `auth_time`, see [SAML set up before v1.86](#saml-set-up-before-v186). For any other mapper, see [Extra claims for apps](#extra-claims-for-apps). |
+| `client.userinfoClaims` | Mappers of the `appsmith-broker` client or its default client scopes add claims that native SAML can't give in the same way. Admin central names the mappers. | If it names `auth_time`, see [SAML set up before v1.86](#saml-set-up-before-v186). For each other mapper, see [Extra claims for apps](#extra-claims-for-apps). |
 | `apps.accessTokenVariable` | A query or datasource uses `APPSMITH_USER_OAUTH2_ACCESS_TOKEN`. Only a Keycloak sign-in fills it. | Remove it from those queries and datasources. |
 | `idp.importSyncImporter` | An attribute importer, other than one for the email, uses the sync mode **Import**, directly or through **Inherit**. Keycloak keeps the first value, and native SAML takes the value at every sign-in. | Set the importers that Admin central names to **Force** or **Legacy**, or remove the ones you don't use. |
 | `idp.transientNameIdWithoutEmail` | Keycloak's identity provider settings identify users by a transient NameID. | In Keycloak's identity provider settings, set **NameID policy format** to persistent, have the IdP send a persistent NameID, and click [Retry copy](#retry-the-copy), or restart Appsmith if the button isn't there. |
@@ -440,7 +440,7 @@ A claim is a value about the signed-in user that apps read in `appsmith.user.use
 1. In the Keycloak admin console, realm `appsmith`, go to **Clients** > **appsmith-broker** > **Client scopes** > **appsmith-broker-dedicated** > **Mappers**, and open the mapper that Admin central names.
 
     If it isn't there, go back to the **Client scopes** tab, and note the scopes whose **Assigned type** is **Default**. Then open each of them under **Client scopes** in the left menu, and look at its **Mappers**.
-2. Note the **Token Claim Name**, for example `department`. Contact Appsmith support before you change the mapper if it has no **Token Claim Name** or no **Add to userinfo** switch, or if the claim is a standard one, such as `email`, `email_verified`, `name`, or `sub`. Appsmith uses some of these at sign-in.
+2. Note the **Token Claim Name**, for example `department`. Contact Appsmith support before you change the mapper if it has no **Token Claim Name** or no **Add to userinfo** switch, if the claim's name has a dot, or if the claim is a standard one, such as `email`, `email_verified`, `name`, or `sub`. Appsmith uses some of these at sign-in.
 3. Ask your app developers whether an app reads that claim, or the whole `appsmith.user.userClaims` object.
 
 Admin central also suggests mapping the claims in Appsmith's SAML settings. You can do that only while you set up SAML. If SAML is already connected, make the change in Keycloak, and don't disconnect SAML for it.
@@ -470,7 +470,7 @@ Admin central also suggests mapping the claims in Appsmith's SAML settings. You 
     | **Attribute Name** | The name of the SAML attribute that your IdP sends |
     | **User Attribute Name** | A new name that nothing else uses, for example `app_department` |
 
-5. **Give the claim to apps.** Go back to the mapper that Admin central names. If its type is **User Attribute**, edit it. Otherwise, turn off **Add to userinfo** in it, and create a new mapper: go to **appsmith-broker-dedicated** > **Mappers**, click **Add mapper** > **By configuration**, or **Configure a new mapper** if the list is empty, choose **User Attribute**, and enter a name. Use these settings, and click **Save**:
+5. **Give the claim to apps.** Go back to the mapper that Admin central names. If its type is **User Attribute**, edit it. Otherwise, create a new mapper: go to **appsmith-broker-dedicated** > **Mappers**, click **Add mapper** > **By configuration**, or **Configure a new mapper** if the list is empty, choose **User Attribute**, and enter a name. Use these settings, and click **Save**:
 
     | Setting | Value |
     |---|---|
@@ -481,7 +481,7 @@ Admin central also suggests mapping the claims in Appsmith's SAML settings. You 
     | **Multivalued** | On |
     | **Aggregate attribute values** | Off |
 
-    Only one mapper may give apps this claim. If another mapper has the same **Token Claim Name**, turn off **Add to userinfo** in it.
+    Only one mapper may give apps this claim. If you created a new mapper, turn off **Add to userinfo** in the old one, and in any other mapper with the same **Token Claim Name**.
 
 ##### Check the result {#check-the-extra-claims}
 
@@ -768,7 +768,7 @@ Keycloak sign-in is unaffected, so you can keep SAML on Keycloak while you resol
 | `NATIVE_SP_CERTIFICATE_REQUIRED` | Your IdP requires signed sign-in requests, and hasn't been confirmed to trust the native SAML certificate. | [Confirm certificate trust](#confirm-certificate-trust-if-your-idp-requires-signed-requests). |
 | `NATIVE_ENCRYPTION_KEY_REQUIRED` | Your IdP may encrypt assertions to a key only Keycloak holds. | See [Encrypted assertions](#encrypted-assertions). |
 | `UNSUPPORTED_IDP_SETTING` | A Keycloak identity provider or realm setting has no native equivalent. Admin central names the setting. | See the table below. |
-| `UNSUPPORTED_MAPPER` | A Keycloak attribute mapper does something other than import the email, the first or last name, or an Appsmith claim. Admin central names the mapper. | Remove or replace the mapper in Keycloak, as Admin central describes. You find it under **Identity providers** > **saml** > **Mappers**. If an app needs its value, find the **User Attribute** mapper that passes the value on, and follow the steps in [Extra claims for apps](#extra-claims-for-apps) for it. |
+| `UNSUPPORTED_MAPPER` | A Keycloak attribute mapper does something other than import the email, the first or last name, or an Appsmith claim. Admin central names the mapper. | Remove or replace the mapper in Keycloak, as Admin central describes. You find it under **Identity providers** > **saml** > **Mappers**. If an app needs its value, first give the app that claim another way, as in [Extra claims for apps](#extra-claims-for-apps), and then remove the mapper. |
 | `CONFLICTING_MAPPER` | Several Keycloak mappers write the same claim, or the email, from different attributes. Admin central names the mappers. | Keep one mapper for each claim in Keycloak. |
 
 Settings that `UNSUPPORTED_IDP_SETTING` can name. Upgrade to v2.8.4 before you switch, so the copy checks all of them.
