@@ -92,7 +92,7 @@ Where this page says v2.8.4, a later v2.8.x release works too.
 4. **Wait about 10 minutes** after Appsmith starts, or after the rollout ends on Kubernetes.
 5. **Check the engine.** As an instance administrator, open **Admin Settings** > **Instance** > **Admin central** and find the native SAML entry. If its tag says **Keycloak engine**, first do what the entry says. See [What keeps Keycloak](#what-keeps-keycloak). If the entry asks you to change a certificate at your IdP, read [Confirm certificate trust](#confirm-certificate-trust-if-your-idp-requires-signed-requests) first.
 6. **Sign in once with SAML** when the tag says **Native engine**. Start from the Appsmith sign-in page, for example in a private browser window. If the sign-in fails, see [Sign-in errors](#sign-in-errors).
-7. **Reload Admin central** and find the SAML handoff entry. Its title and text say whether you can upgrade.
+7. **Wait 5 minutes, then reload Admin central** and find the SAML handoff entry. Its title and text say whether you can upgrade.
 
 ### What the handoff entry says
 
@@ -110,6 +110,8 @@ Clicking **Acknowledge** on this checkpoint clears the tag, but it doesn't make 
 :::
 
 ### Items under To finish {#items-to-finish}
+
+After your first SAML sign-in on the native engine, this list can change for a few minutes while Appsmith finishes its own work. Wait 5 minutes and reload the page. Then fix only the items that are still there.
 
 After you fix an item, click **Run the checks now** if the entry shows it, and reload the page after a few minutes. The button checks SAML again and restores user details from Keycloak, in the background.
 
@@ -404,7 +406,7 @@ Before the first switch to native SAML, and before a switch back to native SAML 
 
 Fix each item before you upgrade to v2.9.0. If you can't, stay on Keycloak and contact Appsmith support first. See [Items under To finish](#items-to-finish).
 
-You make most of these changes in the Keycloak admin console at `https://<your-domain>/auth`, realm `appsmith`. To sign in to it, use the Keycloak administrator credentials in the `docker.env` file.
+You make most of these changes in the Keycloak admin console. First, [open the `appsmith` realm](#open-the-appsmith-realm).
 
 | Code | What Appsmith found | What to do |
 |---|---|---|
@@ -417,17 +419,28 @@ You make most of these changes in the Keycloak admin console at `https://<your-d
 | `realm.bruteForceProtected` | The realm has brute force detection turned on. | Make sure your IdP protects its sign-in, then turn brute force detection off in the realm's security defenses. Or stay on Keycloak. |
 | `client.consentRequired` | **Consent required** is on for the `appsmith-broker` client. | Turn **Consent required** off for that client. |
 
+#### Open the `appsmith` realm in Keycloak {#open-the-appsmith-realm}
+
+1. Go to `https://<your-domain>/auth`. Sign in with the Keycloak administrator credentials in the `docker.env` file.
+2. In the left menu, click **Manage realms** > **appsmith**. The console opens in another realm, `master`, which has similar settings. Appsmith doesn't use that realm for SAML, so changes there don't help.
+3. Check the name next to **Current realm** in the left menu. It's the name of your SAML provider, or **Appsmith** if you gave it none. If it's **Keycloak**, you are in the wrong realm.
+
 #### SAML set up before v1.45
 
 Since v1.45 (October 2024), setting up SAML makes the first and last name optional in Keycloak. A realm set up earlier still requires both, because no upgrade changed it. So `realm.userProfile` finds both names required, and the instance stays on Keycloak.
 
-To switch, in **Realm settings** > **User profile**, turn off **Required field** for `firstName` and `lastName`. The email may stay required.
+To switch:
+
+1. [Open the `appsmith` realm](#open-the-appsmith-realm), and go to **Realm settings** > **User profile**.
+2. Click `firstName`, turn off **Required field**, and click **Save**.
+3. Do the same for `lastName`. The email may stay required.
+4. [Check the result](#check-the-extra-claims).
 
 #### SAML set up before v1.86 {#saml-set-up-before-v186}
 
 If SAML was set up before v1.86 (September 2025), a later Keycloak upgrade added a mapper named `auth_time`. So `client.userinfoClaims` finds `auth_time`, and the instance stays on Keycloak. Apps don't get this value, so you can turn it off:
 
-1. In the Keycloak admin console, realm `appsmith`, go to **Client scopes** in the left menu > **basic** > **Mappers** > **auth_time**.
+1. [Open the `appsmith` realm](#open-the-appsmith-realm), and go to **Client scopes** in the left menu > **basic** > **Mappers** > **auth_time**.
 2. Turn off **Add to userinfo**, and click **Save**. Leave the other settings as they are.
 3. [Check the result](#check-the-extra-claims).
 
@@ -437,7 +450,7 @@ If SAML was set up before v1.45, Admin central lists `realm.userProfile` too. Se
 
 A claim is a value about the signed-in user that apps read in `appsmith.user.userClaims`. For any mapper other than `auth_time`, find out whether apps need its claim:
 
-1. In the Keycloak admin console, realm `appsmith`, go to **Clients** > **appsmith-broker** > **Client scopes** > **appsmith-broker-dedicated** > **Mappers**, and open the mapper that Admin central names.
+1. [Open the `appsmith` realm](#open-the-appsmith-realm), and go to **Clients** > **appsmith-broker** > **Client scopes** > **appsmith-broker-dedicated** > **Mappers**, and open the mapper that Admin central names.
 
     If it isn't there, go back to the **Client scopes** tab, and note the scopes whose **Assigned type** is **Default**. Then open each of them under **Client scopes** in the left menu, and look at its **Mappers**.
 2. Note the **Token Claim Name**, for example `department`. Contact Appsmith support before you change the mapper if it has no **Token Claim Name** or no **Add to userinfo** switch, if the claim's name has a dot, or if the claim is a standard one, such as `email`, `email_verified`, `name`, or `sub`. Appsmith uses some of these at sign-in.
@@ -486,7 +499,7 @@ Admin central also suggests mapping the claims in Appsmith's SAML settings. You 
 ##### Check the result {#check-the-extra-claims}
 
 1. In Admin central, click **Run the checks now** in the SAML handoff entry. If the button isn't there, [retry the copy](#retry-the-copy).
-2. Reload Admin central after a few minutes. The mapper is no longer listed. If it's still there after 30 minutes, contact Appsmith support.
+2. Reload Admin central after a few minutes. The setting or mapper that you changed is no longer listed. If it's still there after 30 minutes, contact Appsmith support.
 3. If you kept a claim, sign in with SAML while the tag says **Native engine**, and check `{{ appsmith.user.userClaims }}` in an app. Each user gets the new value at their next SAML sign-in.
 
 If Admin central says that Appsmith could not read the mappers, check that Keycloak is running, then run the checks again. If the message stays, contact Appsmith support.
