@@ -92,7 +92,7 @@ Where this page says v2.8.4, a later v2.8.x release works too.
 4. **Wait about 10 minutes** after Appsmith starts, or after the rollout ends on Kubernetes.
 5. **Check the engine.** As an instance administrator, open **Admin Settings** > **Instance** > **Admin central** and find the native SAML entry. If its tag says **Keycloak engine**, first do what the entry says. See [What keeps Keycloak](#what-keeps-keycloak). If the entry asks you to change a certificate at your IdP, read [Confirm certificate trust](#confirm-certificate-trust-if-your-idp-requires-signed-requests) first.
 6. **Sign in once with SAML** when the tag says **Native engine**. Start from the Appsmith sign-in page, for example in a private browser window. If the sign-in fails, see [Sign-in errors](#sign-in-errors).
-7. **Wait 5 minutes, then reload Admin central** and find the SAML handoff entry. Its title and text say whether you can upgrade.
+7. **Reload Admin central** and find the SAML handoff entry. Its title and text say whether you can upgrade. If the tag changed to **Native engine** less than 5 minutes ago, the entry can still list items that clear by themselves.
 
 ### What the handoff entry says
 
@@ -111,7 +111,7 @@ Clicking **Acknowledge** on this checkpoint clears the tag, but it doesn't make 
 
 ### Items under To finish {#items-to-finish}
 
-After your first SAML sign-in on the native engine, this list can change for a few minutes while Appsmith finishes its own work. Wait 5 minutes and reload the page. Then fix only the items that are still there.
+When the tag changes to **Native engine**, Appsmith copies the SAML account links from Keycloak again and repeats its checks. This takes about 5 minutes, or longer if you have thousands of SAML users. Until then, items about the account links, a copy, the checks, or the claims restore can clear by themselves, so reload the page before you act on them. Fix the other items right away.
 
 After you fix an item, click **Run the checks now** if the entry shows it, and reload the page after a few minutes. The button checks SAML again and restores user details from Keycloak, in the background.
 
@@ -120,7 +120,7 @@ If a button that this table names isn't there, check that Keycloak is running, t
 | Item | What to do |
 |---|---|
 | **Native SAML does not serve sign-in** | Do what the native SAML entry says. If `APPSMITH_SAML_ENGINE` is set to `keycloak`, remove that setting and restart Appsmith. If the entry then says that SAML is back on Keycloak, set `native` and restart. See [Set the SAML engine](#set-the-saml-engine). |
-| **No native sign-in verified the SAML settings** | Sign in once with SAML while the tag says **Native engine**. |
+| **No native sign-in verified the SAML settings** | Sign in once with SAML while the tag says **Native engine**. If you already did, and the item is still there after you reload the page, sign in with SAML again. If that sign-in fails, see [Sign-in errors](#sign-in-errors). |
 | **Claims restore has not completed** | Appsmith hasn't finished restoring user details, such as names. The item says whether a pass is running, failed, or hasn't run yet. Wait a few minutes. If the last pass failed, check that Keycloak is running, then click **Run the checks now**. |
 | **The checks before v2.9.0 have not run recently for these SAML settings** | Click **Run the checks now**. The checks read Keycloak, so keep it running, unless [native SAML runs without it](#run-native-saml-without-keycloak). |
 | An item about a Keycloak setting, a claim, or an app | Fix it as the item says. See [Switch checks](#switch-checks). If the item is about claims and names `auth_time`, see [SAML set up before v1.86](#saml-set-up-before-v186). The handoff needs this even if you set `APPSMITH_SAML_ENGINE=native`. For example, set each attribute importer that Admin central names to the sync mode **Force** or **Legacy**, or remove it if you don't use it. Leave the other importers as they are. |
