@@ -148,7 +148,7 @@ Most instances finish the handoff with the steps above. If yours can't, you can 
 
 | What blocks you | What you can do | What you lose |
 |---|---|---|
-| An item about a Keycloak setting, a claim, or an app that you can't fix. Not on Helm with `postgresql.enabled` set to `true`. | [Upgrade with Keycloak turned off](#upgrade-with-keycloak-off) | What that item names stops working. You see the effect on v2.8.4, before you upgrade. Your SAML settings and your users' accounts stay as they are. |
+| An item about a Keycloak setting, a claim, or an app that you can't fix. On Helm with `postgresql.enabled` set to `true`, this needs chart version 3.9.11 or later. | [Upgrade with Keycloak turned off](#upgrade-with-keycloak-off) | What that item names stops working. You see the effect on v2.8.4, before you upgrade. Your SAML settings and your users' accounts stay as they are. |
 | Anything else. For example, Keycloak doesn't start or lost its data, or a required action can't be resolved. | [Upgrade without your SAML settings](#upgrade-without-saml-settings) | The SAML settings, Appsmith's realm in Keycloak with the options that you set there, and the links between your IdP's users and their Appsmith accounts. The accounts, apps, roles, and groups stay. |
 
 #### Upgrade with Keycloak turned off {#upgrade-with-keycloak-off}
@@ -159,7 +159,7 @@ These items name what Keycloak does for your users that native SAML doesn't do. 
 2. Set `APPSMITH_SAML_ENGINE=native` and restart Appsmith. See [Set the SAML engine](#set-the-saml-engine).
 3. Sign in once with SAML, from the Appsmith sign-in page. Then use your apps as your users do. What the items name no longer works now. For example, an app that reads a claim that only Keycloak added gets no value.
 4. If you can't accept that, [roll back to Keycloak](#roll-back-to-keycloak) and contact Appsmith support. Otherwise, go on.
-5. Turn Keycloak off as [Run native SAML without Keycloak](#run-native-saml-without-keycloak) describes. On Helm, you can do this only if `postgresql.enabled` is already `false` in your values. If it's `true`, don't change it for this, because other parts of Appsmith can keep data in that database. Roll back to Keycloak as in step 4, and contact Appsmith support.
+5. Turn Keycloak off as [Run native SAML without Keycloak](#run-native-saml-without-keycloak) describes. On Helm, if `postgresql.enabled` is `true` in your values, this needs chart version 3.9.11 or later. `helm list` shows your chart version. An older chart refuses the change. Don't set `postgresql.enabled` to `false` for this, because other parts of Appsmith can keep data in that database. If you can't use chart version 3.9.11 or later, roll back to Keycloak as in step 4, and contact Appsmith support.
 6. Wait a few minutes and reload Admin central. Upgrade when the handoff entry says **You can upgrade to v2.9.0**.
 7. After the upgrade, sign in once with SAML as a user who isn't an instance administrator. Until that works, keep an instance administrator who can sign in with email and password.
 
@@ -785,7 +785,7 @@ From v2.8.1 to v2.8.x, native SAML can sign users in while the bundled Keycloak 
 - `APPSMITH_SAML_ENGINE` is `native`. When Appsmith chooses the engine, it needs Keycloak to choose.
 - A copy of the Keycloak account links finished while native SAML was serving. Keycloak links a user only when it signs them in, so that copy holds every link Keycloak made.
 
-On Helm, `postgresql.enabled` must also be `false`. It's `true` by default, and the chart then refuses `APPSMITH_DISABLE_EMBEDDED_KEYCLOAK=1`. In that case, leave Keycloak on.
+On Helm, a chart older than version 3.9.11 refuses `APPSMITH_DISABLE_EMBEDDED_KEYCLOAK=1` while `postgresql.enabled` is `true`, which is the default. With such a chart, leave Keycloak on. Chart version 3.9.11 and later accept it. Don't set `postgresql.enabled` to `false` for this, because other parts of Appsmith can keep data in that database.
 
 If Keycloak is off, but `APPSMITH_SAML_ENGINE` isn't `native` or that copy is missing, Appsmith keeps copying from Keycloak, and every copy fails. The native SAML entry in [Admin central](#check-status-in-admin-central) shows a warning that names what to do: set `APPSMITH_SAML_ENGINE=native`, start Appsmith once with Keycloak on, or both.
 
