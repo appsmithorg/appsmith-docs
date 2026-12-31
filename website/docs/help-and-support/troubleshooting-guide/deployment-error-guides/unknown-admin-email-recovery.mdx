@@ -17,7 +17,7 @@ Instance administrator email addresses are managed in **Admin Settings**, which 
 ## Solution
 
 1. Choose the email address for the new instance administrator. If the instance already has an active user account, choose the address of an existing account that you can sign in to, because sign-up with a new administrator address is refused there.
-2. Set [`APPSMITH_ADMIN_EMAILS`](/getting-started/setup/environment-variables#appsmith_admin_emails) using the platform-specific steps below. Keep the addresses that are already in it, and add the new one.
+2. Set [`APPSMITH_ADMIN_EMAILS`](/getting-started/setup/environment-variables#appsmith_admin_emails) using the platform-specific steps below. Keep the addresses that are already in it, and add the new one. The current list is the value of `APPSMITH_ADMIN_EMAILS` in `docker.env` (on Kubernetes, `/appsmith-stacks/configuration/docker.env` in the Appsmith pod), unless your deployment sets the variable itself. An address that you leave out loses the Instance Administrator role at the restart.
 3. Restart the instance for the change to take effect.
 4. Sign in with the account that has that email address. On an instance with no active accounts, sign up with that address instead. The user receives the [Instance Administrator](/advanced-concepts/granular-access-control/reference/default-roles#instance-administrator-role) role on startup.
 5. Open **Admin Settings** to verify access and manage other administrators.
