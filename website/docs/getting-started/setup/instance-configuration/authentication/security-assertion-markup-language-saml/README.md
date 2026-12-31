@@ -92,7 +92,7 @@ To change anything else, such as the claims or the identity provider, disconnect
 
 ### Trust email
 
-Turn on **Enable Trust email** only if your identity provider controls its users' email addresses, and users can't change their own. A user's first SAML sign-in then reaches their existing Appsmith account with the same email. This doesn't apply to the accounts of instance administrators.
+Turn on **Enable Trust email** only if your identity provider controls its users' email addresses, and users can't change their own. A user's first SAML sign-in can then reach their existing Appsmith account with the same email without a confirmation link. This doesn't apply to the accounts of instance administrators, or to users who type their email at sign-in because your identity provider sends none.
 
 Trust email is off after every new SAML setup. A change applies from the next sign-in.
 

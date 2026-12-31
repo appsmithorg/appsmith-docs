@@ -155,7 +155,7 @@ Most instances finish the handoff with the steps above. If yours can't, you can 
 
 These items name what Keycloak does for your users that native SAML doesn't do. On v2.8.4, native SAML can run with Keycloak turned off. Your users then sign in through native SAML alone, and the handoff no longer waits for these items.
 
-1. Read each item that you can't fix. If an item names a sign-in rule that only Keycloak applies, set that rule at your IdP first, and check that it works there. In Keycloak's admin console, look up the users you disabled (realm `appsmith`, **Users**), and block them at your IdP too. From now on, block users only at your IdP.
+1. Read each item that you can't fix. If an item names a sign-in rule that only Keycloak applies, set that rule at your IdP first, and check that it works there. In Keycloak's admin console, look up the users you disabled (realm `appsmith`, **Users**), and block them at your IdP too. A user who is disabled in Keycloak stays refused after the upgrade, and v2.9.0 can't change that for a single user. If one of them should sign in again later, enable them in Keycloak now and click **Retry copy**. See [Users disabled in Keycloak](#users-disabled-in-keycloak-on-v28x). From now on, block users only at your IdP.
 2. Set `APPSMITH_SAML_ENGINE=native` and restart Appsmith. See [Set the SAML engine](#set-the-saml-engine).
 3. Sign in once with SAML, from the Appsmith sign-in page. Then use your apps as your users do. What the items name no longer works now. For example, an app that reads a claim that only Keycloak added gets no value.
 4. If you can't accept that, [roll back to Keycloak](#roll-back-to-keycloak) and contact Appsmith support. Otherwise, go on.
@@ -185,7 +185,7 @@ Before you start:
 
 Then, on v2.8.4:
 
-1. Go to **Admin Settings** > **Authentication** > **SAML 2.0**, and click **Disconnect**. If SAML is the only connected sign-in method, turn on form login first. If an error says that the Keycloak realm could not be cleaned up, SAML is off all the same. Reload the page to check. If you run several servers or pods that don't share `docker.env`, check on each one that `APPSMITH_SSO_SAML_ENABLED` is `false`, and set it where it isn't.
+1. Go to **Admin Settings** > **Authentication** > **SAML 2.0**, and click **Disconnect**. If SAML is the only connected sign-in method, turn on form login first. If an error says that the Keycloak realm could not be cleaned up, SAML is off all the same. Reload the page to check. If you run several servers or pods that don't share `docker.env`, check on each one that `APPSMITH_SSO_SAML_ENABLED` is `false`, and set it where it isn't. If your Helm values or your container's environment also set this variable, set it to `false` there too. A new server or pod then starts with SAML off.
 2. Check that you are ready, as [If SAML is off now](#if-saml-is-off-now) describes from step 3.
 3. Upgrade to v2.9.0.
 4. Set SAML up again. See [SAML](/getting-started/setup/instance-configuration/authentication/security-assertion-markup-language-saml). If your IdP checks signed sign-in requests, set SAML up from your IdP's metadata, which must ask for signed requests (`WantAuthnRequestsSigned`). Appsmith signs its requests only then. Then import Appsmith's new SP metadata at the IdP. If your IdP encrypts assertions or NameIDs, turn that off at the IdP first.
@@ -193,8 +193,8 @@ Then, on v2.8.4:
 
 If the **SAML 2.0** page doesn't offer **Disconnect**, for example because your license no longer includes SAML, turn SAML off in the configuration instead of step 1. You can then upgrade with SAML off. To set SAML up again, you need a license that includes SAML.
 
-1. Set `APPSMITH_SSO_SAML_ENABLED=false` in `docker.env`. On Kubernetes, the file is `/appsmith-stacks/configuration/docker.env` in the Appsmith pod. A value in the file counts before a Helm value. If your servers or pods don't share this file, set the value on each of them, and check each one before you upgrade.
-2. Restart Appsmith on v2.8.4, and wait one minute after the sign-in page opens. v2.8.4 then removes the stored SAML settings itself. Don't upgrade before the check in the next step passes. A new setup can't use the earlier links between your IdP's users and their accounts. This way keeps Appsmith's realm in Keycloak.
+1. Set `APPSMITH_SSO_SAML_ENABLED=false` in `docker.env`. On Kubernetes, the file is `/appsmith-stacks/configuration/docker.env` in the Appsmith pod. A value in the file counts before a Helm value. If your servers or pods don't share this file, set the value on each of them, and check each one before you upgrade. If your Helm values or your container's environment also set this variable, set it to `false` there too, because a server or pod that starts without the file reads the value from there.
+2. Restart Appsmith on v2.8.4. After the sign-in page opens, v2.8.4 removes the stored SAML settings in the background, usually within a minute. Don't upgrade before the check in the next step passes. A new setup can't use the earlier links between your IdP's users and their accounts. This way keeps Appsmith's realm in Keycloak.
 3. Go on from step 2 above.
 
 :::caution

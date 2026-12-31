@@ -44,6 +44,8 @@ If the instance uses SSO-only login, re-enable form login before signing up. See
 
     To assign more than one instance administrator, separate email addresses with commas.
 
+    If your `docker-compose.yml` file or your `docker run` command also sets `APPSMITH_ADMIN_EMAILS`, change the value there instead, because that value counts before the file. Then recreate the container in place of step 4, for example with `docker-compose up -d`.
+
 4. Restart the Docker containers for the changes to take effect:
 
     ```bash
