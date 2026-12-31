@@ -212,7 +212,7 @@ v2.9.0 stops before it changes your SAML settings or your users. To recover:
 
 1. Set the Appsmith image tag to exactly `v2.8.4`, not to the latest version, and start it with your current data. Don't restore an older backup. For the steps on your platform, see [Upgrade Appsmith versions](/getting-started/setup/instance-management/update-appsmith). On Helm, keep the chart version you have now: use the command with `--version` on that page. If your values contain `_image.tag`, set that one to `v2.8.4` instead of `image.tag`. If the pod still runs v2.9.0 after that, [delete the pod](/getting-started/setup/instance-management/update-appsmith?current-platform-type=kubernetes#replace-a-stuck-pod). After the start, [check the running version](/getting-started/setup/instance-management/update-appsmith#check-the-running-version).
 
-    On an air-gapped instance, use the v2.8.4 image of `appsmith/appsmith-airgap` that you loaded before, and skip the commands that pull an image.
+    On an air-gapped instance, use the v2.8.4 image of `appsmith/appsmith-airgap`, and skip the commands that pull an image. If you haven't loaded it yet, get it and load it as for other updates.
 2. Wait until the sign-in page opens.
     - **SAML is on:** follow [Get SAML ready on v2.8.4](#get-saml-ready-on-v284) from step 4.
     - **SAML is off:** follow [If SAML is off now](#if-saml-is-off-now) from step 2.
@@ -737,7 +737,7 @@ To turn Keycloak off:
 While Keycloak is off:
 
 - Native SAML signs users in with the configuration and account links it copied last. Appsmith doesn't copy from Keycloak, at startup or later.
-- Changes to the SAML settings are refused, with a message that says to start Appsmith with Keycloak on. Nothing is changed, and native sign-in isn't paused.
+- Setting up SAML and editing the identity provider are refused, with a message that says to start Appsmith with Keycloak on. Nothing is changed, and native sign-in isn't paused.
 - **Retry copy** and other buttons that need Keycloak aren't offered. Where Admin central says to click **Retry copy** or restart Appsmith, start Appsmith with Keycloak on instead.
 - Disconnecting SAML still turns SAML off and clears the copy and the account links, but answers with an error. Keycloak keeps the SAML configuration in its data until you disconnect again with Keycloak on.
 - The SAML settings page can't show the settings, because it reads them from Keycloak.

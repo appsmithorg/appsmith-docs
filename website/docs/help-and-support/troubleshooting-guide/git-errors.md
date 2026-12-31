@@ -227,17 +227,13 @@ From v2.9.0, Appsmith checks the address of a Git server before it connects. Git
 
 - The Appsmith server can't resolve the name of the Git server. This also applies if you reach the Git server through a proxy.
 - The Git server runs on the same host as Appsmith, or on the host of the Redis server that Appsmith uses.
-- The Git server has an IPv6 unique local address (`fc00::/7`).
+- The name of the Git server resolves to a local address, such as `localhost`, or to an IPv6 unique local address.
 
 #### Solution
 
 1. Check that the Appsmith server can resolve the name of the Git server. If it can't, add the name to your DNS or to the `hosts` file of the Appsmith container.
 2. If the Git server shares a host with Appsmith or its Redis server, move it to another host, and update the remote of your apps.
-3. If you can't change your network, set `APPSMITH_DISABLE_SSRF_FILTER` to `true` and restart Appsmith.
-
-:::danger Security risk
-`APPSMITH_DISABLE_SSRF_FILTER=true` turns this check off for the whole instance, also for datasources. Set it only if you understand and accept that risk.
-:::
+3. If you can't change your network or the remote, contact Appsmith support.
 
 ### Discard local changes fails or changes reappear
 
