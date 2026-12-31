@@ -23,7 +23,7 @@ Before you update, make sure that:
 Some releases are checkpoints for self-hosted instances. Install them before you upgrade further. To see their status, sign in as an instance administrator and open **Admin Settings → Instance → Admin central**.
 
 - **Before v2.6 or later:** install **v2.5.2** and complete the **Workflow Engine Transition** checkpoint. Review and acknowledge it in Admin central. Do not proceed to v2.6 or later until it is complete. See [v2.5.2 workflow engine transition](/getting-started/setup/instance-management/upgrade-checkpoint-v2.5.0-temporal).
-- **Before v2.9.0, if you use SAML or used it before:** install **v2.8.4**. With SAML on, don't install v2.9.0 until Admin central on v2.8.4 says **You can upgrade to v2.9.0**. Otherwise v2.9.0 may not start, or SAML sign-in may fail. See [Upgrade to v2.8.4 before v2.9.0](/getting-started/setup/instance-management/native-saml-migration#upgrade-to-v284-before-v290).
+- **Before v2.9.0 or later, if you use SAML or used it before:** install **v2.8.4**. With SAML on, don't install v2.9.0 until Admin central on v2.8.4 says **You can upgrade to v2.9.0**. Otherwise v2.9.0 may not start, or SAML sign-in may fail. See [Upgrade to v2.8.4 before v2.9.0](/getting-started/setup/instance-management/native-saml-migration#upgrade-to-v284-before-v290).
 
 For how checkpoints work, see [Upgrade checkpoints](/getting-started/setup/instance-management/upgrade-checkpoints).
 
@@ -42,7 +42,7 @@ Some versions are checkpoints that you must install before you upgrade further:
  - If your current version is earlier than v1.9.2, follow the steps in [Upgrade to v1.9.2](/getting-started/setup/instance-management/upgrade-to-checkpoint-version#upgrade-to-v192) before you update to the latest release.
  - If your current version is later than v1.9.2 but earlier than v1.96, follow [Upgrade to v1.96–v1.99](/getting-started/setup/instance-management/upgrade-to-checkpoint-version#upgrade-to-v196v199) before you upgrade to v2.0 or later.
  - Before upgrading to v2.6 or later, install **v2.5.2** and complete the checkpoint in [Admin central](/getting-started/setup/instance-configuration/admin-central).
- - If you use SAML, or used it before, install **v2.8.4** before you upgrade to v2.9.0. See [Required upgrade checkpoints](#required-upgrade-checkpoints).
+ - If you use SAML, or used it before, install **v2.8.4** before you upgrade to v2.9.0 or later. See [Required upgrade checkpoints](#required-upgrade-checkpoints).
 :::
 
 :::caution Upgrading from a version earlier than v2.4
@@ -127,6 +127,8 @@ If your current version is earlier than v1.9.2, follow the steps in [Upgrade to 
 
 The task definition sets the Appsmith version. If you only stop the task, ECS starts the same version again.
 
+If the service runs on several servers, ECS replaces them one by one. If you use SAML and upgrade to v2.9.0, first read step 7 in [Just before you upgrade to v2.9.0](/getting-started/setup/instance-management/native-saml-migration#just-before-you-upgrade-to-v290).
+
 1. In the Amazon ECS console, open **Task definitions** and select the task definition of your Appsmith service.
 2. Create a new revision. In the Appsmith container, set the tag in **Image URI** to the version you want, for example `index.docker.io/appsmith/appsmith-ee:<version>`. Keep all other settings.
 3. Open your cluster, select the Appsmith service, and update the service to use the new revision.
@@ -163,6 +165,8 @@ The container keeps the image it was created with. If you only restart it, it ru
 </TabItem>
 
 <TabItem label="Google Cloud Run" value="google-cloud-run">
+
+If you use SAML and upgrade to v2.9.0, first read step 7 in [Just before you upgrade to v2.9.0](/getting-started/setup/instance-management/native-saml-migration#just-before-you-upgrade-to-v290).
 
 1. In the Google Cloud console, open **Cloud Run** and select your Appsmith service.
 2. Click **Edit & deploy new revision**.
@@ -217,7 +221,7 @@ If a new version doesn't start and the [backend logs](/getting-started/setup/ins
 
 If the update fails for another reason:
 
-- **From v2.9.0 or later:** go back to v2.8.4 or a later v2.8.x release, with your current data. Never go back to an older version.
+- **From v2.9.0 or later:** go back to v2.8.4 or a later v2.8.x release, with your current data. Never go back to an older version. See [Roll back from v2.9.0](/getting-started/setup/instance-management/native-saml-migration#roll-back-from-v290).
 - **From any other version:** roll back to the previous version by following the [Restore instance](/getting-started/setup/instance-management/backup-and-restore/restore-instance) guide.
 
 If the problem persists, contact support using the chat widget in the bottom-right corner of this page.

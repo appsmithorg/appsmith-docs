@@ -36,11 +36,11 @@ Before setting up high availability for Appsmith, ensure you have completed the 
 
 5. Create a backup of your existing Appsmith instance to safeguard your data before proceeding. For detailed instructions, see [How to back up your Appsmith instance](/getting-started/setup/instance-management/backup-and-restore/backup-instance).
 
-6. Ensure you can run `supervisorctl` commands to manage Keycloak data backup and recovery.
+6. On v2.8.x and older, ensure you can run `supervisorctl` commands to manage Keycloak data backup and recovery.
 
 ## Set up external databases
 
-High availability for Appsmith requires configuring external databases for **MongoDB**, **Redis**, and **PostgreSQL**. Each of these databases needs to be set up correctly to ensure a robust, scalable environment.
+High availability for Appsmith requires configuring external databases for **MongoDB** and **Redis**. On v2.8.x and older, SAML SSO also needs **PostgreSQL**. Each of these databases needs to be set up correctly to ensure a robust, scalable environment.
 
 ### Configure MongoDB
 
@@ -89,7 +89,11 @@ Appsmith relies on Redis for caching and session storage. To configure Redis for
 
 ### Configure PostgreSQL (optional)
 
-If you want to integrate Single Sign-on provider using SAML on Appsmith, you'll have to set up a PostgreSQL RDS instance for Keycloak. Follow these steps to create a PostgreSQL RDS instance on Amazon cloud:
+:::info v2.8.x and older only
+From v2.9.0, SAML SSO doesn't use PostgreSQL. Skip this section and [set up SAML](/getting-started/setup/instance-configuration/authentication/security-assertion-markup-language-saml) directly.
+:::
+
+On v2.8.x and older, if you want to integrate Single Sign-on provider using SAML on Appsmith, you'll have to set up a PostgreSQL RDS instance for Keycloak. Follow these steps to create a PostgreSQL RDS instance on Amazon cloud:
 
 #### Create PostgreSQL RDS instance 
 
@@ -105,7 +109,7 @@ Follow these steps to create a PostgreSQL RDS instance on Amazon cloud:
    - **Credentials**: Set username (`postgres` by default) and a strong password.
 3. Click **Create database** to create the database.
 4. If your Appsmith instance has an existing user base and you wish to migrate their data, follow the instructions in [Migrate Keycloak Data on Fargate](/getting-started/setup/installation-guides/aws-ecs/aws-fargate-migrate-keycloak-data) guide.
-5. Note the **endpoint URL** from the **Connectivity & security** tab, as you'll need this for the Keycloak setup.
+5. Note the **endpoint** and **port** from the **Connectivity & security** tab, and the name of the database. If you didn't enter an initial database name, the name is `postgres`. You'll need these for the Keycloak setup.
 
 ## Configure high availability
 
@@ -119,7 +123,10 @@ To ensure Appsmith is highly available, configure it to use multiple instances, 
 
    - `APPSMITH_DB_URL=<MongoDB connection string>`: Use the connection string for your MongoDB database, configured during its setup.
    - `APPSMITH_REDIS_URL=rediss://:<auth-token>@<host>:6379`: Use the ElastiCache endpoint with the AUTH token so Appsmith connects with authentication. Use the `rediss://` scheme because encryption in transit is enabled. See [Enable authentication](/getting-started/setup/instance-configuration/external-redis#enable-authentication).
-   - `APPSMITH_KEYCLOAK_DB_URL=<PostgreSQL endpoint>`: This should be the endpoint of the PostgreSQL database you set up for Keycloak.
+
+   Only for SAML SSO on v2.8.x and older, also add these variables. If you upgraded from v2.8.x, keep them for a rollback:
+
+   - `APPSMITH_KEYCLOAK_DB_URL=<endpoint>:<port>/<database-name>`: Enter the endpoint, port, and name of the PostgreSQL database you set up for Keycloak. For example, `<endpoint>:5432/postgres`.
    - `APPSMITH_KEYCLOAK_DB_DRIVER=postgresql`: Set the driver to `postgresql` as Keycloak uses PostgreSQL for its database.
    - `APPSMITH_KEYCLOAK_DB_USERNAME=<PostgreSQL username>`: Enter the username you configured during the PostgreSQL setup.
    - `APPSMITH_KEYCLOAK_DB_PASSWORD=<PostgreSQL password>`: Use the password you created for the `postgres` user.

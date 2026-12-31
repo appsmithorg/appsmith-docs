@@ -69,7 +69,7 @@ From **v2.7.3**, the Appsmith image no longer includes Temporal. Workflows run o
 The upgrade leaves Temporal's data in PostgreSQL. Appsmith no longer uses it. What is left depends on your setup:
 
 - **Embedded PostgreSQL:** the `temporal` and `temporal_visibility` schemas and the `temporal` database role.
-- **External PostgreSQL** (`APPSMITH_KEYCLOAK_DB_URL` is set): the `temporal` and `temporal_visibility` schemas only. They belong to the Keycloak database user. Keep that user, because Keycloak still uses it.
+- **External PostgreSQL** (`APPSMITH_KEYCLOAK_DB_URL` is set): the `temporal` and `temporal_visibility` schemas only. They belong to the Keycloak database user. Keep that user: Keycloak uses it up to v2.8.x, and Appsmith can still use it from v2.9.0.
 
 You can drop this data to free space. Drop it only if you won't roll back to an earlier version, because an earlier version starts Temporal again and needs this data. Before you drop anything, back up PostgreSQL separately: `appsmithctl backup` does not include it. See [PostgreSQL for Keycloak](/getting-started/setup/deployment-architecture#postgresql-for-keycloak-important).
 

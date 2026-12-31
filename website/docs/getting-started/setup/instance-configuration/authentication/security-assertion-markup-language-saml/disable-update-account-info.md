@@ -1,10 +1,14 @@
 ---
-description: This page shows you how to disable account update setting in Keycloak.
+description: This page shows you how to disable account update setting in Keycloak, on Appsmith v2.8.x and older.
 ---
 
 # Disable Account Update Setting
 
-Appsmith uses Keycloak for managing user authentication. When a new user signs up, Keycloak registers the user and requests their information. When you configure SAML, it's ideal to disable Keycloak capturing user information for registration since the user is already registered with the Identity Provider (IDP). This page provides instructions to disable the account update screen on Keycloak.
+:::info v2.8.x and older only
+From v2.9.0, Appsmith doesn't include Keycloak, and this setting doesn't exist. To set up SAML, see [SAML SSO](/getting-started/setup/instance-configuration/authentication/security-assertion-markup-language-saml). To let new users skip the form that asks for their email, see [When the IdP sends no email](/getting-started/setup/instance-management/native-saml-migration#when-the-idp-sends-no-email).
+:::
+
+On v2.8.x and older, Appsmith can use Keycloak for SAML sign-in. When a new user signs up, Keycloak registers the user and requests their information. When you configure SAML, it's ideal to disable Keycloak capturing user information for registration since the user is already registered with the Identity Provider (IDP). This page provides instructions to disable the account update screen on Keycloak.
 
 ## Prerequisites
 * Ensure you have access to the Keycloak admin console.

@@ -122,7 +122,9 @@ Follow these steps to install Appsmith on Google Cloud Run:
    | **HOSTNAME**                           | `cloudrun`                                                                                                                                                                                                                                            |
 
    :::note
-   SAML setup needs Keycloak, which `APPSMITH_DISABLE_EMBEDDED_KEYCLOAK=1` turns off. Before you set up SAML, follow [Configure high availability](/getting-started/setup/installation-guides/google-cloud-run/manage-traffic#configure-high-availability), which removes this variable and gives Keycloak a PostgreSQL database. To run native SAML with Keycloak off afterwards, see [Run native SAML without Keycloak](/getting-started/setup/instance-management/native-saml-migration#run-native-saml-without-keycloak).
+   From v2.9.0, Appsmith ignores `APPSMITH_DISABLE_EMBEDDED_KEYCLOAK`, and SAML doesn't need PostgreSQL. You can [set up SAML](/getting-started/setup/instance-configuration/authentication/security-assertion-markup-language-saml) directly.
+
+   On v2.8.x and older, SAML setup needs Keycloak, which `APPSMITH_DISABLE_EMBEDDED_KEYCLOAK=1` turns off. Before you set up SAML, follow [Configure high availability](/getting-started/setup/installation-guides/google-cloud-run/manage-traffic#configure-high-availability), which removes this variable and gives Keycloak a PostgreSQL database. To run native SAML with Keycloak off afterwards, see [Run native SAML without Keycloak](/getting-started/setup/instance-management/native-saml-migration#run-native-saml-without-keycloak).
    :::
 
 10. Click the Networking tab.

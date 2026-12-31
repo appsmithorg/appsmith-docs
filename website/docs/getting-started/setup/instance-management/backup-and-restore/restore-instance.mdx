@@ -24,6 +24,16 @@ Before starting, ensure the following:
 - Ensure that you have the appropriate access to execute `docker-compose`, `kubectl`, or `supervisorctl` commands, depending on your deployment setup.
 - Verify that the backup archive file you want to restore is available.
 
+## Run the version that made the backup
+
+Before you restore a backup, install the Appsmith version that made it. See [Upgrade Appsmith versions](/getting-started/setup/instance-management/update-appsmith). If the versions differ, `appsmithctl restore` shows a warning and asks whether to continue. With `--non-interactive`, it stops.
+
+If the backup is from a version before v2.9.0, and the instance uses SAML or used it before:
+
+1. Restore the backup on the version that made it.
+2. If you use SAML on v2.8.x or older, also [restore Keycloak's database](/getting-started/setup/instance-management/native-saml-migration#restore-keycloaks-database). It isn't in this backup.
+3. Only if you want to end on v2.9.0 or later: complete the [v2.8.4 step](/getting-started/setup/instance-management/native-saml-migration#upgrade-to-v284-before-v290), then upgrade to v2.9.0.
+
 ## Restore instance backup
 
 Follow the appropriate instructions based on your deployment environment:
@@ -51,10 +61,6 @@ Follow these steps to restore your Appsmith instance for Docker-based installati
 3. Select a backup archive from the list to restore.
 
    <ZoomImage src="/img/restore-appsmith-instance.png" alt="Select a backup archive while restoring Appsmith instance" caption="Select a backup archive while restoring Appsmith instance" />
-
-   :::caution Attention
-   If you are restoring an older version of Appsmith, a warning message may appear. Update the `docker-compose.yml` file with the Appsmith image version you wish to restore.
-   :::
 
 4. When prompted, enter the password you entered when creating the backup. This password is required to restore the backup. The `restore` command restores the backup and restarts the Appsmith server to apply the changes.
 
