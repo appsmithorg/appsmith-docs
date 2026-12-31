@@ -23,7 +23,7 @@ Instance administrator email addresses are managed in **Admin Settings**, which 
 5. Open **Admin Settings** to verify access and manage other administrators.
 
 :::info
-If signup is disabled, ensure [`APPSMITH_SIGNUP_DISABLED`](/getting-started/setup/environment-variables#appsmith_signup_disabled) allows the new administrator to register, or use an email address that already has an account on the instance.
+If sign-up is disabled, leave [`APPSMITH_SIGNUP_DISABLED`](/getting-started/setup/environment-variables#appsmith_signup_disabled) as it is. An address in `APPSMITH_ADMIN_EMAILS` can sign up while sign-up is disabled. You can also use an email address that already has an account on the instance.
 :::
 
 :::info
@@ -70,10 +70,12 @@ If the instance uses SSO-only login, re-enable form login before signing up. See
 
     To assign more than one instance administrator, separate email addresses with commas.
 
-4. Apply the updated values:
+4. Check that `image.tag` in `values.yaml` is the Appsmith version you run now, and add it if it's missing. If your values contain `_image.tag`, check that one instead. Without a tag, the next command can install the newest release.
+
+5. Apply the updated values. Add `--version` with your current chart version:
 
     ```bash
-    helm upgrade appsmith appsmith-ee/appsmith -f values.yaml -n appsmith
+    helm upgrade appsmith appsmith-ee/appsmith -f values.yaml -n appsmith --version <your-chart-version>
     ```
 
 </TabItem>

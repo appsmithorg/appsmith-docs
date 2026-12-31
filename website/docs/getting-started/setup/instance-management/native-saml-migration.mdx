@@ -131,7 +131,7 @@ If a button that this table names isn't there, check that Keycloak is running, t
 | **The stored native SAML keys cannot be decrypted** | The encryption password or salt of the instance has most likely changed since you set up SAML. Set `APPSMITH_ENCRYPTION_PASSWORD` and `APPSMITH_ENCRYPTION_SALT` back to the earlier values, and restart Appsmith. If you no longer have them, contact Appsmith support. |
 | **A SAML copy is still stored while SAML is off** | Restart Appsmith, or click **Retry copy** in the native SAML entry. |
 
-If you are stuck on an item, stay on v2.8.4 and contact Appsmith support. Also contact support before you disconnect SAML, because existing users then need a way back to their accounts.
+If you are stuck on an item, stay on v2.8.4. See [If you can't finish the handoff](#if-you-cannot-finish-the-handoff), or contact Appsmith support.
 
 ### What "with a warning" means {#handoff-with-a-warning}
 
@@ -141,6 +141,64 @@ Native SAML refused the responses from your IdP. Either your IdP doesn't sign th
 2. Make sure that your SAML settings have the current signing certificate of your IdP. See `SIGNATURE_MISSING` and `SIGNATURE_INVALID` under [Sign-in errors](#sign-in-errors).
 3. Follow the native SAML entry in Admin central until its tag says **Native engine**. Then sign in once with SAML.
 4. Reload Admin central. Upgrade only when the handoff entry says **You can upgrade to v2.9.0**.
+
+### If you can't finish the handoff {#if-you-cannot-finish-the-handoff}
+
+Most instances finish the handoff with the steps above. If yours can't, you can still reach v2.9.0. Both ways below cost something, so read what you lose first. Appsmith support can help you choose.
+
+| What blocks you | What you can do | What you lose |
+|---|---|---|
+| An item about a Keycloak setting, a claim, or an app that you can't fix | [Upgrade with Keycloak turned off](#upgrade-with-keycloak-off) | What that item names stops working. You see the effect on v2.8.4, before you upgrade. Your SAML settings and your users' accounts stay as they are. |
+| Anything else. For example, Keycloak doesn't start or lost its data, or a required action can't be resolved. | [Upgrade without your SAML settings](#upgrade-without-saml-settings) | The SAML settings, Appsmith's realm in Keycloak with the options that you set there, and the links between your IdP's users and their Appsmith accounts. The accounts, apps, roles, and groups stay. |
+
+#### Upgrade with Keycloak turned off {#upgrade-with-keycloak-off}
+
+These items name what Keycloak does for your users that native SAML doesn't do. On v2.8.4, native SAML can run with Keycloak turned off. Your users then sign in as they will on v2.9.0, and the handoff no longer waits for these items.
+
+1. Read each item that you can't fix. If an item names a sign-in rule that only Keycloak applies, set that rule at your IdP first, and check that it works there. In Keycloak's admin console, look up the users you disabled (realm `appsmith`, **Users**), and block them at your IdP too. From now on, block users only at your IdP.
+2. Set `APPSMITH_SAML_ENGINE=native` and restart Appsmith. See [Set the SAML engine](#set-the-saml-engine).
+3. Sign in once with SAML, from the Appsmith sign-in page. Then use your apps as your users do. What the items name no longer works now. For example, an app that reads a claim that only Keycloak added gets no value.
+4. If you can't accept that, [roll back to Keycloak](#roll-back-to-keycloak) and contact Appsmith support. Otherwise, go on.
+5. Turn Keycloak off as [Run native SAML without Keycloak](#run-native-saml-without-keycloak) describes. On Helm, this needs `postgresql.enabled` set to `false`.
+6. Wait a few minutes and reload Admin central. Upgrade when the handoff entry says **You can upgrade to v2.9.0**.
+
+This way clears only the items that the checks before v2.9.0 list. The other items under [To finish](#items-to-finish) still apply, for example a native SAML required action, a copy that isn't finished, or a missing SAML sign-in.
+
+#### Upgrade without your SAML settings {#upgrade-without-saml-settings}
+
+You turn SAML off on v2.8.4, upgrade, and set SAML up again on v2.9.0. Nobody can sign in with SAML between these steps.
+
+Before you start:
+
+1. Back up your instance and Keycloak's database. See step 1 of [Get SAML ready on v2.8.4](#get-saml-ready-on-v284). **Disconnect** deletes Appsmith's realm in Keycloak, so these backups are the only way back.
+2. Sign in as an instance administrator with email and password, to test that it works. You need this sign-in for every step below. If no administrator can sign in this way, see [Recover an instance administrator from the server](/getting-started/setup/instance-management/recover-account#recover-an-instance-administrator-from-the-server). Don't go on until one can.
+3. Check which options you set for the SAML provider in Keycloak's admin console, for example **Force authentication**, **Want assertions signed**, or **Want assertions encrypted**. A new setup on v2.9.0 starts without them, and the SAML page there has no setting for them. Appsmith still requires your IdP's signature on each SAML response or assertion. If you rely on one of these options, contact Appsmith support before you go on.
+4. Check at your IdP whether it encrypts assertions or NameIDs. A new setup has no encryption key to give your IdP, so you turn the encryption off at your IdP when you set SAML up again. If the encryption must stay on, keep your current setup and contact Appsmith support.
+5. Decide how users reach their accounts after the new setup. A user reaches the account that has the email address your IdP sends for them. So first check at your IdP that no address has passed to another person.
+    - **By email:** set up [email](/getting-started/setup/instance-configuration/email) and [`APPSMITH_BASE_URL`](/getting-started/setup/environment-variables#appsmith_base_url), and test that mail arrives. At the first SAML sign-in, a user who already has an account may have to confirm their email once, with a link that Appsmith sends.
+    - **By Trust email:** if your IdP controls its users' email addresses, and users can't change their own, you can turn on [Trust email](/getting-started/setup/instance-configuration/authentication/security-assertion-markup-language-saml#trust-email) after the new setup. Users then reach their accounts with no mail. This doesn't apply to instance administrators. Without mail, they keep signing in with email and password.
+
+    An account whose email was never verified loses its password at that first SAML sign-in. Appsmith also signs that account out everywhere and ends its MCP tokens. The user signs in with SAML from then on.
+6. Block at your IdP every user whom you disabled in Keycloak's admin console. Appsmith no longer refuses them after the new setup. The **Keycloak users disabled** row in Admin central counts only the users of the last copy. See [Users disabled in Keycloak](#users-disabled-in-keycloak-on-v28x).
+7. Check apps that read `appsmith.user.userClaims.sub`. Each user gets a new value after the new setup.
+
+Then, on v2.8.4:
+
+1. Go to **Admin Settings** > **Authentication** > **SAML 2.0**, and click **Disconnect**. If SAML is the only connected sign-in method, turn on form login first. If an error says that the Keycloak realm could not be cleaned up, SAML is off all the same. Reload the page to check.
+2. Check that you are ready, as [If SAML is off now](#if-saml-is-off-now) describes from step 3.
+3. Upgrade to v2.9.0.
+4. Set SAML up again. See [SAML](/getting-started/setup/instance-configuration/authentication/security-assertion-markup-language-saml). If your IdP checks signed sign-in requests, import Appsmith's new SP metadata at the IdP. If your IdP encrypts assertions or NameIDs, turn that off at the IdP first.
+5. Sign in once with SAML, as a user who isn't an instance administrator.
+
+If the **SAML 2.0** page doesn't offer **Disconnect**, for example because your license no longer includes SAML, turn SAML off in the configuration instead of step 1. You can then upgrade with SAML off. To set SAML up again, you need a license that includes SAML.
+
+1. Set `APPSMITH_SSO_SAML_ENABLED=false` in `docker.env`. On Kubernetes, the file is `/appsmith-stacks/configuration/docker.env` in the Appsmith pod. A value in the file counts before a Helm value.
+2. Restart Appsmith on v2.8.4, and wait one minute after the sign-in page opens. v2.8.4 then removes the stored SAML settings itself. A new setup can't use the earlier links between your IdP's users and their accounts. This way keeps Appsmith's realm in Keycloak.
+3. Go on from step 2 above.
+
+:::caution
+Turn `APPSMITH_SSO_SAML_ENABLED` off only if you mean to remove your SAML settings. v2.9.0 still doesn't start while the settings are stored, and the next start of v2.8.4 removes them.
+:::
 
 ### If SAML is off now
 
@@ -221,6 +279,8 @@ v2.9.0 stops before it changes your SAML settings or your users. To recover:
 Until v2.8.4 runs, nobody can sign in or use an app on this server.
 
 The same steps apply when the logs contain `APPSMITH-SAML-HANDOFF-BLOCKED`. In that case, v2.8.4 ran, but SAML wasn't ready when you upgraded, or it changed afterwards.
+
+If the handoff isn't complete, v2.9.0 doesn't start while SAML settings are stored, and no setting changes that. Start v2.8.4 instead. If SAML can't get ready there, see [If you can't finish the handoff](#if-you-cannot-finish-the-handoff).
 
 ## SAML on v2.9.0 and later {#saml-on-v290}
 
@@ -406,7 +466,7 @@ Appsmith keeps Keycloak while any of the following applies. The native SAML entr
 
 Before the first switch to native SAML, and before a switch back to native SAML after a period on Keycloak, Appsmith looks for Keycloak settings and data that native SAML handles differently. While it finds any, it keeps Keycloak and runs the checks again every 30 minutes. A new configuration, or [Retry copy](#retry-the-copy), runs them at once.
 
-Fix each item before you upgrade to v2.9.0. If you can't, stay on Keycloak and contact Appsmith support first. See [Items under To finish](#items-to-finish).
+Fix each item before you upgrade to v2.9.0. See [Items under To finish](#items-to-finish). If you can't fix an item, stay on Keycloak, and see [If you can't finish the handoff](#if-you-cannot-finish-the-handoff) or contact Appsmith support.
 
 You make most of these changes in the Keycloak admin console. First, [open the `appsmith` realm](#open-the-appsmith-realm).
 

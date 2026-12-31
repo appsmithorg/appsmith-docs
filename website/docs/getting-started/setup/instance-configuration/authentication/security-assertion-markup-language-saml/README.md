@@ -106,23 +106,26 @@ Your identity provider signs its SAML responses with a certificate. When it chan
 4. Switch your identity provider to the new certificate. Then sign in once with SAML from the Appsmith sign-in page.
 5. Paste the new certificate again, clear **Keep accepting the current certificate too**, and click **Save changes**. Appsmith now accepts only the new certificate.
 
-If your identity provider already signs with the new certificate, SAML sign-in fails until you save it. Sign in to Appsmith another way, and start with step 2.
+If your identity provider already signs with the new certificate, SAML sign-in fails until you save it. Sign in to Appsmith another way, and start with step 2. If no instance administrator can sign in another way, see [Recover an instance administrator from the server](/getting-started/setup/instance-management/recover-account#recover-an-instance-administrator-from-the-server).
 
 If the page says that SAML sign-in is paused, see [Resume a paused SAML sign-in](/getting-started/setup/instance-management/native-saml-migration#resume-a-paused-sign-in).
 
 ## Before you disconnect SAML
 
-Disconnecting SAML removes the SAML settings, Appsmith's SAML keys, and the links between your identity provider's users and their Appsmith accounts. The accounts stay. On v2.8.x and older, contact Appsmith support before you disconnect SAML.
+Disconnecting SAML removes the SAML settings, Appsmith's SAML keys, and the links between your identity provider's users and their Appsmith accounts. The accounts stay. On v2.8.4, disconnect SAML only as [If you can't finish the handoff](/getting-started/setup/instance-management/native-saml-migration#if-you-cannot-finish-the-handoff) describes. On an older version, contact Appsmith support first.
 
 Before you disconnect SAML on v2.9.0:
 
 1. Try to fix the connected setup first. You can [replace the signing certificate](#replace-the-signing-certificate) or [resume a paused sign-in](/getting-started/setup/instance-management/native-saml-migration#resume-a-paused-sign-in) without disconnecting.
 2. [Back up your instance](/getting-started/setup/instance-management/backup-and-restore/backup-instance), and keep the current SAML settings at your identity provider. You need both to go back.
 3. Make sure that an administrator can sign in without SAML, for example with email and password.
-4. If you plan to set up SAML again, set up [email](/getting-started/setup/instance-configuration/email) and [`APPSMITH_BASE_URL`](/getting-started/setup/environment-variables#appsmith_base_url), and test that mail arrives. After a new setup, users who already have an account may have to confirm their email once, with a link that Appsmith sends them. If you can't set up email, contact Appsmith support first.
+4. If you plan to set up SAML again, set up [email](/getting-started/setup/instance-configuration/email) and [`APPSMITH_BASE_URL`](/getting-started/setup/environment-variables#appsmith_base_url), and test that mail arrives. After a new setup, users who already have an account may have to confirm their email once, with a link that Appsmith sends them. If you can't set up email, you can turn on [Trust email](#trust-email) right after the new setup, but only if your identity provider controls its users' email addresses. Trust email doesn't apply to instance administrators. Without email, they keep signing in with email and password. Either way, a user reaches the account that has the email address your identity provider sends for them, so first check there that no address has passed to another person. An account whose email was never verified loses its password at that first SAML sign-in, and Appsmith signs it out everywhere and ends its MCP tokens.
 5. If Admin central shows **Users disabled in Keycloak stay refused**, block these users at your identity provider. See [Users disabled in Keycloak](/getting-started/setup/instance-management/native-saml-migration#users-disabled-in-keycloak).
+6. If you set options for the SAML provider in Keycloak's admin console before v2.9.0, for example **Force authentication** or **Want assertions encrypted**, a new setup starts without them, and the SAML page has no setting for them. Appsmith still requires your identity provider's signature on each SAML response or assertion. If you rely on one of these options, contact Appsmith support first.
+7. Check at your identity provider whether it encrypts assertions or NameIDs. A new setup has no encryption key to give it, so you turn the encryption off there. If the encryption must stay on, keep your current setup and contact Appsmith support.
 
 After you set up SAML again:
 
-- If your identity provider checks signed sign-in requests or encrypts its responses, import Appsmith's SP metadata there again: `https://<your-domain>/api/v1/saml/native/metadata`. A new setup creates new keys.
+- If your identity provider checks signed sign-in requests, import Appsmith's SP metadata there again: `https://<your-domain>/api/v1/saml/native/metadata`. A new setup creates new keys.
+- If your identity provider encrypts assertions or NameIDs, turn that off there. A new setup has no encryption key to give it.
 - Check apps that read `appsmith.user.userClaims.sub`. Each user gets a new value.
