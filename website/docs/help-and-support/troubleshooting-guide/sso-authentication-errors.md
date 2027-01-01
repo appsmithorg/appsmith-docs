@@ -10,11 +10,10 @@ When SSO is the only enabled login method and the provider is misconfigured, dis
 
 #### Solution
 
-To regain admin access, re-enable form login and sign up with a new admin account:
+To regain admin access, re-enable form login with `appsmithctl enable-form-login`. Then run `appsmithctl recover-account` for an existing instance administrator, also one who has only used SSO. The command shows a one-time link, with which the administrator sets a password within 15 minutes. See [Recover an instance administrator from the server](/getting-started/setup/instance-management/recover-account#recover-an-instance-administrator-from-the-server). If you can't use that command:
 
 - Re-enable form login on the running instance with `appsmithctl enable-form-login`, or toggle **Form Login** under **Admin Settings → User Management** if you still have admin access. See [User Management](/getting-started/setup/instance-configuration/user-management#authentication).
-- Ensure signup is not restricted (check [`APPSMITH_SIGNUP_DISABLED`](/getting-started/setup/environment-variables#appsmith_signup_disabled)).
-- Follow [Recover admin access when you don't know the admin email](/help-and-support/troubleshooting-guide/deployment-error-guides/unknown-admin-email-recovery) to add a new instance administrator.
+- Follow [Recover admin access when you don't know the admin email](/help-and-support/troubleshooting-guide/deployment-error-guides/unknown-admin-email-recovery) to make an existing account an instance administrator.
 - Once logged in, open **Admin Settings** to reconfigure SSO or update the provider's client secret.
 
 ### Users locked out after disconnecting OIDC SSO
@@ -84,7 +83,7 @@ An incorrect value entered in the OIDC authentication configuration (for example
 
 #### Solution
 
-- Regain admin access by enabling form login and signing up with a new [`APPSMITH_ADMIN_EMAILS`](/getting-started/setup/environment-variables#appsmith_admin_emails) account (see the lockout recovery steps above).
+- Regain admin access with the lockout recovery steps above.
 - In **Admin Settings**, correct the OIDC configuration value, or remove and reconfigure OIDC.
 
 ### SSO button missing or SSO unavailable

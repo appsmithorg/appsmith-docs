@@ -131,7 +131,7 @@ If a button that this table names isn't there, check that Keycloak is running, t
 | **The stored native SAML keys cannot be decrypted** | The encryption password or salt of the instance has most likely changed since you set up SAML. Set `APPSMITH_ENCRYPTION_PASSWORD` and `APPSMITH_ENCRYPTION_SALT` back to the earlier values, and restart Appsmith. If you no longer have them, contact Appsmith support. |
 | **A SAML copy is still stored while SAML is off** | Restart Appsmith, or click **Retry copy** in the native SAML entry. |
 
-If you are stuck on an item, stay on v2.8.4 and contact Appsmith support. Also contact support before you disconnect SAML, because existing users then need a way back to their accounts.
+If you are stuck on an item, stay on v2.8.4. See [If you can't finish the handoff](#if-you-cannot-finish-the-handoff), or contact Appsmith support.
 
 ### What "with a warning" means {#handoff-with-a-warning}
 
@@ -141,6 +141,65 @@ Native SAML refused the responses from your IdP. Either your IdP doesn't sign th
 2. Make sure that your SAML settings have the current signing certificate of your IdP. See `SIGNATURE_MISSING` and `SIGNATURE_INVALID` under [Sign-in errors](#sign-in-errors).
 3. Follow the native SAML entry in Admin central until its tag says **Native engine**. Then sign in once with SAML.
 4. Reload Admin central. Upgrade only when the handoff entry says **You can upgrade to v2.9.0**.
+
+### If you can't finish the handoff {#if-you-cannot-finish-the-handoff}
+
+Most instances finish the handoff with the steps above. If yours can't, you can still reach v2.9.0. Both ways below cost something, so read what you lose first. Appsmith support can help you choose.
+
+| What blocks you | What you can do | What you lose |
+|---|---|---|
+| An item about a Keycloak setting, a claim, or an app that you can't fix. On Helm with `postgresql.enabled` set to `true`, this needs chart version 3.9.11 or later. | [Upgrade with Keycloak turned off](#upgrade-with-keycloak-off) | What that item names stops working. You see the effect on v2.8.4, before you upgrade. Your SAML settings and your users' accounts stay as they are. |
+| Anything else. For example, Keycloak doesn't start or lost its data, or a required action can't be resolved. | [Upgrade without your SAML settings](#upgrade-without-saml-settings) | The SAML settings with the options that you set in Keycloak, and the links between your IdP's users and their Appsmith accounts. **Disconnect** also deletes Appsmith's realm in Keycloak, if Keycloak answers. The accounts, apps, roles, and groups stay. |
+
+#### Upgrade with Keycloak turned off {#upgrade-with-keycloak-off}
+
+These items name what Keycloak does for your users that native SAML doesn't do. On v2.8.4, native SAML can run with Keycloak turned off. Your users then sign in through native SAML alone, and the handoff no longer waits for these items.
+
+1. Read each item that you can't fix. If an item names a sign-in rule that only Keycloak applies, set that rule at your IdP first, and check that it works there. In Keycloak's admin console, look up the users you disabled (realm `appsmith`, **Users**), and block them at your IdP too. A user who was disabled in Keycloak at the last copy stays refused after the upgrade, and v2.9.0 can't change that for a single user. If one of them should sign in again later, enable them in Keycloak now and click **Retry copy**. See [Users disabled in Keycloak](#users-disabled-in-keycloak-on-v28x). From now on, block users only at your IdP.
+2. Set `APPSMITH_SAML_ENGINE=native` and restart Appsmith. See [Set the SAML engine](#set-the-saml-engine).
+3. Sign in once with SAML, from the Appsmith sign-in page. Then use your apps as your users do. What the items name no longer works now. For example, an app that reads a claim that only Keycloak added gets no value.
+4. If you can't accept that, [roll back to Keycloak](#roll-back-to-keycloak) and contact Appsmith support. Otherwise, go on.
+5. Turn Keycloak off as [Run native SAML without Keycloak](#run-native-saml-without-keycloak) describes. On Helm, if `postgresql.enabled` is `true` in your values, this needs chart version 3.9.11 or later. `helm list` shows your chart version. An older chart refuses the change. Don't set `postgresql.enabled` to `false` for this, because other parts of Appsmith can keep data in that database. If you can't use chart version 3.9.11 or later, roll back to Keycloak as in step 4, and contact Appsmith support.
+6. Wait a few minutes and reload Admin central. Upgrade when the handoff entry says **You can upgrade to v2.9.0**.
+7. After the upgrade, sign in once with SAML as a user who isn't an instance administrator. Until that works, keep an instance administrator who can sign in with email and password.
+
+This way clears only the items that the checks before v2.9.0 list. The other items under [To finish](#items-to-finish) still apply, for example a native SAML required action, a copy that isn't finished, or a missing SAML sign-in.
+
+#### Upgrade without your SAML settings {#upgrade-without-saml-settings}
+
+You turn SAML off on v2.8.4, upgrade, and set SAML up again on v2.9.0. Nobody can sign in with SAML between these steps.
+
+Before you start:
+
+1. Back up your instance and Keycloak's database. See step 1 of [Get SAML ready on v2.8.4](#get-saml-ready-on-v284). **Disconnect** deletes Appsmith's realm in Keycloak, so these backups are the only way back.
+2. Sign in as an instance administrator with email and password, to test that it works. You need this sign-in for every step below. If no administrator can sign in this way, see [Recover an instance administrator from the server](/getting-started/setup/instance-management/recover-account#recover-an-instance-administrator-from-the-server). Don't go on until one can.
+3. Check which options you set for the SAML provider in Keycloak's admin console, for example **Force authentication**, **Want assertions signed**, or **Want assertions encrypted**. A new setup on v2.9.0 starts without them, and the SAML page there has no setting for them. Appsmith still requires your IdP's signature on each SAML response or assertion. If you rely on one of these options, contact Appsmith support before you go on. Check also what you set there for the realm or for single users, for example a required action such as **Configure OTP**. A new setup applies none of it, so set the same rule at your IdP first.
+4. Check at your IdP whether it encrypts assertions or NameIDs. A new setup doesn't publish an encryption certificate for your IdP, so you turn the encryption off at your IdP when you set SAML up again. If the encryption must stay on, keep your current setup and contact Appsmith support.
+5. Decide how users reach their accounts after the new setup. A user reaches the account that has the email address your IdP sends for them. So first check at your IdP that no address has passed to another person, and that each user's address there is still the address of their Appsmith account. A user whose address changed doesn't reach their own account, so correct such addresses first.
+    - **By email:** set up [email](/getting-started/setup/instance-configuration/email) and [`APPSMITH_BASE_URL`](/getting-started/setup/environment-variables#appsmith_base_url), and test that mail arrives. At the first SAML sign-in, a user who already has an account may have to confirm their email once, with a link that Appsmith sends.
+    - **By Trust email:** if your IdP sends each user's email address, controls these addresses, and users can't change their own, you can turn on [Trust email](/getting-started/setup/instance-configuration/authentication/security-assertion-markup-language-saml#trust-email) after the new setup. Many users then need no mail. Whether a user still gets a confirmation link depends on how your IdP sends their email. So set up email as well if you can, and right after the new setup, test with one returning user from each group of users. Trust email doesn't apply to instance administrators. Without mail, they sign in with email and password, so check before you disconnect that each of them has a password that works, or plan to give them one with `appsmithctl recover-account`. That password works in addition to SAML. It also doesn't apply to users who type their email at sign-in because your IdP sends none. To reach an existing account, they need the mailed link, so set up email first.
+
+    An account that has a password, and whose email was never verified, loses that password at that first SAML sign-in. Appsmith then also signs that account out everywhere and ends its MCP tokens. The user signs in with SAML from then on.
+6. Block at your IdP every user whom you disabled in Keycloak's admin console. Appsmith no longer refuses them after the new setup. The **Keycloak users disabled** row in Admin central counts only the users of the last copy. If Keycloak's data are gone, find out who was disabled from a backup or your own records before you set SAML up again. See [Users disabled in Keycloak](#users-disabled-in-keycloak-on-v28x).
+7. Check apps that read `appsmith.user.userClaims.sub`. Appsmith's own `sub` for a user changes when they sign in to the new setup.
+
+Then, on v2.8.4:
+
+1. Go to **Admin Settings** > **Authentication** > **SAML 2.0**, and click **Disconnect**. If SAML is the only connected sign-in method, turn on form login first. If an error says that the Keycloak realm could not be cleaned up, SAML is off all the same. Reload the page to check. If you run several servers or pods that don't share `docker.env`, check on each one that `APPSMITH_SSO_SAML_ENABLED` is `false`, and set it where it isn't. If your Helm values or your container's environment also set this variable, set it to `false` there too, and apply that change while you are still on v2.8.4. A new server or pod then starts with SAML off.
+2. Check that you are ready, as [If SAML is off now](#if-saml-is-off-now) describes from step 3.
+3. Upgrade to v2.9.0.
+4. Set SAML up again. See [SAML](/getting-started/setup/instance-configuration/authentication/security-assertion-markup-language-saml). If Admin central shows **Appsmith is finishing the SAML upgrade**, see [Finish the SAML upgrade](#finish-the-saml-upgrade) first. If your IdP checks signed sign-in requests, set SAML up from your IdP's metadata, which must ask for signed requests (`WantAuthnRequestsSigned`). Appsmith signs its requests only then. Then import Appsmith's new SP metadata at the IdP. If your IdP encrypts assertions or NameIDs, turn that off at the IdP first.
+5. Sign in once with SAML, as a user who isn't an instance administrator.
+
+If the **SAML 2.0** page doesn't offer **Disconnect**, for example because your license no longer includes SAML, turn SAML off in the configuration instead of step 1. You can then upgrade with SAML off. To set SAML up again, you need a license that includes SAML.
+
+1. Set `APPSMITH_SSO_SAML_ENABLED=false` in `docker.env`. On Kubernetes, the file is `/appsmith-stacks/configuration/docker.env` in the Appsmith pod. A value in the file counts before a Helm value. If your servers or pods don't share this file, set the value on each of them, and check each one before you upgrade. If your Helm values or your container's environment also set this variable, set it to `false` there too, and apply that change while you are still on v2.8.4, because a server or pod that starts without the file reads the value from there.
+2. Restart Appsmith on v2.8.4. After the sign-in page opens, v2.8.4 removes the stored SAML settings in the background, usually within a minute. Don't upgrade before the check in the next step passes. A new setup can't use the earlier links between your IdP's users and their accounts. This way keeps Appsmith's realm in Keycloak.
+3. Go on from step 2 above.
+
+:::caution
+Turn `APPSMITH_SSO_SAML_ENABLED` off only if you mean to remove your SAML settings. v2.9.0 still doesn't start while the settings are stored, and the next start of v2.8.4 removes them.
+:::
 
 ### If SAML is off now
 
@@ -221,6 +280,8 @@ v2.9.0 stops before it changes your SAML settings or your users. To recover:
 Until v2.8.4 runs, nobody can sign in or use an app on this server.
 
 The same steps apply when the logs contain `APPSMITH-SAML-HANDOFF-BLOCKED`. In that case, v2.8.4 ran, but SAML wasn't ready when you upgraded, or it changed afterwards.
+
+If the handoff isn't complete, v2.9.0 doesn't start while SAML settings are stored, and no setting changes that. Start v2.8.4 instead. If SAML can't get ready there, see [If you can't finish the handoff](#if-you-cannot-finish-the-handoff).
 
 ## SAML on v2.9.0 and later {#saml-on-v290}
 
@@ -406,7 +467,7 @@ Appsmith keeps Keycloak while any of the following applies. The native SAML entr
 
 Before the first switch to native SAML, and before a switch back to native SAML after a period on Keycloak, Appsmith looks for Keycloak settings and data that native SAML handles differently. While it finds any, it keeps Keycloak and runs the checks again every 30 minutes. A new configuration, or [Retry copy](#retry-the-copy), runs them at once.
 
-Fix each item before you upgrade to v2.9.0. If you can't, stay on Keycloak and contact Appsmith support first. See [Items under To finish](#items-to-finish).
+Fix each item before you upgrade to v2.9.0. See [Items under To finish](#items-to-finish). If you can't fix an item, stay on Keycloak, and see [If you can't finish the handoff](#if-you-cannot-finish-the-handoff) or contact Appsmith support.
 
 You make most of these changes in the Keycloak admin console. First, [open the `appsmith` realm](#open-the-appsmith-realm).
 
@@ -579,7 +640,7 @@ Before you set `native`:
 
 - Wait for the configuration and Keycloak account links to finish copying. Check the account-link count and copy time in Admin central.
 - Resolve any [required actions](#required-actions). If the only remaining action is `NATIVE_SP_CERTIFICATE_REQUIRED`, complete the certificate-trust step below.
-- Fix every item that the [switch checks](#switch-checks) found. [The upgrade to v2.9.0](#upgrade-to-v284-before-v290) needs this too.
+- Fix every item that the [switch checks](#switch-checks) found. [The upgrade to v2.9.0](#upgrade-to-v284-before-v290) needs this too. If you can't fix an item, see [Upgrade with Keycloak turned off](#upgrade-with-keycloak-off).
 - Plan for a restart. Appsmith reads `APPSMITH_SAML_ENGINE` only when it starts.
 
 ### Confirm certificate trust if your IdP requires signed requests
@@ -724,7 +785,7 @@ From v2.8.1 to v2.8.x, native SAML can sign users in while the bundled Keycloak 
 - `APPSMITH_SAML_ENGINE` is `native`. When Appsmith chooses the engine, it needs Keycloak to choose.
 - A copy of the Keycloak account links finished while native SAML was serving. Keycloak links a user only when it signs them in, so that copy holds every link Keycloak made.
 
-On Helm, `postgresql.enabled` must also be `false`. It's `true` by default, and the chart then refuses `APPSMITH_DISABLE_EMBEDDED_KEYCLOAK=1`. In that case, leave Keycloak on.
+On Helm, a chart older than version 3.9.11 refuses `APPSMITH_DISABLE_EMBEDDED_KEYCLOAK=1` while `postgresql.enabled` is `true`, which is the default. With such a chart, leave Keycloak on. Chart version 3.9.11 and later accept it. Don't set `postgresql.enabled` to `false` for this, because other parts of Appsmith can keep data in that database.
 
 If Keycloak is off, but `APPSMITH_SAML_ENGINE` isn't `native` or that copy is missing, Appsmith keeps copying from Keycloak, and every copy fails. The native SAML entry in [Admin central](#check-status-in-admin-central) shows a warning that names what to do: set `APPSMITH_SAML_ENGINE=native`, start Appsmith once with Keycloak on, or both.
 
@@ -911,7 +972,7 @@ Deleting a user in **Admin Settings** > **Users** also frees their email from th
 
 ### On v2.9.0 and later {#users-disabled-in-keycloak-on-v290}
 
-v2.9.0 keeps refusing the users who were disabled in Keycloak before the upgrade, with `saml_account_disabled`. Admin central shows how many there are in the entry **Users disabled in Keycloak stay refused**.
+v2.9.0 keeps refusing the users whom the last copy from Keycloak marked as disabled, with `saml_account_disabled`. Admin central shows how many there are in the entry **Users disabled in Keycloak stay refused**.
 
 - **To let one of them sign in again:** do it before you upgrade, on v2.8.4. See [On v2.8.x and older](#users-disabled-in-keycloak-on-v28x). v2.9.0 can't do this for a single user.
 - **To block another user:** block them at your IdP. Keycloak's **Enabled** setting has no effect on v2.9.0.

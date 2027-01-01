@@ -16,14 +16,14 @@ Instance administrator email addresses are managed in **Admin Settings**, which 
 
 ## Solution
 
-1. Choose the email address for the new instance administrator.
-2. Set [`APPSMITH_ADMIN_EMAILS`](/getting-started/setup/environment-variables#appsmith_admin_emails) using the platform-specific steps below.
+1. Choose the email address for the new instance administrator. If the instance already has an active user account, choose the address of an existing account that you can sign in to, because sign-up with a new administrator address is refused there.
+2. Set [`APPSMITH_ADMIN_EMAILS`](/getting-started/setup/environment-variables#appsmith_admin_emails) using the platform-specific steps below. Keep the addresses that are already in it, and add the new one. The current list is the value of `APPSMITH_ADMIN_EMAILS` in `docker.env` (on Kubernetes, `/appsmith-stacks/configuration/docker.env` in the Appsmith pod), unless your deployment sets the variable itself. An address that you leave out loses the Instance Administrator role at the restart.
 3. Restart the instance for the change to take effect.
-4. Sign up with a new email or sign in with an existing account using that email address. The user receives the [Instance Administrator](/advanced-concepts/granular-access-control/reference/default-roles#instance-administrator-role) role on startup.
+4. Sign in with the account that has that email address. On an instance with no active accounts, sign up with that address instead. The user receives the [Instance Administrator](/advanced-concepts/granular-access-control/reference/default-roles#instance-administrator-role) role on startup.
 5. Open **Admin Settings** to verify access and manage other administrators.
 
 :::info
-If signup is disabled, ensure [`APPSMITH_SIGNUP_DISABLED`](/getting-started/setup/environment-variables#appsmith_signup_disabled) allows the new administrator to register, or use an email address that already has an account on the instance.
+If you know which account is an instance administrator, but nobody can sign in to it, recover that account instead. See [Recover an instance administrator from the server](/getting-started/setup/instance-management/recover-account#recover-an-instance-administrator-from-the-server). You don't need to change [`APPSMITH_SIGNUP_DISABLED`](/getting-started/setup/environment-variables#appsmith_signup_disabled) for these steps.
 :::
 
 :::info
@@ -39,10 +39,12 @@ If the instance uses SSO-only login, re-enable form login before signing up. See
 3. Add or update the environment variable:
 
     ```bash
-    APPSMITH_ADMIN_EMAILS=your-admin@example.com
+    APPSMITH_ADMIN_EMAILS=current-admin@example.com,your-admin@example.com
     ```
 
     To assign more than one instance administrator, separate email addresses with commas.
+
+    If your `docker-compose.yml` file or your `docker run` command also sets `APPSMITH_ADMIN_EMAILS`, change the value there instead, because that value counts before the file. Then recreate the container in place of step 4, with the image that you run now, for example with `docker-compose up -d`. Don't pull a newer image for this. If the file names the image without a version tag, add the tag of the version that you run now first.
 
 4. Restart the Docker containers for the changes to take effect:
 
@@ -65,15 +67,17 @@ If the instance uses SSO-only login, re-enable form login before signing up. See
 
     ```yaml
     applicationConfig:
-      APPSMITH_ADMIN_EMAILS: "your-admin@example.com"
+      APPSMITH_ADMIN_EMAILS: "current-admin@example.com,your-admin@example.com"
     ```
 
     To assign more than one instance administrator, separate email addresses with commas.
 
-4. Apply the updated values:
+4. Check that `image.tag` in `values.yaml` is the Appsmith version you run now, and add it if it's missing. If your values contain `_image.tag`, check that one instead. Without a tag, the next command can install the newest release.
+
+5. Apply the updated values. Add `--version` with your current chart version:
 
     ```bash
-    helm upgrade appsmith appsmith-ee/appsmith -f values.yaml -n appsmith
+    helm upgrade appsmith appsmith-ee/appsmith -f values.yaml -n appsmith --version <your-chart-version>
     ```
 
 </TabItem>
@@ -87,7 +91,7 @@ If the instance uses SSO-only login, re-enable form login before signing up. See
 5. Under **Environment**, add or update the environment variable:
 
     - Key: `APPSMITH_ADMIN_EMAILS`
-    - Value: `your-admin@example.com` (comma-separated for multiple administrators)
+    - Value: `current-admin@example.com,your-admin@example.com` (the addresses that are already set, then the new one, separated by commas)
 
     <ZoomImage src="/img/ecs-task-env_(1).png" alt="ECS environment configuration example" />
 

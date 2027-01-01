@@ -11,6 +11,10 @@ import TabItem from '@theme/TabItem';
 
 In Appsmith, the automatic updates are turned off by default. You may choose to [schedule the automatic updates](/getting-started/setup/instance-management/maintenance-window). This page provides steps to disable the scheduled automatic updates for your self-hosted instance.
 
+:::caution
+Before you run the commands on this page, set the image tag to the version you run now, for example `v2.8.4`, not `latest`. On Kubernetes, set `image.tag` in `values.yaml`, and add `--version` with your current chart version to the `helm upgrade` command. If your values contain `_image.tag`, set that one, because it counts before `image.tag`. Without a tag, the command can install the newest release. If you use SAML, or used it before, v2.9.0 can refuse to start until you have completed the v2.8.4 step. See [Upgrade to v2.8.4 before v2.9.0](/getting-started/setup/instance-management/native-saml-migration#upgrade-to-v284-before-v290).
+:::
+
 <br/>
 
 <Tabs queryString="current-platform">
@@ -63,16 +67,16 @@ Follow the below steps to switch off automatic updates:
             ```yaml
             #highlight-next-line
             autoupdate:
-            ## @param autoupdate.enabled - Enable config autoupdate
-            ##
+              ## @param autoupdate.enabled - Enable config autoupdate
+              ##
             #highlight-next-line
-            enabled: false
+              enabled: false
             ```
 
       2. Save the changes and update the configuration with:
 
             ```bash
-            helm upgrade --values values.yaml appsmith appsmith-ee/appsmith
+            helm upgrade --values values.yaml appsmith appsmith-ee/appsmith --version <your-chart-version>
             ```
 
 ---
@@ -83,19 +87,19 @@ Follow the below steps to switch off automatic updates:
             ```yaml
             #highlight-next-line
             autoupdate:
-            ## @param autoupdate.enabled - Enable config autoupdate
-            ##
+              ## @param autoupdate.enabled - Enable config autoupdate
+              ##
             #highlight-next-line
-            enabled: false
-            ## @param autoupdate.scheduler - Schedule cron job to check & update Helm image
-            ##
-            scheduler: "0 * * * *"
+              enabled: false
+              ## @param autoupdate.scheduler - Schedule cron job to check & update Helm image
+              ##
+              scheduler: "0 * * * *"
             ```
 
       2. Save the changes and update the configuration with:
 
             ```bash
-            helm upgrade --values values.yaml appsmith appsmith/appsmith
+            helm upgrade --values values.yaml appsmith appsmith/appsmith --version <your-chart-version>
             ```
 
 </TabItem>
