@@ -40,7 +40,7 @@ Sets the text label for a item. It can be a static text value or dynamically bou
 
 <dd>
 
-Enables you to add hints or provide additional information to guide the user regarding the required input.
+Sets a tooltip for the individual button. The tooltip appears when a user hovers over that button, providing additional information or a helpful hint.
 
 </dd>
 
