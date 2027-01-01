@@ -64,6 +64,30 @@ Follow these steps to install Appsmith:
 
 6. Once you've created an account, you can either start with the free plan or activate your instance with a license key. If you want to generate a license key, sign up on [customer.appsmith.com](https://customer.appsmith.com) to create one, and then proceed to activate your instance using the newly generated license key.
 
+## Use a Docker volume for the stacks folder
+
+The compose file above mounts `./stacks` from the host into the container at `/appsmith-stacks`, so the data and the backups sit in a folder next to your compose file. On Windows that host mount is served through Docker Desktop's file sharing, and git operations on the mounted folder can time out ([appsmith#35644](https://github.com/appsmithorg/appsmith/issues/35644)).
+
+If you are on Windows, or you would rather let Docker manage the storage, use a named volume instead:
+
+```yaml
+version: "3"
+services:
+   appsmith:
+     image: index.docker.io/appsmith/appsmith-ee:<version>
+     container_name: appsmith
+     ports:
+         - "80:80"
+         - "443:443"
+     volumes:
+         - appsmith-stacks:/appsmith-stacks
+     restart: unless-stopped
+volumes:
+   appsmith-stacks:
+```
+
+The data then lives in the Docker volume rather than in a host folder. Copy files out of the container when you need them, for example `docker cp appsmith:/appsmith-stacks ./stacks`. To move an existing install from the host folder to a volume, stop the container, copy `./stacks` into the volume, and start it again.
+
 ## Post-installation configuration
 
 Once you have completed the installation process, consider performing the tasks below to configure and manage your Appsmith instance, enhancing its security and performance, specifically if it's intended for production use.
